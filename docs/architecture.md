@@ -10,18 +10,18 @@ graph TB
         LLM["Claude / Any LLM"]
     end
 
-    subgraph "Agent Layer (75 agents)"
+    subgraph "Agent Layer (77 agents)"
         REF["Stage 0: Reference<br/>7 agents"]
-        SEARCH["Stage 1: Search<br/>9 agents"]
+        SEARCH["Stage 1: Search<br/>8 agents"]
         PRICE["Stage 2: Pricing<br/>7 agents"]
-        BOOK["Stage 3: Booking<br/>9 agents"]
+        BOOK["Stage 3: Booking<br/>8 agents"]
         TICKET["Stage 4: Ticketing<br/>5 agents"]
         EXCH["Stage 5: Exchange<br/>6 agents"]
-        SETTLE["Stage 6: Settlement<br/>7 agents"]
+        SETTLE["Stage 6: Settlement<br/>6 agents"]
         RECON["Stage 7: Reconciliation<br/>6 agents"]
-        TMC["Stage 8: TMC<br/>6 agents"]
-        PLAT["Stage 9: Platform<br/>10 agents"]
-        LODGE["Stage 20: Lodging<br/>7 agents"]
+        TMC["Stage 8: TMC<br/>5 agents"]
+        PLAT["Stage 9: Platform<br/>9 agents"]
+        LODGE["Stage 20: Lodging<br/>9 agents"]
         CORE["Core: Offer Evaluator<br/>1 agent"]
     end
 
@@ -39,11 +39,12 @@ graph TB
         TP["TripPro Aggregator"]
         DUFFEL["Duffel NDC"]
         HAIP["HAIP Hotel PMS"]
+        HB["Hotelbeds APItude"]
     end
 
     subgraph "Suppliers"
         S1["Airlines"]
-        S2["Hotels"]
+        S2["Hotels / Activities / Transfers"]
     end
 
     LLM -->|"tool_use"| TB
@@ -51,10 +52,10 @@ graph TB
     PV -->|"execute()"| REF & SEARCH & PRICE & BOOK & TICKET & EXCH & SETTLE & RECON & TMC & PLAT & LODGE & CORE
     PV -->|"logs"| ES
     SEARCH & BOOK --> CR
-    CR --> AMADEUS & SABRE & NAV & TP & DUFFEL & HAIP
+    CR --> AMADEUS & SABRE & NAV & TP & DUFFEL & HAIP & HB
     AMADEUS & SABRE & NAV & TP --> S1
     DUFFEL --> S1
-    HAIP --> S2
+    HAIP & HB --> S2
 ```
 
 ## Pipeline Validator Gate Sequence
@@ -149,26 +150,30 @@ graph LR
     TD -->|"zodToJsonSchema()"| AT
 ```
 
-### Contracted Agent Tool Names
+### Contracted Agents
 
-These 14 agents have pipeline contracts with Zod schemas:
+18 agents currently have pipeline contracts with Zod schemas (authoritative list in `agents.manifest.json` where `has_contract: true`):
 
-| Agent ID | Tool Name | Action Type |
-|----------|-----------|-------------|
-| 0.1 | `airport_code_resolver` | query |
-| 0.2 | `airline_code_mapper` | query |
-| 0.3 | `fare_basis_decoder` | query |
-| 1.1 | `availability_search` | query |
-| 2.1 | `fare_rule_agent` | query |
-| 2.4 | `offer_builder` | mutation_reversible |
-| 3.1 | `gds_ndc_router` | query |
-| 3.2 | `pnr_builder` | mutation_reversible |
-| 3.8 | `pnr_retrieval` | query |
-| 4.1 | `ticket_issuance` | mutation_irreversible |
-| 9.6 | `performance_audit` | query |
-| 9.7 | `routing_audit` | query |
-| 9.8 | `recommendation` | query |
-| 9.9 | `alert` | query |
+| Agent ID | Agent | Action Type | Tool Name (`AGENT_TOOL_NAMES`) |
+|----------|-------|-------------|--------------------------------|
+| 0.1 | Airport/City Code Resolver | query | `airport_code_resolver` |
+| 0.2 | Airline Code & Alliance Mapper | query | `airline_code_mapper` |
+| 0.3 | Fare Basis Code Decoder | query | `fare_basis_decoder` |
+| 1.1 | Availability Search | query | `availability_search` |
+| 1.7 | Hotel & Car Search | query | — (derived from contract/ID) |
+| 1.8 | AI Travel Advisor | query | — (derived from contract/ID) |
+| 2.1 | Fare Rule Agent | query | `fare_rule_agent` |
+| 2.4 | Offer Builder | query | `offer_builder` |
+| 3.1 | GDS/NDC Router | query | `gds_ndc_router` |
+| 3.2 | PNR Builder | mutation_reversible | `pnr_builder` |
+| 3.8 | PNR Retrieval | query | `pnr_retrieval` |
+| 4.1 | Ticket Issuance | mutation_irreversible | `ticket_issuance` |
+| 5.5 | Self-Service Rebooking | query | — (derived from contract/ID) |
+| 5.6 | Waitlist Management | mutation_reversible | — (derived from contract/ID) |
+| 9.6 | Performance Audit | query | — (derived from contract/ID) |
+| 9.7 | Routing Audit | query | — (derived from contract/ID) |
+| 9.8 | Recommendation | query | — (derived from contract/ID) |
+| 9.9 | Alert | query | — (derived from contract/ID) |
 
 ## EventStore
 
@@ -209,19 +214,21 @@ packages/
                          tool bridge, EventStore, agent loop
   connect/               @otaip/connect — ConnectAdapter interface, BaseAdapter,
                          5 supplier adapters (Amadeus, Sabre, Navitaire, TripPro, HAIP)
-  adapters/duffel/       @otaip/duffel — Standalone Duffel NDC adapter
+  adapters/
+    duffel/              @otaip/adapter-duffel — Standalone Duffel NDC adapter (flights + cars)
+    hotelbeds/           @otaip/adapter-hotelbeds — Standalone Hotelbeds APItude adapter (hotels, activities, transfers)
   agents/
     reference/           @otaip/agents-reference — Stage 0 (7 agents)
-    search/              @otaip/agents-search — Stage 1 (9 agents)
+    search/              @otaip/agents-search — Stage 1 (8 agents)
     pricing/             @otaip/agents-pricing — Stage 2 (7 agents)
-    booking/             @otaip/agents-booking — Stage 3 (9 agents, incl. fallback-chain utility)
+    booking/             @otaip/agents-booking — Stage 3 (8 agents + fallback-chain utility)
     ticketing/           @otaip/agents-ticketing — Stage 4 (5 agents)
     exchange/            @otaip/agents-exchange — Stage 5 (6 agents)
-    settlement/          @otaip/agents-settlement — Stage 6 (7 agents)
+    settlement/          @otaip/agents-settlement — Stage 6 (6 agents)
     reconciliation/      @otaip/agents-reconciliation — Stage 7 (6 agents)
-    lodging/             @otaip/agents-lodging — Stage 20 (7 agents)
-  agents-tmc/            @otaip/agents-tmc — Stage 8 (6 agents)
-  agents-platform/       @otaip/agents-platform — Stage 9 (10 agents)
+    lodging/             @otaip/agents-lodging — Stage 20 (9 agents)
+  agents-tmc/            @otaip/agents-tmc — Stage 8 (5 agents)
+  agents-platform/       @otaip/agents-platform — Stage 9 (9 agents + health aggregator utility)
 ```
 
 ## Design Principles
