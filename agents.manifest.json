@@ -1,7 +1,7 @@
 {
   "generated_by": "scripts/generate-manifest.ts",
   "total": 77,
-  "with_contract": 18,
+  "with_contract": 27,
   "agents": [
     {
       "id": "0.1",
@@ -3468,8 +3468,290 @@
       "stage": "booking",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/booking/src/pnr-validation/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/booking/src/pnr-validation/index.ts",
+      "action_type": "query",
+      "description": "Run pre-ticketing PNR validation checks to catch errors before issuance.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "record_locator": {
+            "type": "string",
+            "minLength": 1
+          },
+          "passengers": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "pax_number": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "last_name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "first_name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "passenger_type": {
+                  "type": "string",
+                  "enum": [
+                    "ADT",
+                    "CHD",
+                    "INF"
+                  ]
+                },
+                "date_of_birth": {
+                  "type": "string"
+                },
+                "nationality": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 2
+                },
+                "passport_number": {
+                  "type": "string"
+                },
+                "passport_expiry": {
+                  "type": "string"
+                },
+                "gender": {
+                  "type": "string",
+                  "enum": [
+                    "M",
+                    "F"
+                  ]
+                },
+                "infant_linked_to": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "pax_number",
+                "last_name",
+                "first_name",
+                "passenger_type"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "segments": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "segment_number": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "carrier": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 3
+                },
+                "flight_number": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "origin": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 3
+                },
+                "destination": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 3
+                },
+                "departure_date": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "departure_time": {
+                  "type": "string"
+                },
+                "booking_class": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "HK",
+                    "UN",
+                    "HL",
+                    "TK",
+                    "UC",
+                    "NO",
+                    "SS",
+                    "GK",
+                    "KK"
+                  ]
+                },
+                "is_international": {
+                  "type": "boolean"
+                },
+                "married_group": {
+                  "type": "string"
+                },
+                "fare_basis": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "segment_number",
+                "carrier",
+                "flight_number",
+                "origin",
+                "destination",
+                "departure_date",
+                "booking_class",
+                "status",
+                "is_international"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "contact": {
+            "type": "object",
+            "properties": {
+              "phone": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "ticketing": {
+            "type": "object",
+            "properties": {
+              "time_limit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "arranged": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "time_limit",
+              "arranged"
+            ],
+            "additionalProperties": false
+          },
+          "fare": {
+            "type": "object",
+            "properties": {
+              "total_fare": {
+                "type": "string"
+              },
+              "segment_indices": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "advance_purchase_deadline": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "segment_indices"
+            ],
+            "additionalProperties": false
+          },
+          "validation_date": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "record_locator",
+          "passengers",
+          "segments"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "record_locator": {
+            "type": "string"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "check_id": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "name": {
+                  "type": "string"
+                },
+                "passed": {
+                  "type": "boolean"
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": [
+                    "error",
+                    "warning"
+                  ]
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "check_id",
+                "name",
+                "passed",
+                "severity",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "valid": {
+            "type": "boolean"
+          },
+          "error_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "warning_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "record_locator",
+          "checks",
+          "valid",
+          "error_count",
+          "warning_count"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "3.4",
@@ -3477,8 +3759,254 @@
       "stage": "booking",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/booking/src/queue-management/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/booking/src/queue-management/index.ts",
+      "action_type": "mutation_reversible",
+      "description": "Prioritize, route, and generate GDS queue commands for pending PNRs.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "item_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "record_locator": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "gds": {
+                  "type": "string",
+                  "enum": [
+                    "AMADEUS",
+                    "SABRE",
+                    "TRAVELPORT"
+                  ]
+                },
+                "queue_number": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "queue_category": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "entry_type": {
+                  "type": "string",
+                  "enum": [
+                    "TTL_DEADLINE",
+                    "SCHEDULE_CHANGE",
+                    "WAITLIST_CLEAR",
+                    "INVOLUNTARY_REBOOK",
+                    "GENERAL",
+                    "TICKET_REMINDER"
+                  ]
+                },
+                "placed_at": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "deadline": {
+                  "type": "string"
+                },
+                "remark": {
+                  "type": "string"
+                },
+                "passenger_count": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "segment_count": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "item_id",
+                "record_locator",
+                "gds",
+                "queue_number",
+                "entry_type",
+                "placed_at"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "current_time": {
+            "type": "string"
+          },
+          "gds": {
+            "type": "string",
+            "enum": [
+              "AMADEUS",
+              "SABRE",
+              "TRAVELPORT"
+            ]
+          },
+          "queue_number": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "travelport_host": {
+            "type": "string",
+            "enum": [
+              "APOLLO",
+              "GALILEO",
+              "WORLDSPAN"
+            ]
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "item_id": {
+                  "type": "string"
+                },
+                "record_locator": {
+                  "type": "string"
+                },
+                "priority": {
+                  "type": "string",
+                  "enum": [
+                    "urgent",
+                    "high",
+                    "normal",
+                    "low"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "processing",
+                    "processed",
+                    "failed",
+                    "skipped"
+                  ]
+                },
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "ROUTE_TO_TICKETING",
+                    "ROUTE_TO_REISSUE",
+                    "ROUTE_TO_SCHEDULE_CHANGE",
+                    "ROUTE_TO_WAITLIST",
+                    "ROUTE_TO_MANUAL_REVIEW",
+                    "AUTO_PROCESS"
+                  ]
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "target_agent": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "item_id",
+                "record_locator",
+                "priority",
+                "status",
+                "action",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "commands": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "gds": {
+                  "type": "string",
+                  "enum": [
+                    "AMADEUS",
+                    "SABRE",
+                    "TRAVELPORT"
+                  ]
+                },
+                "command": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "gds",
+                "command",
+                "description"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "urgent": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "high": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "normal": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "low": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "total",
+              "urgent",
+              "high",
+              "normal",
+              "low"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "results",
+          "summary"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "3.5",
@@ -3486,8 +4014,262 @@
       "stage": "booking",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/booking/src/api-abstraction/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/booking/src/api-abstraction/index.ts",
+      "action_type": "mutation_reversible",
+      "description": "Execute normalized provider API calls with circuit breaker and rate limiting.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "provider_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "method": {
+                "type": "string",
+                "enum": [
+                  "GET",
+                  "POST",
+                  "PUT",
+                  "DELETE",
+                  "PATCH"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "headers": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "body": {}
+            },
+            "required": [
+              "provider_id",
+              "method",
+              "path"
+            ],
+            "additionalProperties": false
+          },
+          "max_retries": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "timeout_ms": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "force": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "response": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "headers": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "body": {},
+                  "provider_id": {
+                    "type": "string"
+                  },
+                  "duration_ms": {
+                    "type": "number"
+                  },
+                  "retries": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "status",
+                  "headers",
+                  "body",
+                  "provider_id",
+                  "duration_ms",
+                  "retries"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "NETWORK_ERROR",
+                      "TIMEOUT",
+                      "RATE_LIMITED",
+                      "CIRCUIT_OPEN",
+                      "AUTH_FAILURE",
+                      "VALIDATION_ERROR",
+                      "NOT_FOUND",
+                      "CONFLICT",
+                      "SERVER_ERROR",
+                      "EDIFACT_ERROR",
+                      "SOAP_FAULT",
+                      "NDC_ERROR",
+                      "UNKNOWN"
+                    ]
+                  },
+                  "original_code": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  },
+                  "provider_id": {
+                    "type": "string"
+                  },
+                  "retryable": {
+                    "type": "boolean"
+                  },
+                  "details": {}
+                },
+                "required": [
+                  "category",
+                  "original_code",
+                  "message",
+                  "provider_id",
+                  "retryable"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "circuit_breaker": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "closed",
+                  "open",
+                  "half-open"
+                ]
+              },
+              "failure_count": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "threshold": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "last_failure_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "reset_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "state",
+              "failure_count",
+              "threshold",
+              "last_failure_at",
+              "reset_at"
+            ],
+            "additionalProperties": false
+          },
+          "rate_limit": {
+            "type": "object",
+            "properties": {
+              "provider_id": {
+                "type": "string"
+              },
+              "request_count": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "max_requests": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "window_start": {
+                "type": "string"
+              },
+              "exceeded": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "provider_id",
+              "request_count",
+              "max_requests",
+              "window_start",
+              "exceeded"
+            ],
+            "additionalProperties": false
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "response",
+          "error",
+          "circuit_breaker",
+          "rate_limit",
+          "success"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "3.6",
@@ -3495,8 +4277,526 @@
       "stage": "booking",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/booking/src/order-management/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/booking/src/order-management/index.ts",
+      "action_type": "mutation_reversible",
+      "description": "Manage travel order lifecycle operations (create, modify, cancel, get, list).",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "createOrder",
+              "modifyOrder",
+              "cancelOrder",
+              "getOrder",
+              "listOrders"
+            ]
+          },
+          "createOrder": {
+            "type": "object",
+            "properties": {
+              "passengerName": {
+                "type": "string",
+                "minLength": 1
+              },
+              "passengerEmail": {
+                "type": "string",
+                "minLength": 1
+              },
+              "recordLocator": {
+                "type": "string"
+              },
+              "items": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "description": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "amount": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "currency": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 3
+                    },
+                    "quantity": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "description",
+                    "amount",
+                    "currency",
+                    "quantity"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "currency": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 3
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "passengerName",
+              "passengerEmail",
+              "items",
+              "currency",
+              "source"
+            ],
+            "additionalProperties": false
+          },
+          "modifyOrder": {
+            "type": "object",
+            "properties": {
+              "orderId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "description": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "amount": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "currency": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 3
+                    },
+                    "quantity": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "description",
+                    "amount",
+                    "currency",
+                    "quantity"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "passengerName": {
+                "type": "string"
+              },
+              "passengerEmail": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "orderId",
+              "reason"
+            ],
+            "additionalProperties": false
+          },
+          "cancelOrder": {
+            "type": "object",
+            "properties": {
+              "orderId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "orderId",
+              "reason"
+            ],
+            "additionalProperties": false
+          },
+          "getOrder": {
+            "type": "object",
+            "properties": {
+              "orderId": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "orderId"
+            ],
+            "additionalProperties": false
+          },
+          "listOrders": {
+            "type": "object",
+            "properties": {
+              "filter": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "PENDING",
+                      "CONFIRMED",
+                      "MODIFIED",
+                      "CANCELLED",
+                      "FULFILLED"
+                    ]
+                  },
+                  "passengerEmail": {
+                    "type": "string"
+                  },
+                  "source": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "object",
+            "properties": {
+              "orderId": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "PENDING",
+                  "CONFIRMED",
+                  "MODIFIED",
+                  "CANCELLED",
+                  "FULFILLED"
+                ]
+              },
+              "passengerName": {
+                "type": "string"
+              },
+              "passengerEmail": {
+                "type": "string"
+              },
+              "recordLocator": {
+                "type": "string"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "description": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "amount": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "currency": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 3
+                    },
+                    "quantity": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "description",
+                    "amount",
+                    "currency",
+                    "quantity"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "totalAmount": {
+                "type": "string"
+              },
+              "currency": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "history": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "timestamp": {
+                      "type": "string"
+                    },
+                    "fromStatus": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "PENDING",
+                            "CONFIRMED",
+                            "MODIFIED",
+                            "CANCELLED",
+                            "FULFILLED"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "toStatus": {
+                      "type": "string",
+                      "enum": [
+                        "PENDING",
+                        "CONFIRMED",
+                        "MODIFIED",
+                        "CANCELLED",
+                        "FULFILLED"
+                      ]
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "timestamp",
+                    "fromStatus",
+                    "toStatus",
+                    "reason"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "createdAt": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "orderId",
+              "status",
+              "passengerName",
+              "passengerEmail",
+              "items",
+              "totalAmount",
+              "currency",
+              "source",
+              "history",
+              "createdAt",
+              "updatedAt"
+            ],
+            "additionalProperties": false
+          },
+          "orders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "orderId": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "PENDING",
+                    "CONFIRMED",
+                    "MODIFIED",
+                    "CANCELLED",
+                    "FULFILLED"
+                  ]
+                },
+                "passengerName": {
+                  "type": "string"
+                },
+                "passengerEmail": {
+                  "type": "string"
+                },
+                "recordLocator": {
+                  "type": "string"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "description": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "amount": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "currency": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 3
+                      },
+                      "quantity": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "description",
+                      "amount",
+                      "currency",
+                      "quantity"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "totalAmount": {
+                  "type": "string"
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "history": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "timestamp": {
+                        "type": "string"
+                      },
+                      "fromStatus": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "PENDING",
+                              "CONFIRMED",
+                              "MODIFIED",
+                              "CANCELLED",
+                              "FULFILLED"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "toStatus": {
+                        "type": "string",
+                        "enum": [
+                          "PENDING",
+                          "CONFIRMED",
+                          "MODIFIED",
+                          "CANCELLED",
+                          "FULFILLED"
+                        ]
+                      },
+                      "reason": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "timestamp",
+                      "fromStatus",
+                      "toStatus",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "createdAt": {
+                  "type": "string"
+                },
+                "updatedAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "orderId",
+                "status",
+                "passengerName",
+                "passengerEmail",
+                "items",
+                "totalAmount",
+                "currency",
+                "source",
+                "history",
+                "createdAt",
+                "updatedAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "createOrder",
+              "modifyOrder",
+              "cancelOrder",
+              "getOrder",
+              "listOrders"
+            ]
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "errorCode": {
+            "type": "string",
+            "enum": [
+              "ORDER_NOT_FOUND",
+              "ORDER_ALREADY_FULFILLED",
+              "ORDER_ALREADY_CANCELLED",
+              "INVALID_STATUS_TRANSITION"
+            ]
+          },
+          "errorMessage": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation",
+          "success"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "3.7",
@@ -3504,8 +4804,450 @@
       "stage": "booking",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/booking/src/payment-processing/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/booking/src/payment-processing/index.ts",
+      "action_type": "mutation_irreversible",
+      "description": "Build and record PCI-safe tokenized payment instructions and GDS FOP strings.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "validateFOP",
+              "buildPaymentInstruction",
+              "recordPayment",
+              "getPaymentRecord",
+              "buildGDSFOPString"
+            ]
+          },
+          "validateFOP": {
+            "type": "object",
+            "properties": {
+              "fop": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "CC_TOKEN",
+                      "BSP_CASH",
+                      "AIRLINE_CREDIT",
+                      "VOUCHER",
+                      "UATP"
+                    ]
+                  },
+                  "cardToken": {
+                    "type": "string"
+                  },
+                  "cardBrand": {
+                    "type": "string",
+                    "enum": [
+                      "VI",
+                      "CA",
+                      "AX",
+                      "DC",
+                      "TP",
+                      "UP"
+                    ]
+                  },
+                  "expiryMonth": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 12
+                  },
+                  "expiryYear": {
+                    "type": "integer",
+                    "minimum": 2000,
+                    "maximum": 2100
+                  },
+                  "cardholderName": {
+                    "type": "string"
+                  },
+                  "voucherCode": {
+                    "type": "string"
+                  },
+                  "creditReference": {
+                    "type": "string"
+                  },
+                  "uatpNumber": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type"
+                ],
+                "additionalProperties": false
+              },
+              "referenceDate": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "fop"
+            ],
+            "additionalProperties": false
+          },
+          "buildPaymentInstruction": {
+            "type": "object",
+            "properties": {
+              "fop": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "CC_TOKEN",
+                      "BSP_CASH",
+                      "AIRLINE_CREDIT",
+                      "VOUCHER",
+                      "UATP"
+                    ]
+                  },
+                  "cardToken": {
+                    "type": "string"
+                  },
+                  "cardBrand": {
+                    "type": "string",
+                    "enum": [
+                      "VI",
+                      "CA",
+                      "AX",
+                      "DC",
+                      "TP",
+                      "UP"
+                    ]
+                  },
+                  "expiryMonth": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 12
+                  },
+                  "expiryYear": {
+                    "type": "integer",
+                    "minimum": 2000,
+                    "maximum": 2100
+                  },
+                  "cardholderName": {
+                    "type": "string"
+                  },
+                  "voucherCode": {
+                    "type": "string"
+                  },
+                  "creditReference": {
+                    "type": "string"
+                  },
+                  "uatpNumber": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type"
+                ],
+                "additionalProperties": false
+              },
+              "amount": {
+                "type": "string",
+                "minLength": 1
+              },
+              "currency": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 3
+              },
+              "referenceDate": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "fop",
+              "amount",
+              "currency"
+            ],
+            "additionalProperties": false
+          },
+          "recordPayment": {
+            "type": "object",
+            "properties": {
+              "instructionId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "AUTHORISED",
+                  "DECLINED",
+                  "ERROR",
+                  "SETTLED",
+                  "REFUNDED"
+                ]
+              },
+              "amount": {
+                "type": "string",
+                "minLength": 1
+              },
+              "currency": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 3
+              },
+              "gatewayReference": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "instructionId",
+              "status",
+              "amount",
+              "currency"
+            ],
+            "additionalProperties": false
+          },
+          "getPaymentRecord": {
+            "type": "object",
+            "properties": {
+              "transactionId": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "transactionId"
+            ],
+            "additionalProperties": false
+          },
+          "buildGDSFOPString": {
+            "type": "object",
+            "properties": {
+              "fop": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "CC_TOKEN",
+                      "BSP_CASH",
+                      "AIRLINE_CREDIT",
+                      "VOUCHER",
+                      "UATP"
+                    ]
+                  },
+                  "cardToken": {
+                    "type": "string"
+                  },
+                  "cardBrand": {
+                    "type": "string",
+                    "enum": [
+                      "VI",
+                      "CA",
+                      "AX",
+                      "DC",
+                      "TP",
+                      "UP"
+                    ]
+                  },
+                  "expiryMonth": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 12
+                  },
+                  "expiryYear": {
+                    "type": "integer",
+                    "minimum": 2000,
+                    "maximum": 2100
+                  },
+                  "cardholderName": {
+                    "type": "string"
+                  },
+                  "voucherCode": {
+                    "type": "string"
+                  },
+                  "creditReference": {
+                    "type": "string"
+                  },
+                  "uatpNumber": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type"
+                ],
+                "additionalProperties": false
+              },
+              "referenceDate": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "fop"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "validateFOP",
+              "buildPaymentInstruction",
+              "recordPayment",
+              "getPaymentRecord",
+              "buildGDSFOPString"
+            ]
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "validation": {
+            "type": "object",
+            "properties": {
+              "valid": {
+                "type": "boolean"
+              },
+              "errorCode": {
+                "type": "string",
+                "enum": [
+                  "INVALID_FOP_TYPE",
+                  "RAW_CARD_DETECTED",
+                  "EXPIRED_CARD",
+                  "MISSING_REQUIRED_FIELD",
+                  "TRANSACTION_NOT_FOUND"
+                ]
+              },
+              "errorMessage": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "valid"
+            ],
+            "additionalProperties": false
+          },
+          "instruction": {
+            "type": "object",
+            "properties": {
+              "instructionId": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "CC_TOKEN",
+                  "BSP_CASH",
+                  "AIRLINE_CREDIT",
+                  "VOUCHER",
+                  "UATP"
+                ]
+              },
+              "amount": {
+                "type": "string"
+              },
+              "currency": {
+                "type": "string"
+              },
+              "gdsString": {
+                "type": "string"
+              },
+              "pciSafe": {
+                "type": "boolean",
+                "const": true
+              },
+              "createdAt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "instructionId",
+              "type",
+              "amount",
+              "currency",
+              "gdsString",
+              "pciSafe",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          },
+          "record": {
+            "type": "object",
+            "properties": {
+              "transactionId": {
+                "type": "string"
+              },
+              "instructionId": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "AUTHORISED",
+                  "DECLINED",
+                  "ERROR",
+                  "SETTLED",
+                  "REFUNDED"
+                ]
+              },
+              "amount": {
+                "type": "string"
+              },
+              "currency": {
+                "type": "string"
+              },
+              "recordedAt": {
+                "type": "string"
+              },
+              "gatewayReference": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "transactionId",
+              "instructionId",
+              "status",
+              "amount",
+              "currency",
+              "recordedAt"
+            ],
+            "additionalProperties": false
+          },
+          "gdsString": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string",
+            "enum": [
+              "INVALID_FOP_TYPE",
+              "RAW_CARD_DETECTED",
+              "EXPIRED_CARD",
+              "MISSING_REQUIRED_FIELD",
+              "TRANSACTION_NOT_FOUND"
+            ]
+          },
+          "errorMessage": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation",
+          "success"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "3.8",
@@ -4316,8 +6058,240 @@
       "stage": "ticketing",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/ticketing/src/emd-management/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/ticketing/src/emd-management/index.ts",
+      "action_type": "mutation_irreversible",
+      "description": "Issue Electronic Miscellaneous Documents (EMD-A / EMD-S) for ancillary services.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "emd_type": {
+            "type": "string",
+            "enum": [
+              "EMD-A",
+              "EMD-S"
+            ]
+          },
+          "record_locator": {
+            "type": "string",
+            "minLength": 1
+          },
+          "issuing_carrier": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 3
+          },
+          "passenger_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "services": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rfic": {
+                  "type": "string",
+                  "enum": [
+                    "A",
+                    "B",
+                    "C",
+                    "D",
+                    "E",
+                    "F",
+                    "G"
+                  ]
+                },
+                "rfisc": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "amount": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "currency": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 3
+                },
+                "associated_ticket_number": {
+                  "type": "string"
+                },
+                "associated_coupon_number": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4
+                }
+              },
+              "required": [
+                "rfic",
+                "description",
+                "amount",
+                "currency"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "issue_date": {
+            "type": "string"
+          },
+          "emd_number_prefix": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3
+          },
+          "related_ticket_number": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "emd_type",
+          "record_locator",
+          "issuing_carrier",
+          "passenger_name",
+          "services"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "emd": {
+            "type": "object",
+            "properties": {
+              "emd_number": {
+                "type": "string"
+              },
+              "emd_type": {
+                "type": "string",
+                "enum": [
+                  "EMD-A",
+                  "EMD-S"
+                ]
+              },
+              "record_locator": {
+                "type": "string"
+              },
+              "issuing_carrier": {
+                "type": "string"
+              },
+              "issue_date": {
+                "type": "string"
+              },
+              "passenger_name": {
+                "type": "string"
+              },
+              "coupons": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "coupon_number": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "rfic": {
+                      "type": "string",
+                      "enum": [
+                        "A",
+                        "B",
+                        "C",
+                        "D",
+                        "E",
+                        "F",
+                        "G"
+                      ]
+                    },
+                    "rfisc": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "string"
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "O",
+                        "A",
+                        "E",
+                        "F",
+                        "L",
+                        "P",
+                        "R",
+                        "S",
+                        "V",
+                        "Z"
+                      ]
+                    },
+                    "associated_ticket_number": {
+                      "type": "string"
+                    },
+                    "associated_coupon_number": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "coupon_number",
+                    "rfic",
+                    "description",
+                    "amount",
+                    "currency",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "total_amount": {
+                "type": "string"
+              },
+              "currency": {
+                "type": "string"
+              },
+              "related_ticket_number": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "emd_number",
+              "emd_type",
+              "record_locator",
+              "issuing_carrier",
+              "issue_date",
+              "passenger_name",
+              "coupons",
+              "total_amount",
+              "currency"
+            ],
+            "additionalProperties": false
+          },
+          "coupon_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "emd",
+          "coupon_count"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "4.3",
@@ -4325,8 +6299,163 @@
       "stage": "ticketing",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/ticketing/src/void-agent/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/ticketing/src/void-agent/index.ts",
+      "action_type": "mutation_irreversible",
+      "description": "Evaluate void-window eligibility and void ticket or EMD documents.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "document_number": {
+            "type": "string",
+            "minLength": 10
+          },
+          "issuing_carrier": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 3
+          },
+          "coupons": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "coupon_number": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "O",
+                    "A",
+                    "E",
+                    "F",
+                    "L",
+                    "P",
+                    "R",
+                    "S",
+                    "V",
+                    "Z"
+                  ]
+                }
+              },
+              "required": [
+                "coupon_number",
+                "status"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "issue_datetime": {
+            "type": "string",
+            "minLength": 1
+          },
+          "current_datetime": {
+            "type": "string"
+          },
+          "settlement_system": {
+            "type": "string",
+            "enum": [
+              "BSP",
+              "ARC"
+            ]
+          },
+          "bsp_cutoff_time": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "document_number",
+          "issuing_carrier",
+          "coupons",
+          "issue_datetime"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "object",
+            "properties": {
+              "permitted": {
+                "type": "boolean"
+              },
+              "document_number": {
+                "type": "string"
+              },
+              "rejection_reason": {
+                "type": "string",
+                "enum": [
+                  "COUPON_NOT_OPEN",
+                  "VOID_WINDOW_EXPIRED",
+                  "BSP_CUTOFF_PASSED",
+                  "ARC_CUTOFF_PASSED",
+                  "NO_VOID_ALLOWED",
+                  "UNKNOWN_CARRIER"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "void_window_hours": {
+                "type": "number"
+              },
+              "hours_remaining": {
+                "type": "number"
+              },
+              "updated_coupons": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "coupon_number": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "O",
+                        "A",
+                        "E",
+                        "F",
+                        "L",
+                        "P",
+                        "R",
+                        "S",
+                        "V",
+                        "Z"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "coupon_number",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "permitted",
+              "document_number",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "4.4",
@@ -4334,8 +6463,208 @@
       "stage": "ticketing",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/ticketing/src/itinerary-delivery/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/ticketing/src/itinerary-delivery/index.ts",
+      "action_type": "mutation_reversible",
+      "description": "Render multi-channel travel itineraries for email, SMS, and WhatsApp delivery.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "record_locator": {
+            "type": "string",
+            "minLength": 1
+          },
+          "passengers": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "ticket_number": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "frequent_flyer": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "ticket_number"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "flights": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "flight": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "origin": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 3
+                },
+                "destination": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 3
+                },
+                "departure_date": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "departure_time": {
+                  "type": "string"
+                },
+                "arrival_time": {
+                  "type": "string"
+                },
+                "terminal": {
+                  "type": "string"
+                },
+                "cabin_class": {
+                  "type": "string"
+                },
+                "booking_class": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "baggage_allowance": {
+                  "type": "string"
+                },
+                "seat": {
+                  "type": "string"
+                },
+                "aircraft": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "flight",
+                "origin",
+                "destination",
+                "departure_date",
+                "booking_class"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total_fare": {
+            "type": "string"
+          },
+          "fare_currency": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3
+          },
+          "contact": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "whatsapp": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "channels": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "EMAIL",
+                "SMS",
+                "WHATSAPP"
+              ]
+            }
+          },
+          "agency_name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "record_locator",
+          "passengers",
+          "flights",
+          "contact",
+          "channels"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "rendered": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "channel": {
+                  "type": "string",
+                  "enum": [
+                    "EMAIL",
+                    "SMS",
+                    "WHATSAPP"
+                  ]
+                },
+                "content": {
+                  "type": "string"
+                },
+                "plain_text": {
+                  "type": "string"
+                },
+                "subject": {
+                  "type": "string"
+                },
+                "sms_segments": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "channel",
+                "content"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "channels_rendered": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "EMAIL",
+                "SMS",
+                "WHATSAPP"
+              ]
+            }
+          }
+        },
+        "required": [
+          "rendered",
+          "channels_rendered"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "4.5",
@@ -4343,8 +6672,177 @@
       "stage": "ticketing",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/ticketing/src/document-verification/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/ticketing/src/document-verification/index.ts",
+      "action_type": "query",
+      "description": "Validate passenger APIS fields, passport validity, and travel document checks.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "passengers": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ticket_name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "passport_name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "passport_number": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "nationality": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 2
+                },
+                "date_of_birth": {
+                  "type": "string"
+                },
+                "passport_expiry": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "gender": {
+                  "type": "string",
+                  "enum": [
+                    "M",
+                    "F"
+                  ]
+                }
+              },
+              "required": [
+                "ticket_name",
+                "passport_name",
+                "passport_number",
+                "nationality",
+                "passport_expiry"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "segments": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "destination_country": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 2
+                },
+                "travel_date": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "destination_country",
+                "travel_date"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "passport_validity_months": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "validation_date": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "passengers",
+          "segments"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "passenger_name": {
+                  "type": "string"
+                },
+                "passed": {
+                  "type": "boolean"
+                },
+                "checks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "passed": {
+                        "type": "boolean"
+                      },
+                      "severity": {
+                        "type": "string",
+                        "enum": [
+                          "blocking",
+                          "advisory"
+                        ]
+                      },
+                      "message": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "passed",
+                      "severity",
+                      "message"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "passenger_name",
+                "passed",
+                "checks"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "all_passed": {
+            "type": "boolean"
+          },
+          "blocking_failures": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "advisory_warnings": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "results",
+          "all_passed",
+          "blocking_failures",
+          "advisory_warnings"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "5.1",

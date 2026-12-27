@@ -234,7 +234,7 @@
       "stage": "booking",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/booking/src/pnr-validation/index.ts"
     },
     {
@@ -243,7 +243,7 @@
       "stage": "booking",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/booking/src/queue-management/index.ts"
     },
     {
@@ -252,7 +252,7 @@
       "stage": "booking",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/booking/src/api-abstraction/index.ts"
     },
     {
@@ -261,7 +261,7 @@
       "stage": "booking",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/booking/src/order-management/index.ts"
     },
     {
@@ -270,7 +270,7 @@
       "stage": "booking",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/booking/src/payment-processing/index.ts"
     },
     {
@@ -297,7 +297,7 @@
       "stage": "ticketing",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/ticketing/src/emd-management/index.ts"
     },
     {
@@ -306,7 +306,7 @@
       "stage": "ticketing",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/ticketing/src/void-agent/index.ts"
     },
     {
@@ -315,7 +315,7 @@
       "stage": "ticketing",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/ticketing/src/itinerary-delivery/index.ts"
     },
     {
@@ -324,7 +324,7 @@
       "stage": "ticketing",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/ticketing/src/document-verification/index.ts"
     },
     {
