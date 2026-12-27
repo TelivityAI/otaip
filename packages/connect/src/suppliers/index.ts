@@ -9,6 +9,7 @@
 import { isLiveModeFromEnv, LiveSafetyError, type MoneyPathExecutorConfig } from '@otaip/core';
 import type { ConnectAdapter } from '../types.js';
 import { BaseAdapter } from '../base-adapter.js';
+import { AccelyaAdapter } from './accelya/index.js';
 import { AmadeusAdapter } from './amadeus/index.js';
 import { NavitaireAdapter } from './navitaire/index.js';
 import { SabreAdapter } from './sabre/index.js';
@@ -92,6 +93,9 @@ registerSupplier('travelport', (config) => new TravelportAdapter(config));
 
 // Auto-register Verteil NDC
 registerSupplier('verteil', (config) => new VerteilAdapter(config));
+
+// Auto-register Accelya (FLX) NDC
+registerSupplier('accelya', (config) => new AccelyaAdapter(config));
 
 // Auto-register HAIP (self-guarded via HaipAdapter MoneyPathExecutor)
 registerSupplier('haip', (config, options) => {

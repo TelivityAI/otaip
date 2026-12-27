@@ -1,0 +1,210 @@
+{
+  "version": "1",
+  "supplierId": "accelya",
+  "sanitized": true,
+  "description": "Sanitized Accelya (FLX) NDC REST VCR fixtures for OTAIP TCK",
+  "interactions": [
+    {
+      "name": "offers_shop",
+      "request": { "method": "POST", "urlIncludes": "/offers/shop" },
+      "response": {
+        "status": 200,
+        "body": {
+          "offers": [
+            {
+              "offerId": "flx-offer-1",
+              "ownerCode": "LH",
+              "expiresAt": "2026-09-10T18:00:00Z",
+              "totalAmount": { "amount": "580.75", "currency": "USD" },
+              "refundable": false,
+              "changeable": true,
+              "baggageAllowance": "1PC",
+              "segments": [
+                {
+                  "id": "S1",
+                  "origin": "JFK",
+                  "destination": "FRA",
+                  "departureDateTime": "2026-09-15T16:00:00",
+                  "arrivalDateTime": "2026-09-16T05:50:00",
+                  "marketingCarrier": "LH",
+                  "flightNumber": "401",
+                  "bookingClass": "K",
+                  "cabinClass": "economy",
+                  "fareBasisCode": "KLXUS",
+                  "equipment": "74H",
+                  "duration": "PT7H50M",
+                  "stops": 0
+                }
+              ],
+              "fareBreakdowns": [
+                {
+                  "ptc": "ADT",
+                  "baseFare": { "amount": "430.00", "currency": "USD" },
+                  "taxes": { "amount": "150.75", "currency": "USD" },
+                  "total": { "amount": "580.75", "currency": "USD" },
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "offers_price",
+      "request": { "method": "POST", "urlIncludes": "/offers/price" },
+      "response": {
+        "status": 200,
+        "body": {
+          "offerId": "flx-offer-1",
+          "ownerCode": "LH",
+          "totalAmount": { "amount": "580.75", "currency": "USD" },
+          "priceChanged": false,
+          "available": true,
+          "refundable": false,
+          "changeable": true
+        }
+      }
+    },
+    {
+      "name": "order_create",
+      "request": { "method": "POST", "urlPattern": "/orders$" },
+      "response": {
+        "status": 200,
+        "body": {
+          "orderId": "FLX-ORD-2001",
+          "ownerCode": "LH",
+          "status": "confirmed",
+          "orderItems": [
+            {
+              "orderItemId": "OI-1",
+              "offerItemRef": "flx-item-1",
+              "status": "confirmed",
+              "price": { "amount": "580.75", "currency": "USD" },
+              "services": [
+                {
+                  "serviceId": "SVC-1",
+                  "type": "flight",
+                  "flight": {
+                    "marketingCarrier": "LH",
+                    "flightNumber": "401",
+                    "origin": "JFK",
+                    "destination": "FRA",
+                    "departureDateTime": "2026-09-15T16:00:00Z",
+                    "arrivalDateTime": "2026-09-16T05:50:00Z",
+                    "durationMinutes": 470,
+                    "cabinClass": "economy"
+                  }
+                }
+              ]
+            }
+          ],
+          "passengers": [
+            {
+              "passengerId": "PAX-1",
+              "passengerType": "ADT",
+              "givenName": "Alex",
+              "surname": "Tester"
+            }
+          ],
+          "ticketDocuments": []
+        }
+      }
+    },
+    {
+      "name": "order_retrieve",
+      "request": { "method": "GET", "urlIncludes": "/orders/" },
+      "response": {
+        "status": 200,
+        "body": {
+          "orderId": "FLX-ORD-2001",
+          "ownerCode": "LH",
+          "status": "confirmed",
+          "orderItems": [
+            {
+              "orderItemId": "OI-1",
+              "offerItemRef": "flx-item-1",
+              "status": "confirmed",
+              "price": { "amount": "580.75", "currency": "USD" },
+              "services": []
+            }
+          ],
+          "passengers": [
+            {
+              "passengerId": "PAX-1",
+              "passengerType": "ADT",
+              "givenName": "Alex",
+              "surname": "Tester"
+            }
+          ],
+          "ticketDocuments": []
+        }
+      }
+    },
+    {
+      "name": "order_change",
+      "request": { "method": "PATCH", "urlIncludes": "/orders/" },
+      "response": {
+        "status": 200,
+        "body": {
+          "orderId": "FLX-ORD-2001",
+          "ownerCode": "LH",
+          "status": "confirmed",
+          "orderItems": [
+            {
+              "orderItemId": "OI-1",
+              "offerItemRef": "flx-item-1",
+              "status": "confirmed",
+              "price": { "amount": "580.75", "currency": "USD" },
+              "services": []
+            }
+          ],
+          "passengers": [
+            {
+              "passengerId": "PAX-1",
+              "passengerType": "ADT",
+              "givenName": "Alex",
+              "surname": "Tester"
+            }
+          ],
+          "ticketDocuments": []
+        }
+      }
+    },
+    {
+      "name": "order_cancel",
+      "request": { "method": "POST", "urlIncludes": "/cancel" },
+      "response": {
+        "status": 200,
+        "body": {
+          "orderId": "FLX-ORD-2001",
+          "ownerCode": "LH",
+          "status": "cancelled",
+          "orderItems": [
+            {
+              "orderItemId": "OI-1",
+              "offerItemRef": "flx-item-1",
+              "status": "cancelled",
+              "price": { "amount": "580.75", "currency": "USD" },
+              "services": []
+            }
+          ],
+          "passengers": [
+            {
+              "passengerId": "PAX-1",
+              "passengerType": "ADT",
+              "givenName": "Alex",
+              "surname": "Tester"
+            }
+          ],
+          "ticketDocuments": []
+        }
+      }
+    },
+    {
+      "name": "health",
+      "request": { "method": "GET", "urlIncludes": "/health" },
+      "response": { "status": 200, "body": { "status": "ok" } }
+    }
+  ]
+}
