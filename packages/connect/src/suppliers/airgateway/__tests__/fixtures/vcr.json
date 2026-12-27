@@ -1,0 +1,213 @@
+{
+  "version": "1",
+  "supplierId": "airgateway",
+  "sanitized": true,
+  "description": "Sanitized AirGateway NDC REST/JSON VCR fixtures for OTAIP TCK",
+  "interactions": [
+    {
+      "name": "air_shopping",
+      "request": { "method": "POST", "urlIncludes": "/AirShopping" },
+      "response": {
+        "status": 200,
+        "body": {
+          "offers": [
+            {
+              "offerID": "ag-offer-1",
+              "owner": "IB",
+              "expiration": "2026-09-10T12:00:00Z",
+              "price": { "value": "340.50", "currency": "EUR" },
+              "refundable": false,
+              "changeable": true,
+              "baggageAllowance": "1PC",
+              "flights": [
+                {
+                  "segments": [
+                    {
+                      "segmentKey": "SEG1",
+                      "departure": { "airportCode": "MAD", "dateTime": "2026-09-15T10:15:00Z" },
+                      "arrival": { "airportCode": "LHR", "dateTime": "2026-09-15T11:45:00Z" },
+                      "marketingCarrier": { "airlineID": "IB", "flightNumber": "3166" },
+                      "duration": "PT2H30M",
+                      "cabin": "economy",
+                      "classOfService": "O",
+                      "fareBasisCode": "OBASIC",
+                      "aircraftCode": "320",
+                      "stops": 0
+                    }
+                  ]
+                }
+              ],
+              "fares": [
+                {
+                  "passengerType": "ADT",
+                  "base": { "value": "260.00", "currency": "EUR" },
+                  "taxes": { "value": "80.50", "currency": "EUR" },
+                  "total": { "value": "340.50", "currency": "EUR" },
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "offer_price",
+      "request": { "method": "POST", "urlIncludes": "/OfferPrice" },
+      "response": {
+        "status": 200,
+        "body": {
+          "offerID": "ag-offer-1",
+          "owner": "IB",
+          "price": { "value": "340.50", "currency": "EUR" },
+          "priceChanged": false,
+          "available": true,
+          "refundable": false,
+          "changeable": true
+        }
+      }
+    },
+    {
+      "name": "order_create",
+      "request": { "method": "POST", "urlIncludes": "/OrderCreate" },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "AG-ORD-6001",
+          "owner": "IB",
+          "status": "confirmed",
+          "orderItems": [
+            {
+              "orderItemId": "AG-OI-1",
+              "offerItemRef": "ag-item-1",
+              "status": "confirmed",
+              "price": { "value": "340.50", "currency": "EUR" },
+              "services": [
+                {
+                  "serviceId": "SVC-1",
+                  "type": "flight",
+                  "flight": {
+                    "marketingCarrier": "IB",
+                    "flightNumber": "3166",
+                    "origin": "MAD",
+                    "destination": "LHR",
+                    "departureDateTime": "2026-09-15T10:15:00Z",
+                    "arrivalDateTime": "2026-09-15T11:45:00Z",
+                    "durationMinutes": 150,
+                    "cabinClass": "economy"
+                  }
+                }
+              ]
+            }
+          ],
+          "passengers": [
+            {
+              "passengerId": "PAX-1",
+              "passengerType": "ADT",
+              "givenName": "Alex",
+              "surname": "Tester"
+            }
+          ],
+          "ticketDocuments": []
+        }
+      }
+    },
+    {
+      "name": "order_retrieve",
+      "request": { "method": "POST", "urlIncludes": "/OrderRetrieve" },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "AG-ORD-6001",
+          "owner": "IB",
+          "status": "confirmed",
+          "orderItems": [
+            {
+              "orderItemId": "AG-OI-1",
+              "offerItemRef": "ag-item-1",
+              "status": "confirmed",
+              "price": { "value": "340.50", "currency": "EUR" },
+              "services": []
+            }
+          ],
+          "passengers": [
+            {
+              "passengerId": "PAX-1",
+              "passengerType": "ADT",
+              "givenName": "Alex",
+              "surname": "Tester"
+            }
+          ],
+          "ticketDocuments": []
+        }
+      }
+    },
+    {
+      "name": "order_change",
+      "request": { "method": "POST", "urlIncludes": "/OrderChange" },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "AG-ORD-6001",
+          "owner": "IB",
+          "status": "confirmed",
+          "orderItems": [
+            {
+              "orderItemId": "AG-OI-1",
+              "offerItemRef": "ag-item-1",
+              "status": "confirmed",
+              "price": { "value": "340.50", "currency": "EUR" },
+              "services": []
+            },
+            {
+              "orderItemId": "AG-OI-SEAT",
+              "offerItemRef": "added",
+              "status": "confirmed",
+              "price": { "value": "28.00", "currency": "EUR" },
+              "services": [{ "serviceId": "SVC-SEAT-1", "type": "seat", "description": "Window seat 12A" }]
+            }
+          ],
+          "passengers": [
+            {
+              "passengerId": "PAX-1",
+              "passengerType": "ADT",
+              "givenName": "Alex",
+              "surname": "Tester"
+            }
+          ],
+          "ticketDocuments": []
+        }
+      }
+    },
+    {
+      "name": "order_cancel",
+      "request": { "method": "POST", "urlIncludes": "/OrderCancel" },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "AG-ORD-6001",
+          "owner": "IB",
+          "status": "cancelled",
+          "orderItems": [
+            {
+              "orderItemId": "AG-OI-1",
+              "offerItemRef": "ag-item-1",
+              "status": "cancelled",
+              "price": { "value": "340.50", "currency": "EUR" },
+              "services": []
+            }
+          ],
+          "passengers": [
+            {
+              "passengerId": "PAX-1",
+              "passengerType": "ADT",
+              "givenName": "Alex",
+              "surname": "Tester"
+            }
+          ],
+          "ticketDocuments": []
+        }
+      }
+    }
+  ]
+}
