@@ -17,11 +17,16 @@ Connect adapters implement real HTTP calls, request/response mapping, authentica
 |---------|--------|-------|------|--------|--------|--------|------|
 | Sabre (GDS) | Yes | Yes | Yes | Yes | Yes | No | OAuth2 |
 | Amadeus | Yes | Yes | Yes | No | Yes | No | SDK (OAuth) |
+| Travelport+ (GDS) | Yes | Yes | Yes | Yes | Yes | No | OAuth2 |
 | Navitaire | Yes | Yes | Yes | Yes | Yes | No | JWT + Session |
 | TripPro/Mondee | Yes | Yes | Yes | Yes | Yes | No | API Key + Token |
+| Verteil (NDC) | Yes | Yes | Yes (`OrderCreate`) | No | Yes (`OrderCancel`) | Yes (`OrderChange`) | OAuth2 |
+| Accelya FLX (NDC) | Yes | Yes | Yes (`OrderCreate`) | No | Yes (`OrderCancel`) | Yes (`OrderChange`) | Subscription Key + API Key |
 | HAIP (Hotel PMS) | Yes | N/A | Yes | N/A | Yes | Yes | Auth header |
 
 `BookingPipeline` and `PaymentHandoff` in `packages/connect/src/pipeline/` implement a durable saga on top of `MoneyPathExecutor` and `executeReversal` plus a token-only `PaymentProviderAdapter` bridge (`MockPaymentProviderAdapter` for offline tests). Live PSP checkout credentials and settlement finality policies remain deployer-owned.
+
+The **OTAIP TCK** (`runAdapterTck` + sanitized VCR fixture helpers in `packages/connect/src/tck/`) provides a shared conformance harness verifying `ChannelCapability` manifests, search/price mapping, `GuardedConnectAdapter` idempotency, `OUTCOME_UNKNOWN` on 503, rate limiting, circuit breakers, `executeReversal`, health checks, and optional AIDM `OrderOperations`.
 
 ## Channel Generators
 
@@ -30,17 +35,11 @@ Connect adapters implement real HTTP calls, request/response mapping, authentica
 | ChatGPT (Custom GPT) | OpenAPI 3.1 | Yes | Yes |
 | Claude (MCP Server) | MCP Protocol | Yes | Yes |
 
-## Roadmap
-
-| Adapter | Coverage | API Type |
-|---------|----------|----------|
-| Travelport+ | Legacy GDS / REST air distribution | REST |
-| Verteil | AF, Finnair, SAS, Oman Air + others | REST (pure NDC) |
-| Accelya | LH Group, American NDC | REST (Farelogix-based) |
-
 ## Notes
 
-- All Connect and standalone adapters are tested against mock/sandbox fixtures (640 passing tests, 17 skipped across 7 adapters). Production validation requires your own credentials.
+- All Connect and standalone adapters are tested against mock/sandbox or sanitized VCR fixtures (647 passing tests, 17 skipped across 10 adapters). Production validation requires your own credentials.
+- Travelport+, Verteil NDC, and Accelya (FLX) NDC pass the shared OTAIP TCK conformance suite against sanitized VCR fixtures (`packages/connect/src/suppliers/{travelport,verteil,accelya}/__tests__/fixtures/vcr.json`). Verteil and Accelya intentionally leave `ndcVersion` and `supportsNdcLevel` unset unless explicitly configured per carrier.
+- `@otaip/aidm-xml` provides XXE-safe bidirectional mapping between OTAIP JSON `Offer`/`Order` schemas and IATA AIDM 24.1 / NDC 21.3 XML envelopes (`OrderCreateRQ/RS`, `OrderViewRS`, `OrderChangeRQ`, `OrderCancelRQ`).
 - Both `@otaip/adapter-duffel` (`MockDuffelAdapter`) and `@otaip/adapter-hotelbeds` (`MockHotelbedsAdapter`) ship mock adapters for zero-key development and testing, and power `npx @otaip/cli demo` and the interactive Playground (`examples/ota` + `examples/platform-ui`).
 - Hotelbeds uses per-request `Api-key` + `X-Signature` (`SHA256(apiKey + secret + unixTimestamp)`) auth across Hotels, Activities, and Transfers APIs. The sandbox environment is capped at 50 requests/day.
 - Navitaire uses stateful sessions — the adapter manages session lifecycle automatically.
