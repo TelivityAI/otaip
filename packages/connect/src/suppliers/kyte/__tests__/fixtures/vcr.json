@@ -1,0 +1,232 @@
+{
+  "version": "1",
+  "supplierId": "kyte",
+  "sanitized": true,
+  "description": "Sanitized Kyte NDC & LCC REST/JSON VCR fixtures for OTAIP TCK",
+  "interactions": [
+    {
+      "name": "oauth_token",
+      "request": { "method": "POST", "urlIncludes": "/oauth/token" },
+      "response": {
+        "status": 200,
+        "body": { "access_token": "[REDACTED]", "token_type": "Bearer", "expires_in": 3600 }
+      }
+    },
+    {
+      "name": "offers_search",
+      "request": { "method": "POST", "urlIncludes": "/v1/offers/search" },
+      "response": {
+        "status": 200,
+        "body": {
+          "offers": [
+            {
+              "offerId": "ky-offer-1",
+              "carrier": "FR",
+              "expiresAt": "2026-09-10T12:00:00Z",
+              "totalPrice": { "amount": "89.99", "currency": "EUR" },
+              "refundable": false,
+              "changeable": true,
+              "baggageAllowance": "1CABIN",
+              "slices": [
+                {
+                  "segments": [
+                    {
+                      "id": "SEG-1",
+                      "origin": "STN",
+                      "destination": "DUB",
+                      "departureTime": "2026-09-15T07:15:00Z",
+                      "arrivalTime": "2026-09-15T08:30:00Z",
+                      "marketingCarrier": "FR",
+                      "flightNumber": "201",
+                      "duration": "PT1H15M",
+                      "cabin": "economy",
+                      "bookingClass": "Y",
+                      "fareBasis": "YREG",
+                      "aircraft": "73H",
+                      "stops": 0
+                    }
+                  ]
+                }
+              ],
+              "fares": [
+                {
+                  "passengerType": "ADT",
+                  "base": { "amount": "69.99", "currency": "EUR" },
+                  "taxes": { "amount": "20.00", "currency": "EUR" },
+                  "total": { "amount": "89.99", "currency": "EUR" },
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "offers_price",
+      "request": { "method": "POST", "urlIncludes": "/v1/offers/price" },
+      "response": {
+        "status": 200,
+        "body": {
+          "offerId": "ky-offer-1",
+          "carrier": "FR",
+          "totalPrice": { "amount": "89.99", "currency": "EUR" },
+          "priceChanged": false,
+          "available": true,
+          "refundable": false,
+          "changeable": true
+        }
+      }
+    },
+    {
+      "name": "order_cancel",
+      "request": { "method": "POST", "urlIncludes": "/cancel" },
+      "response": {
+        "status": 200,
+        "body": {
+          "orderId": "KY-ORD-3001",
+          "carrier": "FR",
+          "status": "cancelled",
+          "orderItems": [
+            {
+              "orderItemId": "KY-OI-1",
+              "offerItemRef": "ky-item-1",
+              "status": "cancelled",
+              "price": { "amount": "89.99", "currency": "EUR" },
+              "services": []
+            }
+          ],
+          "passengers": [
+            {
+              "passengerId": "PAX-1",
+              "passengerType": "ADT",
+              "givenName": "Alex",
+              "surname": "Tester"
+            }
+          ],
+          "ticketDocuments": []
+        }
+      }
+    },
+    {
+      "name": "order_change",
+      "request": { "method": "POST", "urlIncludes": "/change" },
+      "response": {
+        "status": 200,
+        "body": {
+          "orderId": "KY-ORD-3001",
+          "carrier": "FR",
+          "status": "confirmed",
+          "orderItems": [
+            {
+              "orderItemId": "KY-OI-1",
+              "offerItemRef": "ky-item-1",
+              "status": "confirmed",
+              "price": { "amount": "89.99", "currency": "EUR" },
+              "services": []
+            },
+            {
+              "orderItemId": "KY-OI-BAG",
+              "offerItemRef": "added",
+              "status": "confirmed",
+              "price": { "amount": "32.00", "currency": "EUR" },
+              "services": [{ "serviceId": "SVC-BAG-1", "type": "baggage", "description": "20kg bag" }]
+            }
+          ],
+          "passengers": [
+            {
+              "passengerId": "PAX-1",
+              "passengerType": "ADT",
+              "givenName": "Alex",
+              "surname": "Tester"
+            }
+          ],
+          "ticketDocuments": []
+        }
+      }
+    },
+    {
+      "name": "order_create",
+      "request": { "method": "POST", "urlIncludes": "/v1/orders" },
+      "response": {
+        "status": 200,
+        "body": {
+          "orderId": "KY-ORD-3001",
+          "carrier": "FR",
+          "status": "confirmed",
+          "orderItems": [
+            {
+              "orderItemId": "KY-OI-1",
+              "offerItemRef": "ky-item-1",
+              "status": "confirmed",
+              "price": { "amount": "89.99", "currency": "EUR" },
+              "services": [
+                {
+                  "serviceId": "SVC-1",
+                  "type": "flight",
+                  "flight": {
+                    "marketingCarrier": "FR",
+                    "flightNumber": "201",
+                    "origin": "STN",
+                    "destination": "DUB",
+                    "departureDateTime": "2026-09-15T07:15:00Z",
+                    "arrivalDateTime": "2026-09-15T08:30:00Z",
+                    "durationMinutes": 75,
+                    "cabinClass": "economy"
+                  }
+                }
+              ]
+            }
+          ],
+          "passengers": [
+            {
+              "passengerId": "PAX-1",
+              "passengerType": "ADT",
+              "givenName": "Alex",
+              "surname": "Tester"
+            }
+          ],
+          "ticketDocuments": []
+        }
+      }
+    },
+    {
+      "name": "order_retrieve",
+      "request": { "method": "GET", "urlIncludes": "/v1/orders/" },
+      "response": {
+        "status": 200,
+        "body": {
+          "orderId": "KY-ORD-3001",
+          "carrier": "FR",
+          "status": "confirmed",
+          "orderItems": [
+            {
+              "orderItemId": "KY-OI-1",
+              "offerItemRef": "ky-item-1",
+              "status": "confirmed",
+              "price": { "amount": "89.99", "currency": "EUR" },
+              "services": []
+            }
+          ],
+          "passengers": [
+            {
+              "passengerId": "PAX-1",
+              "passengerType": "ADT",
+              "givenName": "Alex",
+              "surname": "Tester"
+            }
+          ],
+          "ticketDocuments": []
+        }
+      }
+    },
+    {
+      "name": "health",
+      "request": { "method": "GET", "urlIncludes": "/v1/health" },
+      "response": {
+        "status": 200,
+        "body": { "status": "ok" }
+      }
+    }
+  ]
+}
