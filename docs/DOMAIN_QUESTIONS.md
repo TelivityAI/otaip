@@ -15,11 +15,11 @@ pnpm gen:domain-questions
 |---|---:|---|
 | [ATPCO](#atpco) | 7 | Fare rules (Categories 1–33), fare construction (NUC/IROE/TPM/MPM), taxes, and penalties. |
 | [BSP](#bsp) | 7 | BSP HOT / ARC IAR reconciliation, settlement, commission recall, ADM/ACM, and remittance rules. |
-| [NDC](#ndc) | 16 | IATA NDC / ONE Order / AIDM XML & JSON flows, Offer/Order servicing, and carrier schema profiles. |
-| [GDS](#gds) | 17 | GDS commands, PNR structure, queue workflows, TTL policies, married segments, and passive status codes. |
+| [NDC](#ndc) | 26 | IATA NDC / ONE Order / AIDM XML & JSON flows, Offer/Order servicing, and carrier schema profiles. |
+| [GDS](#gds) | 21 | GDS commands, PNR structure, queue workflows, TTL policies, married segments, and passive status codes. |
 | [Lodging](#lodging) | 3 | Hotel, activity, and transfer mapping, cancellation rules, rates, and bedbank integrations. |
-| [Other](#other) | 15 | Cross-cutting domain questions (e.g. MCT, IRROPS/EU261, US DOT, or payment finality). |
-| **Total** | **65** | All `TODO: DOMAIN_QUESTION` markers under `packages/` |
+| [Other](#other) | 21 | Cross-cutting domain questions (e.g. MCT, IRROPS/EU261, US DOT, or payment finality). |
+| **Total** | **85** | All `TODO: DOMAIN_QUESTION` markers under `packages/` |
 
 ## ATPCO
 
@@ -59,6 +59,7 @@ IATA NDC / ONE Order / AIDM XML & JSON flows, Offer/Order servicing, and carrier
 | [`packages/adapters/duffel/src/duffel-adapter.ts:109`](../packages/adapters/duffel/src/duffel-adapter.ts#L109) | Does Duffel expose RBD / booking class (single letter) on order segments? |
 | [`packages/adapters/duffel/src/duffel-adapter.ts:360`](../packages/adapters/duffel/src/duffel-adapter.ts#L360) | ATPCO Cat31/Cat33 filed penalty rules are NOT on a Duffel |
 | [`packages/adapters/duffel/src/duffel-adapter.ts:362`](../packages/adapters/duffel/src/duffel-adapter.ts#L362) | Single-letter RBD booking class is not on Duffel order |
+| [`packages/adapters/travelfusion/src/capabilities.ts:11`](../packages/adapters/travelfusion/src/capabilities.ts#L11) | Confirm per-carrier Travelfusion transport type (NDC vs LCC direct-connect) and servicing parity (cancel, change, refund, SSR, seat maps) before asserting carrier_restrictions. |
 | [`packages/agents/booking/src/gds-ndc-router/router-engine.ts:143`](../packages/agents/booking/src/gds-ndc-router/router-engine.ts#L143) | plating vs marketing vs operating channel precedence. |
 | [`packages/agents/booking/src/gds-ndc-router/types.ts:124`](../packages/agents/booking/src/gds-ndc-router/types.ts#L124) | plating vs marketing vs operating channel precedence |
 | [`packages/aidm-xml/src/mapper.ts:48`](../packages/aidm-xml/src/mapper.ts#L48) | Confirm exact target XML namespace URIs, Party/Sender OrgID codes, and AugmentationPoint extensions per carrier/trading partner for IATA AIDM 24.1 vs NDC 21.3 envelopes. |
@@ -66,6 +67,15 @@ IATA NDC / ONE Order / AIDM XML & JSON flows, Offer/Order servicing, and carrier
 | [`packages/connect/src/suppliers/accelya/order-operations.ts:35`](../packages/connect/src/suppliers/accelya/order-operations.ts#L35) | Confirm Accelya FLX carrier-specific endorsement, waiver, and corporate/account-code payload requirements during OrderCreate. |
 | [`packages/connect/src/suppliers/accelya/order-operations.ts:67`](../packages/connect/src/suppliers/accelya/order-operations.ts#L67) | Confirm carrier-specific Accelya FLX OrderReshop vs OrderChange sequencing and partial-exchange residual handling. |
 | [`packages/connect/src/suppliers/accelya/order-operations.ts:83`](../packages/connect/src/suppliers/accelya/order-operations.ts#L83) | Confirm Accelya FLX OrderCancel void-window vs refund-quote behavior for ticketed orders per carrier. |
+| [`packages/connect/src/suppliers/airgateway/capabilities.ts:11`](../packages/connect/src/suppliers/airgateway/capabilities.ts#L11) | Confirm per-carrier AirGateway NDC schema version, servicing parity (exchange/refund/void/seat/SSR), and supportsNdcLevel before asserting carrier_restrictions. |
+| [`packages/connect/src/suppliers/airgateway/order-operations.ts:64`](../packages/connect/src/suppliers/airgateway/order-operations.ts#L64) | Confirm AirGateway OrderReshop/OrderChange workflow and Cat 31/33 penalty settlement rules per carrier. |
+| [`packages/connect/src/suppliers/airgateway/order-operations.ts:76`](../packages/connect/src/suppliers/airgateway/order-operations.ts#L76) | Confirm whether AirGateway OrderCancel routes to void vs refund vs pre-ticket release per carrier and coupon status. |
+| [`packages/connect/src/suppliers/kyte/capabilities.ts:11`](../packages/connect/src/suppliers/kyte/capabilities.ts#L11) | Confirm per-carrier Kyte NDC schema version, LCC vs NDC servicing parity (exchange/refund/void/seat/SSR), and supportsNdcLevel before asserting carrier_restrictions. |
+| [`packages/connect/src/suppliers/kyte/order-operations.ts:69`](../packages/connect/src/suppliers/kyte/order-operations.ts#L69) | Confirm Kyte orderChange reshop/reprice behavior across LCC direct-connect vs NDC carriers and Cat 31/33 penalty rules. |
+| [`packages/connect/src/suppliers/kyte/order-operations.ts:82`](../packages/connect/src/suppliers/kyte/order-operations.ts#L82) | Confirm whether Kyte orderCancel performs void, refund, or LCC credit-shell retention per carrier. |
+| [`packages/connect/src/suppliers/tpconnects/capabilities.ts:11`](../packages/connect/src/suppliers/tpconnects/capabilities.ts#L11) | Confirm per-carrier TPConnects Iris NDC schema version, servicing parity (exchange/refund/void/seat/SSR), and supportsNdcLevel before asserting carrier_restrictions. |
+| [`packages/connect/src/suppliers/tpconnects/order-operations.ts:70`](../packages/connect/src/suppliers/tpconnects/order-operations.ts#L70) | Confirm TPConnects Iris OrderChange reshop/reprice workflow and Cat 31/33 penalty settlement rules per carrier. |
+| [`packages/connect/src/suppliers/tpconnects/order-operations.ts:86`](../packages/connect/src/suppliers/tpconnects/order-operations.ts#L86) | Confirm whether TPConnects Iris OrderCancel routes to void vs refund vs pre-ticket release per carrier and coupon status. |
 | [`packages/connect/src/suppliers/verteil/capabilities.ts:11`](../packages/connect/src/suppliers/verteil/capabilities.ts#L11) | Confirm per-carrier Verteil NDC schema version, servicing parity (exchange/refund/void), and NDC level before populating supportsNdcLevel or carrier_restrictions. |
 | [`packages/connect/src/suppliers/verteil/order-operations.ts:71`](../packages/connect/src/suppliers/verteil/order-operations.ts#L71) | Confirm Verteil OrderChange reshop/reprice workflow and Cat 31/33 penalty settlement rules per carrier before live changes. |
 | [`packages/connect/src/suppliers/verteil/order-operations.ts:87`](../packages/connect/src/suppliers/verteil/order-operations.ts#L87) | Confirm whether Verteil OrderCancel routes to void vs refund vs pre-ticket release per carrier and coupon status. |
@@ -92,6 +102,10 @@ GDS commands, PNR structure, queue workflows, TTL policies, married segments, an
 | [`packages/agents/booking/src/queue-management/queue-engine.ts:229`](../packages/agents/booking/src/queue-management/queue-engine.ts#L229) | DQ-TQ1: Worldspan sign-out QX‡I vs QX#I — omit rather than guess. |
 | [`packages/agents/booking/src/queue-management/queue-engine.ts:268`](../packages/agents/booking/src/queue-management/queue-engine.ts#L268) | default Travelport host when caller omits travelport_host? |
 | [`packages/agents-tmc/src/mid-office/ttl-policy.ts:38`](../packages/agents-tmc/src/mid-office/ttl-policy.ts#L38) | how should mid-office treat unparseable TTL strings? |
+| [`packages/connect/src/suppliers/mystifly/capabilities.ts:11`](../packages/connect/src/suppliers/mystifly/capabilities.ts#L11) | Confirm per-carrier and per-fare-source Mystifly MyFareBox support for SSR, seat maps, refunds, and exchanges before expanding supportedFunctions. |
+| [`packages/connect/src/suppliers/mystifly/index.ts:126`](../packages/connect/src/suppliers/mystifly/index.ts#L126) | Confirm Mystifly MyFareBox ticketing time-limit (TTL) rules, form of payment, and commission/endorsement requirements prior to live issuance. |
+| [`packages/connect/src/suppliers/pkfare/capabilities.ts:11`](../packages/connect/src/suppliers/pkfare/capabilities.ts#L11) | Confirm per-carrier PKFARE support for SSR, seat maps, refunds, and exchanges before expanding supportedFunctions. |
+| [`packages/connect/src/suppliers/pkfare/index.ts:100`](../packages/connect/src/suppliers/pkfare/index.ts#L100) | Confirm PKFARE ticketing TTL, payment/deposit settlement, and endorsement requirements before live issuance. |
 | [`packages/connect/src/suppliers/travelport/capabilities.ts:11`](../packages/connect/src/suppliers/travelport/capabilities.ts#L11) | Confirm per-carrier Travelport+ NDC vs GDS enablement and servicing parity before asserting carrier_restrictions or supportsNdcLevel. |
 | [`packages/connect/src/suppliers/travelport/index.ts:119`](../packages/connect/src/suppliers/travelport/index.ts#L119) | Confirm Travelport+ ticketing form-of-payment and commission/endorsement requirements prior to live issuance. |
 | [`packages/connect/src/suppliers/travelport/mapper.ts:123`](../packages/connect/src/suppliers/travelport/mapper.ts#L123) | Confirm whether Travelport+ contentSourceList should default to ['GDS'] or require caller selection per channel policy. |
@@ -112,6 +126,9 @@ Cross-cutting domain questions (e.g. MCT, IRROPS/EU261, US DOT, or payment final
 
 | Location | Question |
 |---|---|
+| [`packages/adapters/travelfusion/src/index.ts:55`](../packages/adapters/travelfusion/src/index.ts#L55) | Confirm Travelfusion async CheckRouting polling budget and multi-supplier partial-result semantics. |
+| [`packages/adapters/travelfusion/src/index.ts:72`](../packages/adapters/travelfusion/src/index.ts#L72) | Confirm Travelfusion StartBooking two-step payment/hold confirmation and asynchronous CheckBooking polling rules per supplier. |
+| [`packages/adapters/travelfusion/src/index.ts:89`](../packages/adapters/travelfusion/src/index.ts#L89) | Confirm per-supplier Travelfusion cancellation availability, penalty schedules, and refund vs credit-shell behavior. |
 | [`packages/agents/exchange/src/change-management/us-dot-24h.ts:77`](../packages/agents/exchange/src/change-management/us-dot-24h.ts#L77) | timezone when departure is date-only vs local scheduled time. |
 | [`packages/agents/exchange/src/involuntary-rebook/rebook-engine.ts:17`](../packages/agents/exchange/src/involuntary-rebook/rebook-engine.ts#L17) | DQ-IRROP-1 per-carrier IRROP threshold catalogue |
 | [`packages/agents/exchange/src/involuntary-rebook/rebook-engine.ts:95`](../packages/agents/exchange/src/involuntary-rebook/rebook-engine.ts#L95) | DQ-IRROP-2 per-carrier MCT / misconnect definition |
@@ -127,6 +144,9 @@ Cross-cutting domain questions (e.g. MCT, IRROPS/EU261, US DOT, or payment final
 | [`packages/agents/search/src/connection-builder/mct-data.ts:180`](../packages/agents/search/src/connection-builder/mct-data.ts#L180) | DQ-MCT-3 — when override lists arrival/departure |
 | [`packages/agents/search/src/connection-builder/mct-data.ts:190`](../packages/agents/search/src/connection-builder/mct-data.ts#L190) | DQ-MCT-1 — unpublished interline / concurrence exceptions |
 | [`packages/agents/search/src/connection-builder/mct-data.ts:282`](../packages/agents/search/src/connection-builder/mct-data.ts#L282) | Real interline agreement database (distinct from MCT filings). |
+| [`packages/connect/src/suppliers/mystifly/index.ts:147`](../packages/connect/src/suppliers/mystifly/index.ts#L147) | Confirm Mystifly cancel vs void window vs refund routing and fare-source cancellation penalty rules. |
+| [`packages/connect/src/suppliers/pkfare/auth.ts:11`](../packages/connect/src/suppliers/pkfare/auth.ts#L11) | Confirm exact PKFARE production authentication/signing scheme (partnerId/partnerKey signature algorithm and canonical payload format) before live deployment. |
+| [`packages/connect/src/suppliers/pkfare/index.ts:115`](../packages/connect/src/suppliers/pkfare/index.ts#L115) | Confirm PKFARE cancel vs void vs refund routing and supplier-specific cancellation penalty rules. |
 
 ## Contributing Resolutions
 

@@ -107,6 +107,44 @@ export { AccelyaAdapter } from './suppliers/accelya/index.js';
 export { AccelyaOrderOperations } from './suppliers/accelya/order-operations.js';
 export type { AccelyaConfig } from './suppliers/accelya/config.js';
 
+/**
+ * @deprecated Prefer `createAdapter('mystifly', config)` for application code.
+ * Raw class is for unit tests; live unsafe mutations require createAdapter/guardAdapter.
+ */
+export { MystiflyAdapter } from './suppliers/mystifly/index.js';
+export type { MystiflyConfig } from './suppliers/mystifly/config.js';
+
+/**
+ * @deprecated Prefer `createAdapter('pkfare', config)` for application code.
+ * Raw class is for unit tests; live unsafe mutations require createAdapter/guardAdapter.
+ */
+export { PkfareAdapter } from './suppliers/pkfare/index.js';
+export type { PkfareConfig } from './suppliers/pkfare/config.js';
+
+/**
+ * @deprecated Prefer `createAdapter('kyte', config)` for application code.
+ * Raw class is for unit tests; live unsafe mutations require createAdapter/guardAdapter.
+ */
+export { KyteAdapter } from './suppliers/kyte/index.js';
+export { KyteOrderOperations } from './suppliers/kyte/order-operations.js';
+export type { KyteConfig } from './suppliers/kyte/config.js';
+
+/**
+ * @deprecated Prefer `createAdapter('tpconnects', config)` for application code.
+ * Raw class is for unit tests; live unsafe mutations require createAdapter/guardAdapter.
+ */
+export { TpconnectsAdapter } from './suppliers/tpconnects/index.js';
+export { TpconnectsOrderOperations } from './suppliers/tpconnects/order-operations.js';
+export type { TpconnectsConfig } from './suppliers/tpconnects/config.js';
+
+/**
+ * @deprecated Prefer `createAdapter('airgateway', config)` for application code.
+ * Raw class is for unit tests; live unsafe mutations require createAdapter/guardAdapter.
+ */
+export { AirGatewayAdapter } from './suppliers/airgateway/index.js';
+export { AirGatewayOrderOperations } from './suppliers/airgateway/order-operations.js';
+export type { AirGatewayConfig } from './suppliers/airgateway/config.js';
+
 // Channel generators
 export { generateOpenAPISpec } from './channels/chatgpt/openapi-generator.js';
 export type { OpenAPIGeneratorConfig } from './channels/chatgpt/openapi-generator.js';
@@ -188,6 +226,11 @@ export { sabreCapabilities } from './suppliers/sabre/capabilities.js';
 export { travelportCapabilities } from './suppliers/travelport/capabilities.js';
 export { verteilCapabilities } from './suppliers/verteil/capabilities.js';
 export { accelyaCapabilities } from './suppliers/accelya/capabilities.js';
+export { mystiflyCapabilities } from './suppliers/mystifly/capabilities.js';
+export { pkfareCapabilities } from './suppliers/pkfare/capabilities.js';
+export { kyteCapabilities } from './suppliers/kyte/capabilities.js';
+export { tpconnectsCapabilities } from './suppliers/tpconnects/capabilities.js';
+export { airGatewayCapabilities } from './suppliers/airgateway/capabilities.js';
 export { navitaireCapabilities } from './suppliers/navitaire/capabilities.js';
 export { tripproCapabilities } from './suppliers/trippro/capabilities.js';
 export { haipCapabilities } from './suppliers/haip/capabilities.js';

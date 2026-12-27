@@ -10,9 +10,14 @@ import { isLiveModeFromEnv, LiveSafetyError, type MoneyPathExecutorConfig } from
 import type { ConnectAdapter } from '../types.js';
 import { BaseAdapter } from '../base-adapter.js';
 import { AccelyaAdapter } from './accelya/index.js';
+import { AirGatewayAdapter } from './airgateway/index.js';
 import { AmadeusAdapter } from './amadeus/index.js';
+import { KyteAdapter } from './kyte/index.js';
+import { MystiflyAdapter } from './mystifly/index.js';
 import { NavitaireAdapter } from './navitaire/index.js';
+import { PkfareAdapter } from './pkfare/index.js';
 import { SabreAdapter } from './sabre/index.js';
+import { TpconnectsAdapter } from './tpconnects/index.js';
 import { TravelportAdapter } from './travelport/index.js';
 import { TripProAdapter } from './trippro/index.js';
 import { VerteilAdapter } from './verteil/index.js';
@@ -96,6 +101,21 @@ registerSupplier('verteil', (config) => new VerteilAdapter(config));
 
 // Auto-register Accelya (FLX) NDC
 registerSupplier('accelya', (config) => new AccelyaAdapter(config));
+
+// Auto-register Mystifly (MyFareBox)
+registerSupplier('mystifly', (config) => new MystiflyAdapter(config));
+
+// Auto-register PKFARE
+registerSupplier('pkfare', (config) => new PkfareAdapter(config));
+
+// Auto-register Kyte NDC & LCC
+registerSupplier('kyte', (config) => new KyteAdapter(config));
+
+// Auto-register TPConnects (Iris) NDC
+registerSupplier('tpconnects', (config) => new TpconnectsAdapter(config));
+
+// Auto-register AirGateway NDC
+registerSupplier('airgateway', (config) => new AirGatewayAdapter(config));
 
 // Auto-register HAIP (self-guarded via HaipAdapter MoneyPathExecutor)
 registerSupplier('haip', (config, options) => {

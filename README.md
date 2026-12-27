@@ -2,7 +2,7 @@
 
 The full airline and hotel booking lifecycle — search, pricing, booking, ticketing, exchange, refund, and BSP/ARC settlement — modeled as typed, testable agents with a pipeline contract system that prevents LLM hallucinations at every step.
 
-**77 agents. 10 distribution adapters. 77 pipeline-contracted agents. TypeScript strict.** See [PRODUCTION_DOD.md](docs/engineering/PRODUCTION_DOD.md) for money-path readiness criteria.
+**77 agents. 16 distribution adapters. 77 pipeline-contracted agents. TypeScript strict.** See [PRODUCTION_DOD.md](docs/engineering/PRODUCTION_DOD.md) for money-path readiness criteria.
 
 ```bash
 pnpm add @otaip/core @otaip/agents-booking @otaip/connect
@@ -10,7 +10,7 @@ pnpm add @otaip/core @otaip/agents-booking @otaip/connect
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![CI](https://github.com/TelivityAI/otaip/actions/workflows/ci.yml/badge.svg)](https://github.com/TelivityAI/otaip/actions)
-[![Tests](https://img.shields.io/badge/tests-3643%20passing-brightgreen)](https://github.com/TelivityAI/otaip/actions)
+[![Tests](https://img.shields.io/badge/tests-3662%20passing-brightgreen)](https://github.com/TelivityAI/otaip/actions)
 
 ---
 
@@ -34,7 +34,7 @@ git clone https://github.com/TelivityAI/otaip.git
 cd otaip
 pnpm install --frozen-lockfile
 pnpm run data:download       # one-time: airport reference data
-pnpm test                    # 3,643 passing, 19 skipped
+pnpm test                    # 3,662 passing, 19 skipped
 pnpm lint                    # 0 errors
 pnpm -r run typecheck        # 22 workspace projects, all green
 ```
@@ -72,7 +72,7 @@ npx @otaip/cli search --from JFK --to LHR --date 2026-05-01
 
 ## Distribution Adapters
 
-Ten distribution adapters spanning GDS, NDC, LCC, aggregator, bedbank, and hospitality channels. Real supplier HTTP integrations with auth, shared `BaseAdapter` or `MoneyPathExecutor` resilience (rate limiting, circuit breaker, safe-vs-unsafe retry), error normalization, and the shared **OTAIP TCK** (`runAdapterTck` + sanitized VCR fixture helpers in `@otaip/connect`).
+Sixteen distribution adapters spanning GDS, NDC, LCC, aggregator, bedbank, and hospitality channels. Real supplier HTTP integrations with auth, shared `BaseAdapter` or `MoneyPathExecutor` resilience (rate limiting, circuit breaker, safe-vs-unsafe retry), error normalization, and the shared **OTAIP TCK** (`runAdapterTck` + sanitized VCR fixture helpers in `@otaip/connect`).
 
 | Adapter | Type | Channel | Auth | Capabilities | Tests |
 |---------|------|---------|------|-------------|-------|
@@ -83,11 +83,17 @@ Ten distribution adapters spanning GDS, NDC, LCC, aggregator, bedbank, and hospi
 | **TripPro/Mondee** | Aggregator | REST+SOAP | Dual token | Search, Price, Book, Ticket, Cancel, Status | 76 |
 | **Verteil** | NDC | REST (Offers/Orders) | OAuth2 | Search, Price, OrderCreate/Retrieve/Change/Cancel (TCK verified) | 2 (10 TCK) |
 | **Accelya (FLX)** | NDC | REST (Offers/Orders) | Sub + API key | Search, Price, OrderCreate/Retrieve/Change/Cancel (TCK verified) | 2 (10 TCK) |
+| **Mystifly** | Aggregator | REST (MyFareBox) | Session ID | Search, Price, Book, Ticket, Cancel, Status (TCK verified) | 3 (9 TCK) |
+| **PKFARE** | Aggregator | REST (JSON) | Partner + HMAC-SHA256 | Search, Price, Book, Ticket, Cancel, Status (TCK verified) | 3 (9 TCK) |
+| **Kyte** | Aggregator | REST (NDC & LCC) | OAuth2 (+ API key) | Search, Price, OrderCreate/Retrieve/Change/Cancel (TCK verified) | 2 (10 TCK) |
+| **Travelfusion** | Aggregator | XML over HTTPS | LoginId (XML) | Search, Price, Book, Cancel, Status (TCK verified) | 3 (9 TCK) |
+| **TPConnects (Iris)** | NDC | REST (Offers/Orders) | OAuth2 | Search, Price, OrderCreate/Retrieve/Change/Cancel (TCK verified) | 2 (10 TCK) |
+| **AirGateway** | NDC | REST (Offers/Orders) | API token | Search, Price, OrderCreate/Retrieve/Change/Cancel (TCK verified) | 2 (10 TCK) |
 | **Duffel** | NDC | REST | API token | Search, Price, Book, getOrder (tickets via documents), Cancel (air + car), Cars | 69 |
 | **HAIP** | Hospitality | REST | Bearer | Search, Book, Modify, Cancel, Status | 65 |
 | **Hotelbeds** | Bedbank | REST (APItude) | Api-key + SHA256 | Hotels (Search, CheckRate, Book, Cancel, Retrieve), Activities, Transfers | 114 |
 
-**647 adapter tests passing (17 skipped: 3 Duffel, 14 Hotelbeds).** Each Connect adapter implements the `ConnectAdapter` interface and declares a static `ChannelCapability` manifest; standalone adapters (`@otaip/adapter-duffel`, `@otaip/adapter-hotelbeds`) ship their own capability manifests and money-path guards.
+**664 adapter tests passing (17 skipped: 3 Duffel, 14 Hotelbeds).** Each Connect adapter implements the `ConnectAdapter` interface and declares a static `ChannelCapability` manifest; standalone adapters (`@otaip/adapter-duffel`, `@otaip/adapter-hotelbeds`, `@otaip/adapter-travelfusion`) ship their own capability manifests and money-path guards.
 
 See [docs/architecture/ADAPTER_STATUS.md](docs/architecture/ADAPTER_STATUS.md) and [docs/adapters/](docs/adapters/) for per-adapter documentation.
 
@@ -226,7 +232,7 @@ docs/                       Architecture, agents, adapters, getting started
 - **TypeScript** (`strict: true`, plus `noUncheckedIndexedAccess`, `noImplicitOverride`, `noPropertyAccessFromIndexSignature`; `exactOptionalPropertyTypes` is off — enabling it would require call-site changes across dozens of files, tracked as a separate cleanup)
 - **Node.js** >=22.14.0 (CI tested on Node 22 LTS & 24)
 - **pnpm** 10+ (workspace monorepo, 21 publishable packages)
-- **Vitest** for testing (3,643 passing, 19 skipped)
+- **Vitest** for testing (3,662 passing, 19 skipped)
 - **tsup** for building (ESM + DTS)
 - **ESLint** + **Prettier** for linting/formatting
 - **Zod** 4 for schema validation + JSON Schema generation
