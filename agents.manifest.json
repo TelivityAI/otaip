@@ -1,7 +1,7 @@
 {
   "generated_by": "scripts/generate-manifest.ts",
   "total": 77,
-  "with_contract": 57,
+  "with_contract": 77,
   "agents": [
     {
       "id": "0.1",
@@ -759,8 +759,157 @@
       "stage": "reference",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/reference/src/class-of-service-mapper/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/reference/src/class-of-service-mapper/index.ts",
+      "action_type": "query",
+      "description": "Map single-letter booking class codes to carrier cabin class, fare family, and rules.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "booking_class": {
+            "type": "string",
+            "pattern": "^[A-Z]$"
+          },
+          "carrier": {
+            "type": "string",
+            "pattern": "^[A-Z0-9]{2}$"
+          },
+          "include_loyalty": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "booking_class",
+          "carrier"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "mapping": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "booking_class": {
+                    "type": "string"
+                  },
+                  "carrier": {
+                    "type": "string"
+                  },
+                  "cabin_class": {
+                    "type": "string",
+                    "enum": [
+                      "first",
+                      "business",
+                      "premium_economy",
+                      "economy"
+                    ]
+                  },
+                  "cabin_brand_name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "fare_family": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "upgrade_eligible": {
+                    "type": "boolean"
+                  },
+                  "upgrade_type": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "instrument",
+                          "mileage",
+                          "complimentary",
+                          "gpu",
+                          "not_eligible"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "same_day_change": {
+                    "type": "boolean"
+                  },
+                  "seat_selection": {
+                    "type": "string",
+                    "enum": [
+                      "included",
+                      "paid",
+                      "none",
+                      "at_check_in"
+                    ]
+                  },
+                  "changes_allowed": {
+                    "type": "boolean"
+                  },
+                  "refundable": {
+                    "type": "boolean"
+                  },
+                  "priority": {
+                    "type": "string",
+                    "enum": [
+                      "standard",
+                      "preferred",
+                      "premium"
+                    ]
+                  },
+                  "loyalty_earning": {
+                    "anyOf": [
+                      {},
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "booking_class",
+                  "carrier",
+                  "cabin_class",
+                  "cabin_brand_name",
+                  "fare_family",
+                  "upgrade_eligible",
+                  "upgrade_type",
+                  "same_day_change",
+                  "seat_selection",
+                  "changes_allowed",
+                  "refundable",
+                  "priority",
+                  "loyalty_earning"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "match_confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "mapping",
+          "match_confidence"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "0.5",
@@ -768,8 +917,135 @@
       "stage": "reference",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/reference/src/equipment-type-resolver/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/reference/src/equipment-type-resolver/index.ts",
+      "action_type": "query",
+      "description": "Resolve IATA aircraft equipment codes, seating configurations, and body types.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "resolve",
+              "getSeatingConfig",
+              "isWidebody",
+              "getSimilarTypes"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 6
+          },
+          "cabin": {
+            "type": "string",
+            "enum": [
+              "F",
+              "C",
+              "W",
+              "Y"
+            ]
+          }
+        },
+        "required": [
+          "operation",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "equipment": {
+            "type": "object",
+            "properties": {
+              "iataCode": {
+                "type": "string"
+              },
+              "icaoCode": {
+                "type": "string"
+              },
+              "manufacturer": {
+                "type": "string"
+              },
+              "family": {
+                "type": "string"
+              },
+              "bodyType": {
+                "type": "string",
+                "enum": [
+                  "narrow",
+                  "wide",
+                  "regional_jet",
+                  "turboprop"
+                ]
+              },
+              "typicalSeats": {
+                "type": "object",
+                "properties": {
+                  "F": {
+                    "type": "number"
+                  },
+                  "C": {
+                    "type": "number"
+                  },
+                  "W": {
+                    "type": "number"
+                  },
+                  "Y": {
+                    "type": "number"
+                  },
+                  "total": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "Y",
+                  "total"
+                ],
+                "additionalProperties": false
+              },
+              "rangeKm": {
+                "type": "number",
+                "minimum": 0
+              },
+              "maxPaxCapacity": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "iataCode",
+              "icaoCode",
+              "manufacturer",
+              "family",
+              "bodyType",
+              "typicalSeats",
+              "rangeKm",
+              "maxPaxCapacity"
+            ],
+            "additionalProperties": false
+          },
+          "seatCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "isWidebody": {
+            "type": "boolean"
+          },
+          "similarTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
     },
     {
       "id": "0.6",
@@ -777,8 +1053,191 @@
       "stage": "reference",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/reference/src/currency-tax-resolver/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/reference/src/currency-tax-resolver/index.ts",
+      "action_type": "query",
+      "description": "Resolve ISO 4217 currency codes and IATA airline tax and surcharge codes.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 16
+          },
+          "code_type": {
+            "type": "string",
+            "enum": [
+              "currency",
+              "tax",
+              "auto"
+            ]
+          },
+          "country": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 2
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "currency": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 3
+                  },
+                  "numeric_code": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "symbol": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "minor_units": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4
+                  },
+                  "countries": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "is_active": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "code",
+                  "numeric_code",
+                  "name",
+                  "symbol",
+                  "minor_units",
+                  "countries",
+                  "is_active"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tax": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "carrier_surcharge",
+                      "government_tax",
+                      "airport_fee",
+                      "security_fee",
+                      "immigration",
+                      "customs",
+                      "other"
+                    ]
+                  },
+                  "country_code": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "country_name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "applies_to": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "departure",
+                          "arrival",
+                          "transit",
+                          "ticketing",
+                          "both"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "is_percentage": {
+                    "type": "boolean"
+                  },
+                  "note": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "code",
+                  "name",
+                  "description",
+                  "category",
+                  "country_code",
+                  "country_name",
+                  "applies_to",
+                  "is_percentage",
+                  "note"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "match_confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "currency",
+          "tax",
+          "match_confidence"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "0.7",
@@ -786,8 +1245,167 @@
       "stage": "reference",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/reference/src/country-regulatory-resolver/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/reference/src/country-regulatory-resolver/index.ts",
+      "action_type": "query",
+      "description": "Resolve country APIS data requirements, visa policies, and travel restriction levels.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "getAPISRequirements",
+              "getVisaRequirement",
+              "getRestrictionLevel"
+            ]
+          },
+          "countryCode": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 2
+          },
+          "nationalityCode": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 2
+          },
+          "destinationCode": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 2
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "apis": {
+            "type": "object",
+            "properties": {
+              "countryCode": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 2
+              },
+              "requiresAPIS": {
+                "type": "boolean"
+              },
+              "requiredFields": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "advanceSubmissionHours": {
+                "type": "number",
+                "minimum": 0
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "countryCode",
+              "requiresAPIS",
+              "requiredFields",
+              "advanceSubmissionHours",
+              "notes"
+            ],
+            "additionalProperties": false
+          },
+          "visa": {
+            "type": "object",
+            "properties": {
+              "nationality": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 2
+              },
+              "destination": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 2
+              },
+              "requirement": {
+                "type": "string",
+                "enum": [
+                  "visa_free",
+                  "visa_on_arrival",
+                  "eta_required",
+                  "visa_required",
+                  "not_permitted"
+                ]
+              },
+              "maxStayDays": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "nationality",
+              "destination",
+              "requirement",
+              "notes"
+            ],
+            "additionalProperties": false
+          },
+          "restriction": {
+            "type": "object",
+            "properties": {
+              "countryCode": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 2
+              },
+              "level": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "const": 1
+                  },
+                  {
+                    "type": "number",
+                    "const": 2
+                  },
+                  {
+                    "type": "number",
+                    "const": 3
+                  },
+                  {
+                    "type": "number",
+                    "const": 4
+                  }
+                ]
+              },
+              "lastUpdated": {
+                "type": "string"
+              },
+              "summary": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "countryCode",
+              "level",
+              "lastUpdated",
+              "summary"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
     },
     {
       "id": "1.1",
@@ -1148,8 +1766,172 @@
       "stage": "search",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/search/src/schedule-lookup/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/search/src/schedule-lookup/index.ts",
+      "action_type": "query",
+      "description": "Look up flight schedules with SSIM operating days, codeshares, and connections.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "origin": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3
+          },
+          "destination": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3
+          },
+          "carrier": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 3
+          },
+          "flight_number": {
+            "type": "string",
+            "minLength": 1
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "include_codeshares": {
+            "type": "boolean"
+          },
+          "include_connections": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "origin",
+          "destination",
+          "date"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "flights": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "carrier": {
+                  "type": "string"
+                },
+                "flight_number": {
+                  "type": "string"
+                },
+                "operating_carrier": {
+                  "type": "string"
+                },
+                "operating_flight_number": {
+                  "type": "string"
+                },
+                "origin": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 3
+                },
+                "destination": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 3
+                },
+                "departure_time": {
+                  "type": "string"
+                },
+                "arrival_time": {
+                  "type": "string"
+                },
+                "duration_minutes": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "aircraft": {
+                  "type": "string"
+                },
+                "schedule": {
+                  "type": "object",
+                  "properties": {
+                    "operating_days_ssim": {
+                      "type": "string",
+                      "pattern": "^[01]{7}$"
+                    },
+                    "operating_days": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "mon",
+                          "tue",
+                          "wed",
+                          "thu",
+                          "fri",
+                          "sat",
+                          "sun"
+                        ]
+                      }
+                    },
+                    "effective_from": {
+                      "type": "string"
+                    },
+                    "effective_to": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "operating_days_ssim",
+                    "operating_days",
+                    "effective_from",
+                    "effective_to"
+                  ],
+                  "additionalProperties": false
+                },
+                "is_codeshare": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "carrier",
+                "flight_number",
+                "origin",
+                "destination",
+                "departure_time",
+                "arrival_time",
+                "duration_minutes",
+                "schedule",
+                "is_codeshare"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "connections": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {}
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "operates_on_date": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "flights",
+          "connections",
+          "operates_on_date"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "1.3",
@@ -1157,8 +1939,175 @@
       "stage": "search",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/search/src/connection-builder/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/search/src/connection-builder/index.ts",
+      "action_type": "query",
+      "description": "Validate flight connections against MCT rules and interline agreements.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "arriving_segment": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "departing_segment": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "connection_airport": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3
+          },
+          "has_checked_bags": {
+            "type": "boolean"
+          },
+          "is_interline": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "arriving_segment",
+          "departing_segment",
+          "connection_airport"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "validation": {
+            "type": "object",
+            "properties": {
+              "valid": {
+                "type": "boolean"
+              },
+              "available_minutes": {
+                "type": "number"
+              },
+              "required_mct_minutes": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "buffer_minutes": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "applied_rule": {
+                "type": "string"
+              },
+              "connection_type": {
+                "type": "string",
+                "enum": [
+                  "domestic",
+                  "international",
+                  "mixed"
+                ]
+              }
+            },
+            "required": [
+              "valid",
+              "available_minutes",
+              "required_mct_minutes",
+              "buffer_minutes",
+              "applied_rule",
+              "connection_type"
+            ],
+            "additionalProperties": false
+          },
+          "quality": {
+            "type": "object",
+            "properties": {
+              "score": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "factors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "score": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "score",
+                    "description"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "score",
+              "factors"
+            ],
+            "additionalProperties": false
+          },
+          "interline": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "interline_allowed": {
+                    "type": "boolean"
+                  },
+                  "same_alliance": {
+                    "type": "boolean"
+                  },
+                  "alliance": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "interline_allowed",
+                  "same_alliance"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "validation",
+          "quality",
+          "interline",
+          "warnings"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "1.4",
@@ -1166,8 +2115,113 @@
       "stage": "search",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/search/src/fare-shopping/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/search/src/fare-shopping/index.ts",
+      "action_type": "query",
+      "description": "Compare multi-source fares with fare basis decoding and fare family grouping.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "origin": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3
+          },
+          "destination": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3
+          },
+          "departure_date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "passengers": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "cabin_class": {
+            "type": "string",
+            "enum": [
+              "economy",
+              "premium_economy",
+              "business",
+              "first"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3
+          },
+          "decode_fare_basis": {
+            "type": "boolean"
+          },
+          "group_by_fare_family": {
+            "type": "boolean"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "origin",
+          "destination",
+          "departure_date",
+          "passengers"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "fares": {
+            "type": "array",
+            "items": {}
+          },
+          "fare_families": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {}
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "total_fares": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "sources_queried": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "fares",
+          "fare_families",
+          "total_fares",
+          "sources_queried"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "1.5",
@@ -1175,8 +2229,225 @@
       "stage": "search",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/search/src/ancillary-shopping/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/search/src/ancillary-shopping/index.ts",
+      "action_type": "query",
+      "description": "Shop airline ancillary offers (baggage, seats, meals, lounge) with RFIC codes.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "segments": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "origin": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 3
+                },
+                "destination": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 3
+                },
+                "flightNumber": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "departureDate": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "carrier": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 3
+                }
+              },
+              "required": [
+                "origin",
+                "destination",
+                "flightNumber",
+                "departureDate",
+                "carrier"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "passengers": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "ADT",
+                    "CHD",
+                    "INF"
+                  ]
+                },
+                "passengerRef": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "type",
+                "passengerRef"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "pnrRef": {
+            "type": "string"
+          },
+          "requestedCategories": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "BAGGAGE",
+                "SEAT",
+                "MEAL",
+                "LOUNGE",
+                "WIFI",
+                "PRIORITY",
+                "OTHER"
+              ]
+            }
+          }
+        },
+        "required": [
+          "segments",
+          "passengers"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "ancillaries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ancillaryId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "category": {
+                  "type": "string",
+                  "enum": [
+                    "BAGGAGE",
+                    "SEAT",
+                    "MEAL",
+                    "LOUNGE",
+                    "WIFI",
+                    "PRIORITY",
+                    "OTHER"
+                  ]
+                },
+                "rfic": {
+                  "type": "string",
+                  "enum": [
+                    "A",
+                    "B",
+                    "C",
+                    "D",
+                    "E",
+                    "F",
+                    "G",
+                    "H",
+                    "I"
+                  ]
+                },
+                "rfisc": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "segmentRefs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "passengerRefs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "price": {
+                  "type": "object",
+                  "properties": {
+                    "amount": {
+                      "type": "string"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 3
+                    },
+                    "perPassenger": {
+                      "type": "boolean"
+                    },
+                    "perSegment": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "amount",
+                    "currency",
+                    "perPassenger",
+                    "perSegment"
+                  ],
+                  "additionalProperties": false
+                },
+                "conditions": {
+                  "type": "string"
+                },
+                "available": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "ancillaryId",
+                "category",
+                "rfic",
+                "description",
+                "segmentRefs",
+                "passengerRefs",
+                "price",
+                "conditions",
+                "available"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "notSupportedByAdapter": {
+            "type": "boolean"
+          },
+          "currency": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3
+          }
+        },
+        "required": [
+          "ancillaries",
+          "notSupportedByAdapter",
+          "currency"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "1.6",
@@ -1184,8 +2455,149 @@
       "stage": "search",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/search/src/multi-source-aggregator/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/search/src/multi-source-aggregator/index.ts",
+      "action_type": "query",
+      "description": "Aggregate, deduplicate, and rank flight search results across multiple adapters.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "adapterName": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "results": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
+                  }
+                },
+                "error": {
+                  "type": "string"
+                },
+                "responseTimeMs": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "adapterName",
+                "results",
+                "responseTimeMs"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "deduplicationStrategy": {
+            "type": "string",
+            "enum": [
+              "keep_cheapest",
+              "keep_all",
+              "keep_first"
+            ]
+          },
+          "rankBy": {
+            "type": "string",
+            "enum": [
+              "price",
+              "duration",
+              "stops"
+            ]
+          },
+          "maxResults": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "results",
+          "deduplicationStrategy",
+          "rankBy"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "flights": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "totalRaw": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "totalAfterDedup": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "adapterSummary": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "adapter": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "error": {
+                  "type": "string"
+                },
+                "responseTimeMs": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "adapter",
+                "count",
+                "responseTimeMs"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rankBy": {
+            "type": "string",
+            "enum": [
+              "price",
+              "duration",
+              "stops"
+            ]
+          }
+        },
+        "required": [
+          "flights",
+          "totalRaw",
+          "totalAfterDedup",
+          "adapterSummary",
+          "rankBy"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "1.7",
@@ -1877,8 +3289,264 @@
       "stage": "core",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/core/src/agents/shopping/offer-evaluator/index.ts"
+      "has_contract": true,
+      "source_path": "packages/core/src/agents/shopping/offer-evaluator/index.ts",
+      "action_type": "query",
+      "description": "Deterministically score and rank offers against traveler constraints with structured explanations.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "offers": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "constraints": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "traveler_profile": {
+            "type": "string",
+            "enum": [
+              "BUSINESS_TIME_CRITICAL",
+              "BUSINESS_PRICE_CONSTRAINED",
+              "LEISURE",
+              "CORPORATE_POLICY",
+              "CUSTOM"
+            ]
+          },
+          "scoring_weights": {
+            "type": "object",
+            "properties": {
+              "time_buffer": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "price": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "connection_quality": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "journey_duration": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "time_buffer",
+              "price",
+              "connection_quality",
+              "journey_duration"
+            ],
+            "additionalProperties": false
+          },
+          "chain_confidence": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "evaluation_time": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "offers",
+          "constraints"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean",
+                "const": true
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "selected": {
+                    "type": "object",
+                    "properties": {
+                      "offer_id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "composite_score": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "rank": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "effective_confidence": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "auto_executable": {
+                        "type": "boolean"
+                      },
+                      "price": {
+                        "type": "object",
+                        "properties": {
+                          "total": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "currency": {
+                            "type": "string",
+                            "minLength": 3,
+                            "maxLength": 3
+                          }
+                        },
+                        "required": [
+                          "total",
+                          "currency"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "structured_explanation": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {}
+                      }
+                    },
+                    "required": [
+                      "offer_id",
+                      "composite_score",
+                      "rank",
+                      "effective_confidence",
+                      "auto_executable",
+                      "price",
+                      "structured_explanation"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "rejected": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  "evaluation_summary": {
+                    "type": "object",
+                    "properties": {
+                      "total_offers": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "eligible": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "selected_offer_id": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "total_offers",
+                      "eligible",
+                      "selected_offer_id"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "chain_confidence_out": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
+                  }
+                },
+                "required": [
+                  "selected",
+                  "rejected",
+                  "evaluation_summary",
+                  "chain_confidence_out"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "ok",
+              "data"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean",
+                "const": false
+              },
+              "error": {
+                "type": "object",
+                "properties": {
+                  "error": {
+                    "type": "string",
+                    "enum": [
+                      "NO_OFFERS_PROVIDED",
+                      "NO_CONSTRAINTS_PROVIDED",
+                      "NO_ELIGIBLE_OFFERS",
+                      "INVALID_SCORING_WEIGHTS",
+                      "INVALID_CONSTRAINTS",
+                      "CURRENCY_NORMALIZATION_FAILED"
+                    ]
+                  },
+                  "details": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "error"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "ok",
+              "error"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
     },
     {
       "id": "2.1",
@@ -2248,8 +3916,231 @@
       "stage": "pricing",
       "version": "0.2.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/pricing/src/fare-construction/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/pricing/src/fare-construction/index.ts",
+      "action_type": "query",
+      "description": "Construct fares using licensed NUC/IROE, TPM/MPM, and Resolution 024d rounding rules.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "journey_type": {
+            "type": "string",
+            "enum": [
+              "OW",
+              "RT",
+              "CT"
+            ]
+          },
+          "components": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "origin": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 3
+                },
+                "destination": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 3
+                },
+                "carrier": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 3
+                },
+                "fare_basis": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "nuc_amount": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "origin",
+                "destination",
+                "carrier",
+                "fare_basis",
+                "nuc_amount"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "selling_currency": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3
+          },
+          "point_of_sale": {
+            "type": "string"
+          },
+          "data_sources": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "journey_type",
+          "components",
+          "selling_currency"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "total_nuc": {
+                "type": "string"
+              },
+              "iroe": {
+                "type": "string"
+              },
+              "roe": {
+                "type": "string"
+              },
+              "local_amount_raw": {
+                "type": "string"
+              },
+              "local_amount": {
+                "type": "string"
+              },
+              "currency": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 3
+              },
+              "rounding_unit": {
+                "type": "string"
+              },
+              "rounding_method": {
+                "type": "string",
+                "enum": [
+                  "HX",
+                  "NX"
+                ]
+              },
+              "mileage_checks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                }
+              },
+              "total_tpm": {
+                "type": "number",
+                "minimum": 0
+              },
+              "total_mpm": {
+                "type": "number",
+                "minimum": 0
+              },
+              "total_mph": {
+                "type": "number",
+                "minimum": 0
+              },
+              "mileage_exceeded": {
+                "type": "boolean"
+              },
+              "mileage_surcharge": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "hip_check": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "bhc_check": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "ctm_check": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "audit_trail": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "required": [
+              "total_nuc",
+              "iroe",
+              "roe",
+              "local_amount_raw",
+              "local_amount",
+              "currency",
+              "rounding_unit",
+              "rounding_method",
+              "mileage_checks",
+              "total_tpm",
+              "total_mpm",
+              "total_mph",
+              "mileage_exceeded",
+              "mileage_surcharge",
+              "hip_check",
+              "bhc_check",
+              "ctm_check",
+              "audit_trail"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "DOMAIN_INPUT_REQUIRED"
+              },
+              "missing": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
     },
     {
       "id": "2.3",
@@ -2257,8 +4148,236 @@
       "stage": "pricing",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/pricing/src/tax-calculation/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/pricing/src/tax-calculation/index.ts",
+      "action_type": "query",
+      "description": "Compute per-segment airline taxes, exemptions, and selling-currency totals.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "segments": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "origin": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 3
+                },
+                "destination": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 3
+                },
+                "origin_country": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 2
+                },
+                "destination_country": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 2
+                },
+                "carrier": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 3
+                },
+                "cabin_class": {
+                  "type": "string",
+                  "enum": [
+                    "economy",
+                    "premium",
+                    "business",
+                    "first"
+                  ]
+                },
+                "base_fare_nuc": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "origin",
+                "destination",
+                "origin_country",
+                "destination_country",
+                "carrier",
+                "cabin_class",
+                "base_fare_nuc"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "passenger_type": {
+            "type": "string",
+            "enum": [
+              "adult",
+              "child",
+              "infant",
+              "crew",
+              "diplomatic"
+            ]
+          },
+          "is_transit": {
+            "type": "boolean"
+          },
+          "is_involuntary": {
+            "type": "boolean"
+          },
+          "total_base_fare_nuc": {
+            "type": "string",
+            "minLength": 1
+          },
+          "selling_currency": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3
+          }
+        },
+        "required": [
+          "segments",
+          "passenger_type",
+          "is_transit",
+          "is_involuntary",
+          "total_base_fare_nuc",
+          "selling_currency"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "taxes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string"
+                },
+                "country": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "fixed",
+                    "percentage",
+                    "tiered"
+                  ]
+                },
+                "original_amount": {
+                  "type": "string"
+                },
+                "original_currency": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 3
+                },
+                "converted_amount": {
+                  "type": "string"
+                },
+                "segment_indices": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "interlineable": {
+                  "type": "boolean"
+                },
+                "exempt": {
+                  "type": "boolean"
+                },
+                "exemption_reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "code",
+                "name",
+                "country",
+                "type",
+                "original_amount",
+                "original_currency",
+                "converted_amount",
+                "segment_indices",
+                "interlineable",
+                "exempt",
+                "exemption_reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total_tax": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3
+          },
+          "breakdown": {
+            "type": "object",
+            "properties": {
+              "by_country": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "interlineable_total": {
+                "type": "string"
+              },
+              "non_interlineable_total": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "by_country",
+              "interlineable_total",
+              "non_interlineable_total"
+            ],
+            "additionalProperties": false
+          },
+          "exemptions_applied": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "segments_processed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "taxes",
+          "total_tax",
+          "currency",
+          "breakdown",
+          "exemptions_applied",
+          "segments_processed"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "2.4",
@@ -2646,8 +4765,270 @@
       "stage": "pricing",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/pricing/src/corporate-policy-validation/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/pricing/src/corporate-policy-validation/index.ts",
+      "action_type": "query",
+      "description": "Validate travel offers against corporate cabin, fare ceiling, carrier, and advance-booking policies.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "offer": {
+            "type": "object",
+            "properties": {
+              "offerId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "cabin": {
+                "type": "string",
+                "enum": [
+                  "Y",
+                  "W",
+                  "C",
+                  "F"
+                ]
+              },
+              "fareAmount": {
+                "type": "string",
+                "minLength": 1
+              },
+              "currency": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 3
+              },
+              "carrier": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 3
+              },
+              "fareBasis": {
+                "type": "string",
+                "minLength": 1
+              },
+              "advanceBookingDays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "segments": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "origin": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 3
+                    },
+                    "destination": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 3
+                    },
+                    "durationMinutes": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    }
+                  },
+                  "required": [
+                    "origin",
+                    "destination",
+                    "durationMinutes"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "offerId",
+              "cabin",
+              "fareAmount",
+              "currency",
+              "carrier",
+              "fareBasis",
+              "advanceBookingDays",
+              "segments"
+            ],
+            "additionalProperties": false
+          },
+          "policy": {
+            "type": "object",
+            "properties": {
+              "corporateId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "cabinRules": {
+                "type": "object",
+                "properties": {
+                  "domestic": {
+                    "type": "string",
+                    "enum": [
+                      "Y",
+                      "W",
+                      "C",
+                      "F"
+                    ]
+                  },
+                  "international": {
+                    "type": "string",
+                    "enum": [
+                      "Y",
+                      "W",
+                      "C",
+                      "F"
+                    ]
+                  },
+                  "longHaulThresholdMinutes": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "longHaul": {
+                    "type": "string",
+                    "enum": [
+                      "Y",
+                      "W",
+                      "C",
+                      "F"
+                    ]
+                  }
+                },
+                "required": [
+                  "domestic",
+                  "international",
+                  "longHaulThresholdMinutes",
+                  "longHaul"
+                ],
+                "additionalProperties": false
+              },
+              "fareRules": {
+                "type": "object",
+                "properties": {
+                  "maxFareAmount": {
+                    "type": "string"
+                  },
+                  "preferredCarriers": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "blockedCarriers": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "bookingRules": {
+                "type": "object",
+                "properties": {
+                  "minAdvanceDays": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "minAdvanceDaysHard": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "additionalProperties": false
+              },
+              "bypassCodes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "corporateId",
+              "cabinRules",
+              "fareRules",
+              "bookingRules"
+            ],
+            "additionalProperties": false
+          },
+          "bypassCode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "offer",
+          "policy"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "string",
+            "enum": [
+              "APPROVED",
+              "SOFT_VIOLATION",
+              "HARD_VIOLATION"
+            ]
+          },
+          "violations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rule": {
+                  "type": "string",
+                  "enum": [
+                    "CABIN_CLASS",
+                    "FARE_CEILING",
+                    "BLOCKED_CARRIER",
+                    "ADVANCE_BOOKING"
+                  ]
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": [
+                    "SOFT",
+                    "HARD"
+                  ]
+                },
+                "detail": {
+                  "type": "string"
+                },
+                "policyValue": {
+                  "type": "string"
+                },
+                "actualValue": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "rule",
+                "severity",
+                "detail",
+                "policyValue",
+                "actualValue"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "bypassApplied": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "result",
+          "violations",
+          "bypassApplied"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "2.6",
@@ -2655,8 +5036,26 @@
       "stage": "pricing",
       "version": "0.0.0",
       "contract_status": "stub",
-      "has_contract": false,
-      "source_path": "packages/agents/pricing/src/dynamic-pricing/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/pricing/src/dynamic-pricing/index.ts",
+      "action_type": "query",
+      "description": "Dynamic pricing placeholder requiring carrier revenue-management feed integration.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      }
     },
     {
       "id": "2.7",
@@ -2664,8 +5063,26 @@
       "stage": "pricing",
       "version": "0.0.0",
       "contract_status": "stub",
-      "has_contract": false,
-      "source_path": "packages/agents/pricing/src/revenue-management/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/pricing/src/revenue-management/index.ts",
+      "action_type": "query",
+      "description": "Revenue management placeholder requiring carrier RBD inventory and bid-price feed.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      }
     },
     {
       "id": "3.1",
@@ -10948,8 +13365,122 @@
       "stage": "platform",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents-platform/src/orchestrator/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents-platform/src/orchestrator/index.ts",
+      "action_type": "mutation_reversible",
+      "description": "Coordinate sequential and parallel multi-agent travel workflows.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "workflow": {
+            "type": "string",
+            "minLength": 1
+          },
+          "input": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "options": {
+            "type": "object",
+            "properties": {
+              "stop_on_error": {
+                "type": "boolean"
+              },
+              "timeout_ms": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "workflow",
+          "input"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "workflow": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "failed",
+              "partial"
+            ]
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "agent_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "completed",
+                    "failed",
+                    "skipped"
+                  ]
+                },
+                "duration_ms": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "output": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                },
+                "error": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "agent_id",
+                "status",
+                "duration_ms"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total_duration_ms": {
+            "type": "number",
+            "minimum": 0
+          },
+          "final_output": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "workflow",
+          "status",
+          "steps",
+          "total_duration_ms"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "9.2",
@@ -10957,8 +13488,114 @@
       "stage": "platform",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents-platform/src/knowledge/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents-platform/src/knowledge/index.ts",
+      "action_type": "query",
+      "description": "Retrieve and index travel domain knowledge documents with hybrid search.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "query",
+              "index_document",
+              "list_topics",
+              "get_document"
+            ]
+          },
+          "query": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string",
+            "enum": [
+              "distribution",
+              "ticketing",
+              "settlement",
+              "operations",
+              "tmc",
+              "fares",
+              "regulations",
+              "reference",
+              "lodging"
+            ]
+          },
+          "max_results": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "document_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "document": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "distribution",
+                "ticketing",
+                "settlement",
+                "operations",
+                "tmc",
+                "fares",
+                "regulations",
+                "reference",
+                "lodging"
+              ]
+            }
+          },
+          "query_time_ms": {
+            "type": "number",
+            "minimum": 0
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
     },
     {
       "id": "9.3",
@@ -10966,8 +13603,106 @@
       "stage": "platform",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents-platform/src/monitoring/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents-platform/src/monitoring/index.ts",
+      "action_type": "query",
+      "description": "Track agent health, latency percentiles, alerts, and SLA compliance metrics.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "record_metric",
+              "get_health",
+              "list_alerts",
+              "acknowledge_alert",
+              "get_sla_report"
+            ]
+          },
+          "agent_id": {
+            "type": "string"
+          },
+          "metric_type": {
+            "type": "string",
+            "enum": [
+              "latency_ms",
+              "error",
+              "success",
+              "timeout"
+            ]
+          },
+          "value": {
+            "type": "number"
+          },
+          "timestamp": {
+            "type": "string"
+          },
+          "alert_id": {
+            "type": "string"
+          },
+          "date_from": {
+            "type": "string"
+          },
+          "date_to": {
+            "type": "string"
+          },
+          "agent_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "current_datetime": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "health": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "sla_report": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
     },
     {
       "id": "9.4",
@@ -10975,8 +13710,142 @@
       "stage": "platform",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents-platform/src/audit/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents-platform/src/audit/index.ts",
+      "action_type": "mutation_reversible",
+      "description": "Record tamper-evident audit logs, flag compliance issues, and redact PII.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "log_event",
+              "query_audit_log",
+              "flag_compliance_issue",
+              "get_compliance_report",
+              "redact_pii"
+            ]
+          },
+          "event_type": {
+            "type": "string",
+            "enum": [
+              "agent_decision",
+              "data_access",
+              "booking_created",
+              "ticket_issued",
+              "refund_processed",
+              "data_exported"
+            ]
+          },
+          "agent_id": {
+            "type": "string"
+          },
+          "user_id": {
+            "type": "string"
+          },
+          "session_id": {
+            "type": "string"
+          },
+          "payload": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "pii_present": {
+            "type": "boolean"
+          },
+          "date_from": {
+            "type": "string"
+          },
+          "date_to": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "issue_type": {
+            "type": "string",
+            "enum": [
+              "gdpr_data_retention",
+              "pci_data_exposure",
+              "iata_audit_gap",
+              "unauthorized_access"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ]
+          },
+          "affected_records": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "event_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "entry": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "issue": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "report": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
     },
     {
       "id": "9.5",
@@ -10984,8 +13853,82 @@
       "stage": "platform",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents-platform/src/plugin-manager/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents-platform/src/plugin-manager/index.ts",
+      "action_type": "mutation_reversible",
+      "description": "Register, toggle, and discover third-party agent plugin capabilities.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "register_plugin",
+              "unregister_plugin",
+              "list_plugins",
+              "get_plugin",
+              "discover_capabilities",
+              "enable_plugin",
+              "disable_plugin"
+            ]
+          },
+          "plugin_id": {
+            "type": "string"
+          },
+          "plugin_data": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "capability": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "plugin": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "plugins": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
     },
     {
       "id": "9.6",

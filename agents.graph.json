@@ -36,7 +36,7 @@
       "stage": "reference",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/reference/src/class-of-service-mapper/index.ts"
     },
     {
@@ -45,7 +45,7 @@
       "stage": "reference",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/reference/src/equipment-type-resolver/index.ts"
     },
     {
@@ -54,7 +54,7 @@
       "stage": "reference",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/reference/src/currency-tax-resolver/index.ts"
     },
     {
@@ -63,7 +63,7 @@
       "stage": "reference",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/reference/src/country-regulatory-resolver/index.ts"
     },
     {
@@ -81,7 +81,7 @@
       "stage": "search",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/search/src/schedule-lookup/index.ts"
     },
     {
@@ -90,7 +90,7 @@
       "stage": "search",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/search/src/connection-builder/index.ts"
     },
     {
@@ -99,7 +99,7 @@
       "stage": "search",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/search/src/fare-shopping/index.ts"
     },
     {
@@ -108,7 +108,7 @@
       "stage": "search",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/search/src/ancillary-shopping/index.ts"
     },
     {
@@ -117,7 +117,7 @@
       "stage": "search",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/search/src/multi-source-aggregator/index.ts"
     },
     {
@@ -144,7 +144,7 @@
       "stage": "core",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/core/src/agents/shopping/offer-evaluator/index.ts"
     },
     {
@@ -162,7 +162,7 @@
       "stage": "pricing",
       "version": "0.2.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/pricing/src/fare-construction/index.ts"
     },
     {
@@ -171,7 +171,7 @@
       "stage": "pricing",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/pricing/src/tax-calculation/index.ts"
     },
     {
@@ -189,7 +189,7 @@
       "stage": "pricing",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/pricing/src/corporate-policy-validation/index.ts"
     },
     {
@@ -198,7 +198,7 @@
       "stage": "pricing",
       "version": "0.0.0",
       "contract_status": "stub",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/pricing/src/dynamic-pricing/index.ts"
     },
     {
@@ -207,7 +207,7 @@
       "stage": "pricing",
       "version": "0.0.0",
       "contract_status": "stub",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/pricing/src/revenue-management/index.ts"
     },
     {
@@ -540,7 +540,7 @@
       "stage": "platform",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents-platform/src/orchestrator/index.ts"
     },
     {
@@ -549,7 +549,7 @@
       "stage": "platform",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents-platform/src/knowledge/index.ts"
     },
     {
@@ -558,7 +558,7 @@
       "stage": "platform",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents-platform/src/monitoring/index.ts"
     },
     {
@@ -567,7 +567,7 @@
       "stage": "platform",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents-platform/src/audit/index.ts"
     },
     {
@@ -576,7 +576,7 @@
       "stage": "platform",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents-platform/src/plugin-manager/index.ts"
     },
     {
