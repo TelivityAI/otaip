@@ -165,3 +165,27 @@ export { sabreCapabilities } from './suppliers/sabre/capabilities.js';
 export { navitaireCapabilities } from './suppliers/navitaire/capabilities.js';
 export { tripproCapabilities } from './suppliers/trippro/capabilities.js';
 export { haipCapabilities } from './suppliers/haip/capabilities.js';
+
+// OTAIP TCK (Technology Compatibility Kit) for supplier adapter conformance
+export {
+  VCR_REDACTED,
+  createVcrFetch,
+  runAdapterTck,
+  sanitizeBody,
+  sanitizeHeaders,
+  sanitizeVcrFixture,
+} from './tck/index.js';
+export type {
+  AdapterTckConfig,
+  TckCheckName,
+  TckCheckResult,
+  TckReport,
+  VcrFetchController,
+  VcrFetchOptions,
+  VcrFixture,
+  VcrHttpMethod,
+  VcrInteraction,
+  VcrRecordedCall,
+  VcrRequestMatcher,
+  VcrResponse,
+} from './tck/index.js';

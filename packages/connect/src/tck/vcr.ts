@@ -1,0 +1,262 @@
+/**
+ * Sanitized VCR HTTP fixture helpers for the OTAIP TCK.
+ *
+ * Strips secrets/PII from headers and JSON bodies before storing or replaying,
+ * and tracks wire calls so money-path checks can prove "exactly one wire call."
+ */
+
+import type {
+  VcrFixture,
+  VcrInteraction,
+  VcrRecordedCall,
+  VcrResponse,
+} from './types.js';
+
+export const VCR_REDACTED = '[REDACTED]';
+
+const SENSITIVE_HEADER_NAMES = new Set([
+  'authorization',
+  'proxy-authorization',
+  'cookie',
+  'set-cookie',
+  'x-api-key',
+  'api-key',
+  'x-signature',
+  'x-auth-token',
+  'ocp-apim-subscription-key',
+  'subscription-key',
+]);
+
+const SENSITIVE_BODY_KEY =
+  /^(client_?secret|password|access_?token|refresh_?token|api_?key|subscription_?key|secret|token|x_?signature|pan|card_?number|cvv|cvc|passport_?number|document_?number)$/i;
+
+/** Return a copy of HTTP headers with credential/session headers redacted. */
+export function sanitizeHeaders(
+  headers?: Readonly<Record<string, string>>,
+): Record<string, string> {
+  if (!headers) return {};
+  const clean: Record<string, string> = {};
+  for (const [key, value] of Object.entries(headers)) {
+    clean[key] = SENSITIVE_HEADER_NAMES.has(key.toLowerCase()) ? VCR_REDACTED : value;
+  }
+  return clean;
+}
+
+/** Recursively redact credential and sensitive token/PII fields from JSON-like values. */
+export function sanitizeBody(value: unknown): unknown {
+  if (value === null || value === undefined) return value;
+  if (Array.isArray(value)) return value.map(sanitizeBody);
+  if (typeof value !== 'object') return value;
+
+  const out: Record<string, unknown> = {};
+  for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+    out[key] = SENSITIVE_BODY_KEY.test(key) ? VCR_REDACTED : sanitizeBody(entry);
+  }
+  return out;
+}
+
+/** Produce a sanitized copy of a VCR fixture safe for committing to version control. */
+export function sanitizeVcrFixture(fixture: VcrFixture): VcrFixture {
+  return {
+    ...fixture,
+    sanitized: true,
+    interactions: fixture.interactions.map((interaction) => ({
+      ...interaction,
+      request: {
+        ...interaction.request,
+        ...(interaction.request.headers
+          ? { headers: sanitizeHeaders(interaction.request.headers) }
+          : {}),
+        ...(interaction.request.body !== undefined
+          ? { body: sanitizeBody(interaction.request.body) }
+          : {}),
+      },
+      response: {
+        ...interaction.response,
+        ...(interaction.response.headers
+          ? { headers: sanitizeHeaders(interaction.response.headers) }
+          : {}),
+        body: sanitizeBody(interaction.response.body),
+      },
+    })),
+  };
+}
+
+function normalizeRequestHeaders(headers?: RequestInit['headers']): Record<string, string> {
+  if (!headers) return {};
+  const out: Record<string, string> = {};
+  if (headers instanceof Headers) {
+    headers.forEach((value, key) => {
+      out[key] = value;
+    });
+  } else if (Array.isArray(headers)) {
+    for (const pair of headers) {
+      const key = pair[0];
+      const value = pair[1];
+      if (key !== undefined && value !== undefined) {
+        out[key] = value;
+      }
+    }
+  } else {
+    Object.assign(out, headers);
+  }
+  return sanitizeHeaders(out);
+}
+
+function matchesInteraction(
+  interaction: VcrInteraction,
+  method: string,
+  url: string,
+): boolean {
+  if (interaction.request.method.toUpperCase() !== method.toUpperCase()) {
+    return false;
+  }
+  if (
+    interaction.request.urlIncludes &&
+    !url.includes(interaction.request.urlIncludes)
+  ) {
+    return false;
+  }
+  if (interaction.request.urlPattern) {
+    const regex = new RegExp(interaction.request.urlPattern);
+    if (!regex.test(url)) return false;
+  }
+  return true;
+}
+
+function toHttpResponse(vcr: VcrResponse): Response {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...vcr.headers,
+  };
+  const payload =
+    typeof vcr.body === 'string' ? vcr.body : JSON.stringify(vcr.body ?? {});
+  return new Response(payload, {
+    status: vcr.status,
+    ...(vcr.statusText ? { statusText: vcr.statusText } : {}),
+    headers,
+  });
+}
+
+export interface VcrFetchOptions {
+  /**
+   * Optional fault/override hook invoked before matching VCR interactions.
+   * Return a `VcrResponse` to synthesize a response, or throw an Error to
+   * simulate a transport failure (e.g. timeout / ECONNRESET).
+   */
+  readonly override?: (
+    method: string,
+    url: string,
+    callNumber: number,
+  ) => VcrResponse | undefined;
+}
+
+export interface VcrFetchController {
+  readonly fetch: typeof globalThis.fetch;
+  getCalls(): readonly VcrRecordedCall[];
+  countCalls(urlPattern: RegExp, method?: string): number;
+  reset(): void;
+}
+
+/**
+ * Create a deterministic `fetch` replacement backed by a VCR fixture.
+ * Unmatched requests return 404 with a diagnostic JSON payload.
+ */
+export function createVcrFetch(
+  fixture: VcrFixture,
+  options?: VcrFetchOptions,
+): VcrFetchController {
+  const calls: VcrRecordedCall[] = [];
+
+  const mockFetch: typeof globalThis.fetch = async (input, init) => {
+    const url =
+      typeof input === 'string'
+        ? input
+        : input instanceof URL
+          ? input.toString()
+          : input.url;
+    const method = (
+      init?.method ??
+      (input instanceof Request ? input.method : 'GET')
+    ).toUpperCase();
+    const body =
+      typeof init?.body === 'string' ? init.body : undefined;
+    const headers = normalizeRequestHeaders(init?.headers);
+    const callNumber = calls.length + 1;
+
+    if (options?.override) {
+      let overridden: VcrResponse | undefined;
+      try {
+        overridden = options.override(method, url, callNumber);
+      } catch (err) {
+        calls.push({
+          method,
+          url,
+          headers,
+          ...(body !== undefined ? { body } : {}),
+          matchedInteraction: 'override:throw',
+          status: 0,
+        });
+        throw err;
+      }
+      if (overridden) {
+        calls.push({
+          method,
+          url,
+          headers,
+          ...(body !== undefined ? { body } : {}),
+          matchedInteraction: 'override',
+          status: overridden.status,
+        });
+        return toHttpResponse(overridden);
+      }
+    }
+
+    const match = fixture.interactions.find((interaction) =>
+      matchesInteraction(interaction, method, url),
+    );
+
+    if (!match) {
+      calls.push({
+        method,
+        url,
+        headers,
+        ...(body !== undefined ? { body } : {}),
+        status: 404,
+      });
+      return new Response(
+        JSON.stringify({
+          error: 'VCR_UNMATCHED_INTERACTION',
+          supplierId: fixture.supplierId,
+          method,
+          url,
+        }),
+        { status: 404, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+
+    calls.push({
+      method,
+      url,
+      headers,
+      ...(body !== undefined ? { body } : {}),
+      matchedInteraction: match.name,
+      status: match.response.status,
+    });
+    return toHttpResponse(match.response);
+  };
+
+  return {
+    fetch: mockFetch,
+    getCalls: () => [...calls],
+    countCalls: (urlPattern, method) =>
+      calls.filter(
+        (call) =>
+          urlPattern.test(call.url) &&
+          (!method || call.method.toUpperCase() === method.toUpperCase()),
+      ).length,
+    reset: (): void => {
+      calls.length = 0;
+    },
+  };
+}
