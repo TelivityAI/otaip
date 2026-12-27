@@ -12,6 +12,7 @@ import { BaseAdapter } from '../base-adapter.js';
 import { AmadeusAdapter } from './amadeus/index.js';
 import { NavitaireAdapter } from './navitaire/index.js';
 import { SabreAdapter } from './sabre/index.js';
+import { TravelportAdapter } from './travelport/index.js';
 import { TripProAdapter } from './trippro/index.js';
 import { HaipConnectBridge } from './haip/connect-bridge.js';
 import { guardAdapter, type GuardedConnectAdapter } from '../guarded-adapter.js';
@@ -84,6 +85,9 @@ registerSupplier('navitaire', (config) => new NavitaireAdapter(config));
 
 // Auto-register Amadeus
 registerSupplier('amadeus', (config) => new AmadeusAdapter(config));
+
+// Auto-register Travelport+
+registerSupplier('travelport', (config) => new TravelportAdapter(config));
 
 // Auto-register HAIP (self-guarded via HaipAdapter MoneyPathExecutor)
 registerSupplier('haip', (config, options) => {

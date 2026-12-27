@@ -84,6 +84,13 @@ export type { NavitaireConfig } from './suppliers/navitaire/config.js';
 export { AmadeusAdapter } from './suppliers/amadeus/index.js';
 export type { AmadeusConfig } from './suppliers/amadeus/config.js';
 
+/**
+ * @deprecated Prefer `createAdapter('travelport', config)` for application code.
+ * Raw class is for unit tests; live unsafe mutations require createAdapter/guardAdapter.
+ */
+export { TravelportAdapter } from './suppliers/travelport/index.js';
+export type { TravelportConfig } from './suppliers/travelport/config.js';
+
 // Channel generators
 export { generateOpenAPISpec } from './channels/chatgpt/openapi-generator.js';
 export type { OpenAPIGeneratorConfig } from './channels/chatgpt/openapi-generator.js';
@@ -162,6 +169,7 @@ export type {
 } from '@otaip/core';
 export { amadeusCapabilities } from './suppliers/amadeus/capabilities.js';
 export { sabreCapabilities } from './suppliers/sabre/capabilities.js';
+export { travelportCapabilities } from './suppliers/travelport/capabilities.js';
 export { navitaireCapabilities } from './suppliers/navitaire/capabilities.js';
 export { tripproCapabilities } from './suppliers/trippro/capabilities.js';
 export { haipCapabilities } from './suppliers/haip/capabilities.js';
