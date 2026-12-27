@@ -203,6 +203,11 @@ function verifyDocumentedCounts(
       );
     }
   }
+  if (manifest.with_contract !== manifest.total) {
+    issues.push(
+      `Expected 100% pipeline contract coverage (${manifest.total}/${manifest.total}), found ${manifest.with_contract}/${manifest.total}`,
+    );
+  }
 
   const readmePath = join(repo, 'README.md');
   if (!existsSync(readmePath)) {
