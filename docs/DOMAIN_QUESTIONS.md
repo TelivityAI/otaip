@@ -17,9 +17,9 @@ pnpm gen:domain-questions
 | [BSP](#bsp) | 7 | BSP HOT / ARC IAR reconciliation, settlement, commission recall, ADM/ACM, and remittance rules. |
 | [NDC](#ndc) | 16 | IATA NDC / ONE Order / AIDM XML & JSON flows, Offer/Order servicing, and carrier schema profiles. |
 | [GDS](#gds) | 17 | GDS commands, PNR structure, queue workflows, TTL policies, married segments, and passive status codes. |
-| [Lodging](#lodging) | 3 | Hotel, activity, and transfer mapping, cancellation rules, rates, and bedbank integrations. |
-| [Other](#other) | 15 | Cross-cutting domain questions (e.g. MCT, IRROPS/EU261, US DOT, or payment finality). |
-| **Total** | **65** | All `TODO: DOMAIN_QUESTION` markers under `packages/` |
+| [Lodging](#lodging) | 6 | Hotel, activity, and transfer mapping, cancellation rules, rates, and bedbank integrations. |
+| [Other](#other) | 19 | Cross-cutting domain questions (e.g. MCT, IRROPS/EU261, US DOT, or payment finality). |
+| **Total** | **72** | All `TODO: DOMAIN_QUESTION` markers under `packages/` |
 
 ## ATPCO
 
@@ -105,6 +105,9 @@ Hotel, activity, and transfer mapping, cancellation rules, rates, and bedbank in
 | [`packages/adapters/hotelbeds/src/field-mapper.ts:9`](../packages/adapters/hotelbeds/src/field-mapper.ts#L9) | ` rather than |
 | [`packages/adapters/hotelbeds/src/field-mapper.ts:63`](../packages/adapters/hotelbeds/src/field-mapper.ts#L63) | do we keep the suffix tier (EST/LUJ/LUX) anywhere? |
 | [`packages/adapters/hotelbeds/src/field-mapper.ts:102`](../packages/adapters/hotelbeds/src/field-mapper.ts#L102) | confirm whether downstream agents normalize this or |
+| [`packages/core/src/types/verticals.ts:292`](../packages/core/src/types/verticals.ts#L292) | Confirm canonical nightly rate source for cancellation penalty calculation (rate at booking vs cancellation, CRS vs PMS rate, tax-inclusive vs exclusive) and mandatory/resort fee refundability rules before standardizing penalty structures across LodgingAdapter implementations. |
+| [`packages/core/src/types/verticals.ts:386`](../packages/core/src/types/verticals.ts#L386) | Confirm voucher access semantics, ON_REQUEST confirm handling, and cancellation penalty timezone rules for non-bedbank activity suppliers. |
+| [`packages/core/src/types/verticals.ts:473`](../packages/core/src/types/verticals.ts#L473) | Confirm pickup/dropoff timezone conventions, round-trip modeling, and ON_REQUEST confirmation semantics across transfer aggregators. |
 
 ## Other
 
@@ -127,6 +130,10 @@ Cross-cutting domain questions (e.g. MCT, IRROPS/EU261, US DOT, or payment final
 | [`packages/agents/search/src/connection-builder/mct-data.ts:180`](../packages/agents/search/src/connection-builder/mct-data.ts#L180) | DQ-MCT-3 — when override lists arrival/departure |
 | [`packages/agents/search/src/connection-builder/mct-data.ts:190`](../packages/agents/search/src/connection-builder/mct-data.ts#L190) | DQ-MCT-1 — unpublished interline / concurrence exceptions |
 | [`packages/agents/search/src/connection-builder/mct-data.ts:282`](../packages/agents/search/src/connection-builder/mct-data.ts#L282) | Real interline agreement database (distinct from MCT filings). |
+| [`packages/core/src/types/verticals.ts:652`](../packages/core/src/types/verticals.ts#L652) | Confirm pickup/dropoff timezone rules, maximum search radius bounds, driver-age surcharge handling, and deposit/no-show terms across car rental suppliers. |
+| [`packages/core/src/types/verticals.ts:744`](../packages/core/src/types/verticals.ts#L744) | Confirm rail domain rules before implementing policy logic: EU Rail Passenger Rights (EC 2021/782) delay compensation, seat reservation separation, open-return validity, and carrier-specific exchange/refund quote semantics. |
+| [`packages/core/src/types/verticals.ts:823`](../packages/core/src/types/verticals.ts#L823) | Confirm cruise domain rules before implementing policy logic: deposit schedules, final-payment deadlines, port taxes/gratuities inclusion, option-hold expiry, and stepped cancellation penalty tiers. |
+| [`packages/core/src/types/verticals.ts:891`](../packages/core/src/types/verticals.ts#L891) | Confirm travel insurance domain rules before implementing policy logic: underwriting eligibility/age limits, cooling-off free-look periods by jurisdiction, mandatory disclosures, and partial trip-cancellation refund rules. |
 
 ## Contributing Resolutions
 
