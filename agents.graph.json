@@ -621,7 +621,7 @@
       "stage": "lodging",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/lodging/src/hotel-search/index.ts"
     },
     {
@@ -630,7 +630,7 @@
       "stage": "lodging",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/lodging/src/property-dedup/index.ts"
     },
     {
@@ -639,7 +639,7 @@
       "stage": "lodging",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/lodging/src/content-normalization/index.ts"
     },
     {
@@ -648,7 +648,7 @@
       "stage": "lodging",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/lodging/src/rate-comparison/index.ts"
     },
     {
@@ -657,7 +657,7 @@
       "stage": "lodging",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/lodging/src/hotel-booking/index.ts"
     },
     {
@@ -666,7 +666,7 @@
       "stage": "lodging",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/lodging/src/hotel-modification/index.ts"
     },
     {
@@ -675,7 +675,7 @@
       "stage": "lodging",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/lodging/src/confirmation-verification/index.ts"
     },
     {
@@ -684,7 +684,7 @@
       "stage": "lodging",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/lodging/src/activity-search/index.ts"
     },
     {
@@ -693,7 +693,7 @@
       "stage": "lodging",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/lodging/src/transfer-search/index.ts"
     }
   ],

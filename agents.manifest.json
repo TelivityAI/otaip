@@ -1,7 +1,7 @@
 {
   "generated_by": "scripts/generate-manifest.ts",
   "total": 77,
-  "with_contract": 48,
+  "with_contract": 57,
   "agents": [
     {
       "id": "0.1",
@@ -11525,8 +11525,124 @@
       "stage": "lodging",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/lodging/src/hotel-search/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/lodging/src/hotel-search/index.ts",
+      "action_type": "query",
+      "description": "Search hotel availability across connected GDS, direct API, and channel manager sources.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "destination": {
+            "type": "string",
+            "minLength": 1
+          },
+          "checkIn": {
+            "type": "string",
+            "minLength": 1
+          },
+          "checkOut": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rooms": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "adults": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "children": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "starRating": {
+            "type": "number"
+          },
+          "maxRatePerNight": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3
+          },
+          "rateType": {
+            "type": "string"
+          },
+          "chainPreference": {
+            "type": "string"
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "adapterIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "destination",
+          "checkIn",
+          "checkOut",
+          "rooms",
+          "adults"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "properties": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "totalResults": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "adapterResults": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "partialResults": {
+            "type": "boolean"
+          },
+          "searchId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "properties",
+          "totalResults",
+          "adapterResults",
+          "partialResults",
+          "searchId"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "20.2",
@@ -11534,8 +11650,120 @@
       "stage": "lodging",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/lodging/src/property-dedup/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/lodging/src/property-dedup/index.ts",
+      "action_type": "query",
+      "description": "Deduplicate multi-source hotel listings into canonical property records.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "properties": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "thresholds": {
+            "type": "object",
+            "properties": {
+              "autoMerge": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "review": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "autoMerge",
+              "review"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "properties"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "canonical": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "mergeLog": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "stats": {
+            "type": "object",
+            "properties": {
+              "inputCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "outputCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "autoMerged": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "reviewFlagged": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "separated": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "inputCount",
+              "outputCount",
+              "autoMerged",
+              "reviewFlagged",
+              "separated"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "canonical",
+          "mergeLog",
+          "stats"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "20.3",
@@ -11543,8 +11771,89 @@
       "stage": "lodging",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/lodging/src/content-normalization/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/lodging/src/content-normalization/index.ts",
+      "action_type": "query",
+      "description": "Normalize hotel room types, amenities, and photos into a canonical taxonomy.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "properties": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          }
+        },
+        "required": [
+          "properties"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "properties": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "stats": {
+            "type": "object",
+            "properties": {
+              "totalProperties": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "totalRoomTypesMapped": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "totalRoomTypesUnmapped": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "totalAmenitiesMapped": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "totalAmenitiesUnmapped": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "totalProperties",
+              "totalRoomTypesMapped",
+              "totalRoomTypesUnmapped",
+              "totalAmenitiesMapped",
+              "totalAmenitiesUnmapped"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "properties",
+          "stats"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "20.4",
@@ -11552,8 +11861,72 @@
       "stage": "lodging",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/lodging/src/rate-comparison/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/lodging/src/rate-comparison/index.ts",
+      "action_type": "query",
+      "description": "Compare total hotel rates including mandatory fees and detect rate parity spreads.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "properties": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "currency": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3
+          },
+          "nights": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "properties"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "comparisons": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "totalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "parityViolations": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "comparisons",
+          "totalProperties",
+          "parityViolations"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "20.5",
@@ -11561,8 +11934,119 @@
       "stage": "lodging",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/lodging/src/hotel-booking/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/lodging/src/hotel-booking/index.ts",
+      "action_type": "mutation_irreversible",
+      "description": "Verify hotel rates and execute hotel reservations with three-layer confirmation tracking.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "book",
+              "verify_rate",
+              "get_booking"
+            ]
+          },
+          "bookingRequest": {
+            "type": "object",
+            "properties": {
+              "canonicalPropertyId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rateId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "checkIn": {
+                "type": "string",
+                "minLength": 1
+              },
+              "checkOut": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rooms": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "guest": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "paymentModel": {
+                "type": "string",
+                "minLength": 1
+              },
+              "specialRequests": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "canonicalPropertyId",
+              "rateId",
+              "source",
+              "checkIn",
+              "checkOut",
+              "rooms",
+              "guest",
+              "paymentModel"
+            ],
+            "additionalProperties": false
+          },
+          "bookingId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "booking": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "error": {
+            "type": "string"
+          },
+          "rateChanged": {
+            "type": "boolean"
+          },
+          "newRate": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "20.6",
@@ -11570,8 +12054,123 @@
       "stage": "lodging",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/lodging/src/hotel-modification/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/lodging/src/hotel-modification/index.ts",
+      "action_type": "mutation_irreversible",
+      "description": "Classify hotel modifications versus cancel/rebook and evaluate cancellation penalties.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "modify",
+              "cancel",
+              "check_penalty",
+              "process_no_show"
+            ]
+          },
+          "bookingId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "modifications": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "dateChange": {
+            "type": "object",
+            "properties": {
+              "newCheckIn": {
+                "type": "string",
+                "minLength": 1
+              },
+              "newCheckOut": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "newCheckIn",
+              "newCheckOut"
+            ],
+            "additionalProperties": false
+          },
+          "bookedAt": {
+            "type": "string"
+          },
+          "cancellationPolicy": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "checkInDate": {
+            "type": "string"
+          },
+          "nightlyRate": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "operation",
+          "bookingId"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "classification": {
+            "type": "string",
+            "enum": [
+              "free_modification",
+              "cancel_rebook_required",
+              "not_modifiable"
+            ]
+          },
+          "isFreeMod": {
+            "type": "boolean"
+          },
+          "penalty": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "rebookRequired": {
+            "type": "boolean"
+          },
+          "newBookingId": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "success",
+          "classification",
+          "isFreeMod",
+          "rebookRequired",
+          "message"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "20.7",
@@ -11579,8 +12178,116 @@
       "stage": "lodging",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/lodging/src/confirmation-verification/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/lodging/src/confirmation-verification/index.ts",
+      "action_type": "query",
+      "description": "Cross-check CRS and PMS hotel confirmations to detect mismatches before check-in.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "verify",
+              "check_pms_sync",
+              "batch_verify"
+            ]
+          },
+          "bookingId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "confirmation": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "crsData": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "pmsData": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "guest": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "hoursUntilCheckin": {
+            "type": "number"
+          },
+          "batchBookingIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "operation",
+          "bookingId",
+          "confirmation",
+          "crsData",
+          "guest"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "verified": {
+            "type": "boolean"
+          },
+          "discrepancies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "escalationRequired": {
+            "type": "boolean"
+          },
+          "escalationReasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "verifiedAt": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "verified",
+          "discrepancies",
+          "escalationRequired",
+          "escalationReasons",
+          "verifiedAt",
+          "message"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "20.8",
@@ -11588,8 +12295,87 @@
       "stage": "lodging",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/lodging/src/activity-search/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/lodging/src/activity-search/index.ts",
+      "action_type": "query",
+      "description": "Search destination activities and experiences by date and guest count.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "destination": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dateFrom": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dateTo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "adults": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "childrenAges": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "category": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "destination",
+          "dateFrom",
+          "dateTo"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "offers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "activityCode": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "fromPrice": {
+                  "type": "string"
+                },
+                "currency": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "activityCode",
+                "name",
+                "fromPrice",
+                "currency"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "offers"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "20.9",
@@ -11597,8 +12383,106 @@
       "stage": "lodging",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/lodging/src/transfer-search/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/lodging/src/transfer-search/index.ts",
+      "action_type": "query",
+      "description": "Search airport, hotel, and point-to-point ground transfer offers.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "originType": {
+            "type": "string",
+            "enum": [
+              "A",
+              "H",
+              "G"
+            ]
+          },
+          "originCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "destinationType": {
+            "type": "string",
+            "enum": [
+              "A",
+              "H",
+              "G"
+            ]
+          },
+          "destinationCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "outboundDate": {
+            "type": "string",
+            "minLength": 1
+          },
+          "outboundTime": {
+            "type": "string"
+          },
+          "adults": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "children": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "originType",
+          "originCode",
+          "destinationType",
+          "destinationCode",
+          "outboundDate"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "offers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "transferCode": {
+                  "type": "string"
+                },
+                "transferType": {
+                  "type": "string"
+                },
+                "vehicleType": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "string"
+                },
+                "currency": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "transferCode",
+                "transferType",
+                "vehicleType",
+                "price",
+                "currency"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "offers"
+        ],
+        "additionalProperties": false
+      }
     }
   ]
 }

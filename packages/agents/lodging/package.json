@@ -19,7 +19,8 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@otaip/core": "workspace:*"
+    "@otaip/core": "workspace:*",
+    "zod": "^4.6.6"
   },
   "license": "Apache-2.0",
   "engines": {
