@@ -11,6 +11,7 @@ function messageLooksAmbiguous(msg: string): boolean {
     lower.includes('network') ||
     lower.includes('aborted') ||
     lower.includes('timeout') ||
+    lower.includes('etimedout') ||
     lower.includes('429') ||
     /\b5\d\d\b/.test(lower)
   );

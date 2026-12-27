@@ -122,7 +122,34 @@ export type { TiktokenEncoding } from './context/index.js';
 export { TruncateOldestStrategy, DropLargeToolOutputsStrategy } from './context/index.js';
 
 export type { TelemetryProvider, TelemetrySpan } from './telemetry/index.js';
-export { NoopTelemetryProvider, traceAgentExecution, OTelTelemetryProvider } from './telemetry/index.js';
+export {
+  NoopTelemetryProvider,
+  traceAgentExecution,
+  OTelTelemetryProvider,
+  RedactingTelemetryProvider,
+  createRedactingTelemetryProvider,
+} from './telemetry/index.js';
+
+export type {
+  RedactionCategory,
+  RedactionOptions,
+  RedactionReport,
+  RedactionResult,
+  RedactionRule,
+  RedactionHookOptions,
+  SanitizedHookSnapshot,
+} from './redaction/index.js';
+export {
+  containsSensitiveData,
+  createRedactionHook,
+  isLuhnValid,
+  redactHookContext,
+  redactMessages,
+  redactText,
+  redactValue,
+  registerRedactionHooks,
+  wrapModelCallWithRedaction,
+} from './redaction/index.js';
 
 export type {
   CompareAndSwapPersistenceAdapter,
@@ -134,7 +161,10 @@ export {
   FileCompareAndSwapPersistenceAdapter,
   InMemoryPersistenceAdapter,
   InMemoryVersionedAggregateStore,
+  runCasConformanceSuite,
 } from './persistence/index.js';
+export type { CasConformanceOptions, CasConformanceReport } from './persistence/index.js';
+export { canonicalJson } from './util/canonical-json.js';
 
 export type {
   CommandRecord,

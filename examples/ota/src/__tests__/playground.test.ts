@@ -1,7 +1,7 @@
 /**
  * Integration tests for /api/playground/* — interactive API explorer.
  *
- * Exercises dynamic dispatch across all 18 contracted agents through the
+ * Exercises dynamic dispatch across the 18 playground-registered agents through the
  * 6-gate PipelineOrchestrator, including live intent-lock and action-class
  * enforcement, plus catalog schema metadata.
  */
@@ -27,7 +27,7 @@ afterAll(async () => {
 });
 
 describe('GET /api/playground/catalog', () => {
-  it('returns all 77 discovered agents, all 18 contracted executable IDs, and JSON schemas', async () => {
+  it('returns all 77 discovered agents, the 18 playground-executable IDs, and JSON schemas', async () => {
     const res = await app.inject({ method: 'GET', url: '/api/playground/catalog' });
     expect(res.statusCode).toBe(200);
     const body = res.json() as {
@@ -233,7 +233,7 @@ describe('POST /api/playground/agent', () => {
     expect(failures).toEqual([]);
   }, 60_000);
 
-  it('returns 501 with a clear message for uncontracted agents', async () => {
+  it('returns 501 with a clear message for agents not wired in the playground', async () => {
     const res = await app.inject({
       method: 'POST',
       url: '/api/playground/agent',
@@ -242,7 +242,7 @@ describe('POST /api/playground/agent', () => {
     expect(res.statusCode).toBe(501);
     const body = res.json() as { error: string; agent_id: string; hint: string };
     expect(body.agent_id).toBe('99.99');
-    expect(body.error).toContain('not yet contracted');
+    expect(body.error).toContain('not yet wired for interactive playground execution');
     expect(body.hint).toContain('executable_ids');
   });
 });

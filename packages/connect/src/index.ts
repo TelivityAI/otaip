@@ -115,9 +115,41 @@ export type {
   HaipCancellationResult,
 } from './suppliers/haip/index.js';
 
-// Pipeline stubs (types only — implementations are stubs)
-export type { BookingPipelineConfig, BookingPipelineStep } from './pipeline/booking-flow.js';
-export type { PaymentHandoffConfig, PaymentHandoffResult } from './pipeline/payment-handoff.js';
+// Booking pipeline saga + PCI-safe PSP bridge
+export { BookingPipeline } from './pipeline/booking-flow.js';
+export type {
+  BookingPipelineConfig,
+  BookingPipelineExecutionOptions,
+  BookingPipelineSagaResult,
+  BookingPipelineStep,
+  CompensationActionRecord,
+} from './pipeline/booking-flow.js';
+export { PaymentHandoff } from './pipeline/payment-handoff.js';
+export type {
+  PaymentHandoffConfig,
+  PaymentHandoffResult,
+} from './pipeline/payment-handoff.js';
+export {
+  MockPaymentProviderAdapter,
+  PciPayloadViolationError,
+  assertTokenOnlyPayload,
+  signPaymentWebhook,
+} from './pipeline/payment-provider.js';
+export type {
+  MockPaymentProviderOptions,
+  PaymentAuthorizeRequest,
+  PaymentCaptureRequest,
+  PaymentLinkResult,
+  PaymentProviderAdapter,
+  PaymentRefundRequest,
+  PaymentToken,
+  PaymentTransactionResult,
+  PaymentTransactionStatus,
+  PaymentVoidRequest,
+  PaymentWebhookEvent,
+  PaymentWebhookVerificationInput,
+  PaymentWebhookVerificationResult,
+} from './pipeline/payment-provider.js';
 
 // Channel capability registry (Step 3a).
 // Type definitions live in @otaip/core — re-export for convenience.

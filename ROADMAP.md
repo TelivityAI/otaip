@@ -7,7 +7,7 @@ All travel domain rules must come from authoritative specifications and `docs/kn
 ## Current Baseline (v0.7.x)
 
 - **77 agents** across 12 operational stages (0–9, `core`, 20), including Lodging `20.8` (Activity Search) and `20.9` (Transfer Search)
-- **18 pipeline-contracted agents** validated through the 6-gate `PipelineOrchestrator` (see `agents.manifest.json`)
+- **77 pipeline-contracted agents** validated through the 6-gate `PipelineOrchestrator` (see `agents.manifest.json`)
 - **7 distribution adapters**: 5 Connect framework adapters (Amadeus, Sabre, Navitaire, TripPro/Mondee, HAIP) and 2 standalone adapters (`@otaip/adapter-duffel`, `@otaip/adapter-hotelbeds`)
 - **Money-path readiness**: 8/8 default-enforced single-host platform criteria in [docs/engineering/PRODUCTION_DOD_SCORECARD.md](docs/engineering/PRODUCTION_DOD_SCORECARD.md)
 - **Node.js 22 LTS & 24** compatibility
@@ -28,10 +28,10 @@ All travel domain rules must come from authoritative specifications and `docs/kn
 
 ## Phase 3 — Multi-Node Production Infrastructure
 
-- **Multi-Node CAS Persistence**: `@otaip/persistence-postgres` and `@otaip/persistence-redis` implementing `CompareAndSwapPersistenceAdapter` and `VersionedAggregateStore` with shared conformance tests for crash recovery and approval replay protection
-- **Production `BookingPipeline` Saga & PSP Bridge**: replace the stubs in `packages/connect/src/pipeline/` with a durable saga built on `MoneyPathExecutor` and `executeReversal`, plus a token-only `PaymentProviderAdapter` interface
-- **100% Pipeline Contract Coverage**: expand `AgentContract` definitions from 18/77 to 77/77 agents stage by stage, enforcing `with_contract === total` in `pnpm gen:manifest --check` once complete
-- **PII/PCI Redaction Middleware**: reusable lifecycle and telemetry hooks that scrub passport numbers, DOB, APIS fields, and PAN-like patterns from spans, logs, and LLM context
+- **Multi-Node CAS Persistence** *(implemented)*: `@otaip/persistence-postgres` and `@otaip/persistence-redis` implementing `CompareAndSwapPersistenceAdapter` and `VersionedAggregateStore` with shared conformance tests for crash recovery and approval replay protection
+- **Production `BookingPipeline` Saga & PSP Bridge** *(implemented)*: durable saga in `packages/connect/src/pipeline/` built on `MoneyPathExecutor` and `executeReversal`, plus a token-only `PaymentProviderAdapter` interface
+- **100% Pipeline Contract Coverage** *(implemented)*: `AgentContract` definitions across 77/77 agents, with `with_contract === total` enforced in `pnpm gen:manifest --check`
+- **PII/PCI Redaction Middleware** *(implemented)*: reusable lifecycle and telemetry hooks in `@otaip/core` that scrub passport numbers, DOB, APIS fields, and PAN-like patterns from spans, logs, and LLM context
 
 ## Phase 4 — Distribution Expansion & IATA ONE Order Interop
 

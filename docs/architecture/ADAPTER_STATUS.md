@@ -21,7 +21,7 @@ Connect adapters implement real HTTP calls, request/response mapping, authentica
 | TripPro/Mondee | Yes | Yes | Yes | Yes | Yes | No | API Key + Token |
 | HAIP (Hotel PMS) | Yes | N/A | Yes | N/A | Yes | Yes | Auth header |
 
-`BookingPipeline` / `PaymentHandoff` in `packages/connect/src/pipeline/` are **stubs** — not production money paths.
+`BookingPipeline` and `PaymentHandoff` in `packages/connect/src/pipeline/` implement a durable saga on top of `MoneyPathExecutor` and `executeReversal` plus a token-only `PaymentProviderAdapter` bridge (`MockPaymentProviderAdapter` for offline tests). Live PSP checkout credentials and settlement finality policies remain deployer-owned.
 
 ## Channel Generators
 

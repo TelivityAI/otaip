@@ -1,3 +1,4 @@
+import { canonicalJson } from '../util/canonical-json.js';
 import type {
   CompareAndSwapPersistenceAdapter,
   VersionedAggregate,
@@ -15,7 +16,7 @@ function deepEqual(a: unknown, b: unknown): boolean {
   if (typeof a !== typeof b) return false;
   if (typeof a !== 'object') return false;
   try {
-    return JSON.stringify(a) === JSON.stringify(b);
+    return canonicalJson(a) === canonicalJson(b);
   } catch {
     return false;
   }

@@ -2,7 +2,7 @@
 
 The full airline and hotel booking lifecycle — search, pricing, booking, ticketing, exchange, refund, and BSP/ARC settlement — modeled as typed, testable agents with a pipeline contract system that prevents LLM hallucinations at every step.
 
-**77 agents. 7 distribution adapters. 18 pipeline-contracted agents. TypeScript strict.** See [PRODUCTION_DOD.md](docs/engineering/PRODUCTION_DOD.md) for money-path readiness criteria.
+**77 agents. 7 distribution adapters. 77 pipeline-contracted agents. TypeScript strict.** See [PRODUCTION_DOD.md](docs/engineering/PRODUCTION_DOD.md) for money-path readiness criteria.
 
 ```bash
 pnpm add @otaip/core @otaip/agents-booking @otaip/connect
@@ -134,7 +134,7 @@ LLM tool call
 [6. Action classification]  Irreversible actions require approval token
 ```
 
-18 agents are currently contracted (see `agents.manifest.json` `with_contract`). Remaining agents work as standalone agents called directly. Money-path readiness is tracked in [docs/engineering/PRODUCTION_DOD.md](docs/engineering/PRODUCTION_DOD.md).
+All 77 agents now declare pipeline contracts (see `agents.manifest.json` `with_contract`). Money-path readiness is tracked in [docs/engineering/PRODUCTION_DOD.md](docs/engineering/PRODUCTION_DOD.md).
 
 ```typescript
 import { PipelineOrchestrator, agentToTool } from '@otaip/core';
@@ -220,8 +220,8 @@ docs/                       Architecture, agents, adapters, getting started
 
 - **TypeScript** (`strict: true`, plus `noUncheckedIndexedAccess`, `noImplicitOverride`, `noPropertyAccessFromIndexSignature`; `exactOptionalPropertyTypes` is off — enabling it would require call-site changes across dozens of files, tracked as a separate cleanup)
 - **Node.js** >=22.14.0 (CI tested on Node 22 LTS & 24)
-- **pnpm** 10+ (workspace monorepo, 18 publishable packages)
-- **Vitest** for testing (3,602 passing, 17 skipped)
+- **pnpm** 10+ (workspace monorepo, 20 publishable packages)
+- **Vitest** for testing (3,623 passing, 19 skipped)
 - **tsup** for building (ESM + DTS)
 - **ESLint** + **Prettier** for linting/formatting
 - **Zod** 4 for schema validation + JSON Schema generation

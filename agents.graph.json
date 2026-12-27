@@ -36,7 +36,7 @@
       "stage": "reference",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/reference/src/class-of-service-mapper/index.ts"
     },
     {
@@ -45,7 +45,7 @@
       "stage": "reference",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/reference/src/equipment-type-resolver/index.ts"
     },
     {
@@ -54,7 +54,7 @@
       "stage": "reference",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/reference/src/currency-tax-resolver/index.ts"
     },
     {
@@ -63,7 +63,7 @@
       "stage": "reference",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/reference/src/country-regulatory-resolver/index.ts"
     },
     {
@@ -81,7 +81,7 @@
       "stage": "search",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/search/src/schedule-lookup/index.ts"
     },
     {
@@ -90,7 +90,7 @@
       "stage": "search",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/search/src/connection-builder/index.ts"
     },
     {
@@ -99,7 +99,7 @@
       "stage": "search",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/search/src/fare-shopping/index.ts"
     },
     {
@@ -108,7 +108,7 @@
       "stage": "search",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/search/src/ancillary-shopping/index.ts"
     },
     {
@@ -117,7 +117,7 @@
       "stage": "search",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/search/src/multi-source-aggregator/index.ts"
     },
     {
@@ -144,7 +144,7 @@
       "stage": "core",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/core/src/agents/shopping/offer-evaluator/index.ts"
     },
     {
@@ -162,7 +162,7 @@
       "stage": "pricing",
       "version": "0.2.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/pricing/src/fare-construction/index.ts"
     },
     {
@@ -171,7 +171,7 @@
       "stage": "pricing",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/pricing/src/tax-calculation/index.ts"
     },
     {
@@ -189,7 +189,7 @@
       "stage": "pricing",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/pricing/src/corporate-policy-validation/index.ts"
     },
     {
@@ -198,7 +198,7 @@
       "stage": "pricing",
       "version": "0.0.0",
       "contract_status": "stub",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/pricing/src/dynamic-pricing/index.ts"
     },
     {
@@ -207,7 +207,7 @@
       "stage": "pricing",
       "version": "0.0.0",
       "contract_status": "stub",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/pricing/src/revenue-management/index.ts"
     },
     {
@@ -234,7 +234,7 @@
       "stage": "booking",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/booking/src/pnr-validation/index.ts"
     },
     {
@@ -243,7 +243,7 @@
       "stage": "booking",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/booking/src/queue-management/index.ts"
     },
     {
@@ -252,7 +252,7 @@
       "stage": "booking",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/booking/src/api-abstraction/index.ts"
     },
     {
@@ -261,7 +261,7 @@
       "stage": "booking",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/booking/src/order-management/index.ts"
     },
     {
@@ -270,7 +270,7 @@
       "stage": "booking",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/booking/src/payment-processing/index.ts"
     },
     {
@@ -297,7 +297,7 @@
       "stage": "ticketing",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/ticketing/src/emd-management/index.ts"
     },
     {
@@ -306,7 +306,7 @@
       "stage": "ticketing",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/ticketing/src/void-agent/index.ts"
     },
     {
@@ -315,7 +315,7 @@
       "stage": "ticketing",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/ticketing/src/itinerary-delivery/index.ts"
     },
     {
@@ -324,7 +324,7 @@
       "stage": "ticketing",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/ticketing/src/document-verification/index.ts"
     },
     {
@@ -333,7 +333,7 @@
       "stage": "exchange",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/exchange/src/change-management/index.ts"
     },
     {
@@ -342,7 +342,7 @@
       "stage": "exchange",
       "version": "0.2.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/exchange/src/exchange-reissue/index.ts"
     },
     {
@@ -351,7 +351,7 @@
       "stage": "exchange",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/exchange/src/involuntary-rebook/index.ts"
     },
     {
@@ -360,7 +360,7 @@
       "stage": "exchange",
       "version": "0.0.0",
       "contract_status": "stub",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/exchange/src/disruption-response/index.ts"
     },
     {
@@ -387,7 +387,7 @@
       "stage": "settlement",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/settlement/src/refund-processing/index.ts"
     },
     {
@@ -396,7 +396,7 @@
       "stage": "settlement",
       "version": "0.2.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/settlement/src/adm-prevention/index.ts"
     },
     {
@@ -405,7 +405,7 @@
       "stage": "settlement",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/settlement/src/adm-acm-processing/index.ts"
     },
     {
@@ -414,7 +414,7 @@
       "stage": "settlement",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/settlement/src/customer-communication/index.ts"
     },
     {
@@ -423,7 +423,7 @@
       "stage": "settlement",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/settlement/src/feedback-complaint/index.ts"
     },
     {
@@ -432,7 +432,7 @@
       "stage": "settlement",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/settlement/src/loyalty-mileage/index.ts"
     },
     {
@@ -441,7 +441,7 @@
       "stage": "reconciliation",
       "version": "0.2.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/reconciliation/src/bsp-reconciliation/index.ts"
     },
     {
@@ -450,7 +450,7 @@
       "stage": "reconciliation",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/reconciliation/src/arc-reconciliation/index.ts"
     },
     {
@@ -459,7 +459,7 @@
       "stage": "reconciliation",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/reconciliation/src/commission-management/index.ts"
     },
     {
@@ -468,7 +468,7 @@
       "stage": "reconciliation",
       "version": "0.0.0",
       "contract_status": "stub",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/reconciliation/src/interline-settlement/index.ts"
     },
     {
@@ -477,7 +477,7 @@
       "stage": "reconciliation",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/reconciliation/src/financial-reporting/index.ts"
     },
     {
@@ -486,7 +486,7 @@
       "stage": "reconciliation",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/reconciliation/src/revenue-accounting/index.ts"
     },
     {
@@ -495,7 +495,7 @@
       "stage": "tmc",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents-tmc/src/traveler-profile/index.ts"
     },
     {
@@ -504,7 +504,7 @@
       "stage": "tmc",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents-tmc/src/corporate-account/index.ts"
     },
     {
@@ -513,7 +513,7 @@
       "stage": "tmc",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents-tmc/src/mid-office/index.ts"
     },
     {
@@ -522,7 +522,7 @@
       "stage": "tmc",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents-tmc/src/reporting/index.ts"
     },
     {
@@ -531,7 +531,7 @@
       "stage": "tmc",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents-tmc/src/duty-of-care/index.ts"
     },
     {
@@ -540,7 +540,7 @@
       "stage": "platform",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents-platform/src/orchestrator/index.ts"
     },
     {
@@ -549,7 +549,7 @@
       "stage": "platform",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents-platform/src/knowledge/index.ts"
     },
     {
@@ -558,7 +558,7 @@
       "stage": "platform",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents-platform/src/monitoring/index.ts"
     },
     {
@@ -567,7 +567,7 @@
       "stage": "platform",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents-platform/src/audit/index.ts"
     },
     {
@@ -576,7 +576,7 @@
       "stage": "platform",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents-platform/src/plugin-manager/index.ts"
     },
     {
@@ -621,7 +621,7 @@
       "stage": "lodging",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/lodging/src/hotel-search/index.ts"
     },
     {
@@ -630,7 +630,7 @@
       "stage": "lodging",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/lodging/src/property-dedup/index.ts"
     },
     {
@@ -639,7 +639,7 @@
       "stage": "lodging",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/lodging/src/content-normalization/index.ts"
     },
     {
@@ -648,7 +648,7 @@
       "stage": "lodging",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/lodging/src/rate-comparison/index.ts"
     },
     {
@@ -657,7 +657,7 @@
       "stage": "lodging",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/lodging/src/hotel-booking/index.ts"
     },
     {
@@ -666,7 +666,7 @@
       "stage": "lodging",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/lodging/src/hotel-modification/index.ts"
     },
     {
@@ -675,7 +675,7 @@
       "stage": "lodging",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/lodging/src/confirmation-verification/index.ts"
     },
     {
@@ -684,7 +684,7 @@
       "stage": "lodging",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/lodging/src/activity-search/index.ts"
     },
     {
@@ -693,7 +693,7 @@
       "stage": "lodging",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/lodging/src/transfer-search/index.ts"
     }
   ],

@@ -4,8 +4,8 @@
  * Three modes:
  *   - **search**: thin wrapper over `SearchService` (calls the configured
  *     OTA adapter). Same canonical `SearchOffer[]` shape the OTA returns.
- *   - **agent**: dispatches ALL 18 contracted agents from `agents.manifest.json`
- *     through `PipelineOrchestrator` so every invocation runs all 6 gates
+ *   - **agent**: dispatches the 18 interactive playground-registered agents
+ *     from `agents.manifest.json` through `PipelineOrchestrator` so every invocation runs all 6 gates
  *     (`intent_lock`, `schema_in`, `semantic_in`, `cross_agent`, `action_class`,
  *     `schema_out`, `confidence`). Mutations run strictly sandboxed (zero live
  *     external side effects), and `4.1` enforces HMAC approval tokens so
@@ -127,8 +127,8 @@ export class AgentNotExecutableError extends Error {
   readonly agent_id: string;
   constructor(agent_id: string) {
     super(
-      `Agent '${agent_id}' is not yet contracted for playground execution. ` +
-        'All 18 pipeline-contracted agents in agents.manifest.json are executable.',
+      `Agent '${agent_id}' is not yet wired for interactive playground execution. ` +
+        'All 77 agents have pipeline contracts; 18 are registered in the playground runtime.',
     );
     this.name = 'AgentNotExecutableError';
     this.agent_id = agent_id;
@@ -334,7 +334,7 @@ export class PlaygroundService {
   }
 
   // -------------------------------------------------------------------------
-  // Lazy contracted agent registry (all 18 agents in agents.manifest.json)
+  // Lazy playground agent registry (18 of 77 contracted agents wired interactively)
   // -------------------------------------------------------------------------
 
   private async getReferenceProvider() {

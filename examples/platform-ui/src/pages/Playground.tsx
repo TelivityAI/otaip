@@ -102,7 +102,7 @@ export default function Playground() {
       <header>
         <h1 className="text-2xl font-semibold text-slate-900">Playground</h1>
         <p className="mt-1 text-sm text-slate-600">
-          Run all {catalog?.executable_ids.length ?? 18} contracted agents live through the 6-gate PipelineOrchestrator, or test searches and adapter operations.
+          Run {catalog?.executable_ids.length ?? 18} interactive playground agents (of {catalog?.agents.length ?? 77} pipeline-contracted agents) live through the 6-gate PipelineOrchestrator, or test searches and adapter operations.
         </p>
       </header>
 
@@ -506,7 +506,7 @@ function AgentPanel({ catalog, onExecute }: AgentPanelProps) {
       ) : null}
       {!executable ? (
         <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-          This agent does not have a pipeline contract yet. All {catalog?.executable_ids.length ?? 18} contracted agents execute live through the 6-gate validator; submitting an uncontracted ID returns 501.
+          This agent has a pipeline contract, but is not yet wired into the interactive playground runtime ({catalog?.executable_ids.length ?? 18} agents are currently executable here); submitting it returns 501.
         </div>
       ) : null}
       <Field label="Input JSON">

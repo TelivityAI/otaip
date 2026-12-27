@@ -7,6 +7,7 @@ import {
   InMemoryVersionedAggregateStore,
 } from '../in-memory-adapter.js';
 import { FileCompareAndSwapPersistenceAdapter } from '../file-cas-adapter.js';
+import { runCasConformanceSuite } from '../conformance.js';
 import { InMemoryCommandStore } from '../../command-store/in-memory-command-store.js';
 import { InMemoryEffectLedger } from '../../effect-ledger/in-memory-effect-ledger.js';
 
@@ -135,6 +136,20 @@ describe('FileCompareAndSwapPersistenceAdapter flock', () => {
       }),
     );
     expect(await adapter.get('counter')).toBe(20);
+  });
+
+  it('passes shared CAS conformance suite (parity reference)', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'otaip-filecas-conf-'));
+    let seq = 0;
+    const report = await runCasConformanceSuite({
+      createPersistence: async () =>
+        new FileCompareAndSwapPersistenceAdapter(join(dir, `db-${seq++}.json`)),
+      createAggregateStore: async () =>
+        new InMemoryVersionedAggregateStore(
+          new FileCompareAndSwapPersistenceAdapter(join(dir, `agg-${seq++}.json`)),
+        ),
+    });
+    expect(report.passed).toHaveLength(5);
   });
 });
 

@@ -152,7 +152,7 @@ graph LR
 
 ### Contracted Agents
 
-18 agents currently have pipeline contracts with Zod schemas (authoritative list in `agents.manifest.json` where `has_contract: true`):
+All 77 agents now have pipeline contracts with Zod schemas (authoritative list in `agents.manifest.json`, where `has_contract: true` and `with_contract === total` is enforced by `pnpm gen:manifest --check`). Selected examples with explicit `AGENT_TOOL_NAMES`:
 
 | Agent ID | Agent | Action Type | Tool Name (`AGENT_TOOL_NAMES`) |
 |----------|-------|-------------|--------------------------------|
