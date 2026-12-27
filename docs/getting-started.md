@@ -4,11 +4,11 @@
 
 ## Prerequisites
 
-- **Node.js >= 24** -- required for native fetch and ESM support
+- **Node.js >= 22.14.0** (Node 22 LTS & 24 supported) -- required for native fetch and ESM support
 - **pnpm 10+** -- workspace monorepo manager
 
 ```bash
-node --version   # v24.x.x
+node --version   # v22.14.0+ or v24.x.x
 pnpm --version   # 10.x.x
 ```
 

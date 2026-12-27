@@ -4,7 +4,7 @@ This guide walks you through installing OTAIP, running your first agent, and wir
 
 ## Prerequisites
 
-- Node.js >= 24 ([download](https://nodejs.org))
+- Node.js >= 22.14.0 (Node 22 LTS & 24 supported; [download](https://nodejs.org))
 - pnpm 10+ (`corepack enable && corepack prepare pnpm@10.33.0 --activate`)
 
 ## Install and verify

@@ -194,7 +194,7 @@ docs/                       Architecture, agents, adapters, getting started
 ## Tech Stack
 
 - **TypeScript** (`strict: true`, plus `noUncheckedIndexedAccess`, `noImplicitOverride`, `noPropertyAccessFromIndexSignature`; `exactOptionalPropertyTypes` is off — enabling it would require call-site changes across dozens of files, tracked as a separate cleanup)
-- **Node.js** >=24
+- **Node.js** >=22.14.0 (CI tested on Node 22 LTS & 24)
 - **pnpm** 10+ (workspace monorepo, 17 publishable packages)
 - **Vitest** for testing (3,591 passing, 17 skipped)
 - **tsup** for building (ESM + DTS)
