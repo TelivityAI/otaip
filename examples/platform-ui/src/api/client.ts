@@ -13,6 +13,7 @@ import type {
   PlaygroundAdapterResult,
   PlaygroundAgentResult,
   PlaygroundCatalog,
+  PlaygroundIntentInput,
   PlaygroundSearchResult,
 } from './types';
 
@@ -68,10 +69,10 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(body),
     }),
-  runAgent: (agent_id: string, input: unknown) =>
+  runAgent: (agent_id: string, input: unknown, intent?: PlaygroundIntentInput) =>
     request<PlaygroundAgentResult>('/api/playground/agent', {
       method: 'POST',
-      body: JSON.stringify({ agent_id, input }),
+      body: JSON.stringify({ agent_id, input, ...(intent ? { intent } : {}) }),
     }),
   runAdapter: (operation: 'search' | 'price' | 'isAvailable', input?: unknown) =>
     request<PlaygroundAdapterResult>('/api/playground/adapter', {

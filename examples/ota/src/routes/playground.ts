@@ -36,6 +36,20 @@ const AGENT_BODY_SCHEMA = {
   properties: {
     agent_id: { type: 'string', minLength: 1, maxLength: 30 },
     input: {},
+    intent: {
+      type: 'object',
+      required: ['origin', 'destination', 'outboundDate', 'passengerCount'],
+      additionalProperties: false,
+      properties: {
+        type: { type: 'string' },
+        origin: { type: 'string', minLength: 3, maxLength: 3 },
+        destination: { type: 'string', minLength: 3, maxLength: 3 },
+        outboundDate: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$' },
+        returnDate: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$' },
+        passengerCount: { type: 'integer', minimum: 1, maximum: 9 },
+        cabinClass: { type: 'string', enum: ['economy', 'premium_economy', 'business', 'first'] },
+      },
+    },
   },
 } as const;
 
@@ -61,6 +75,15 @@ interface SearchBody {
 interface AgentBody {
   agent_id: string;
   input: unknown;
+  intent?: {
+    type?: string;
+    origin: string;
+    destination: string;
+    outboundDate: string;
+    returnDate?: string;
+    passengerCount: number;
+    cabinClass?: 'economy' | 'premium_economy' | 'business' | 'first';
+  };
 }
 
 interface AdapterBody {
@@ -104,7 +127,11 @@ export function registerPlaygroundRoutes(
     },
     async (req, reply) => {
       try {
-        const result = await playground.runAgent(req.body.agent_id, req.body.input);
+        const result = await playground.runAgent(
+          req.body.agent_id,
+          req.body.input,
+          req.body.intent,
+        );
         return reply.send(result);
       } catch (err) {
         if (err instanceof AgentNotExecutableError) {

@@ -134,6 +134,18 @@ importers:
       '@otaip/adapter-duffel':
         specifier: workspace:*
         version: link:../../packages/adapters/duffel
+      '@otaip/adapter-hotelbeds':
+        specifier: workspace:*
+        version: link:../../packages/adapters/hotelbeds
+      '@otaip/agents-booking':
+        specifier: workspace:*
+        version: link:../../packages/agents/booking
+      '@otaip/agents-exchange':
+        specifier: workspace:*
+        version: link:../../packages/agents/exchange
+      '@otaip/agents-platform':
+        specifier: workspace:*
+        version: link:../../packages/agents-platform
       '@otaip/agents-pricing':
         specifier: workspace:*
         version: link:../../packages/agents/pricing
@@ -143,6 +155,9 @@ importers:
       '@otaip/agents-search':
         specifier: workspace:*
         version: link:../../packages/agents/search
+      '@otaip/agents-ticketing':
+        specifier: workspace:*
+        version: link:../../packages/agents/ticketing
       '@otaip/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -155,6 +170,9 @@ importers:
       stripe:
         specifier: ^18.0.0
         version: 18.5.0(@types/node@25.5.0)
+      zod:
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       tsup:
         specifier: ^8.5.1
