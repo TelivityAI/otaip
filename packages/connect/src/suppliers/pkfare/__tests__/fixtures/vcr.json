@@ -1,0 +1,172 @@
+{
+  "version": "1",
+  "supplierId": "pkfare",
+  "sanitized": true,
+  "description": "Sanitized PKFARE REST/JSON VCR fixtures for OTAIP TCK",
+  "interactions": [
+    {
+      "name": "shopping_v2",
+      "request": { "method": "POST", "urlIncludes": "/shoppingV2" },
+      "response": {
+        "status": 200,
+        "body": {
+          "errorCode": "0",
+          "errorMsg": "ok",
+          "data": {
+            "solutions": [
+              {
+                "solutionId": "pk-sol-1",
+                "platingCarrier": "SQ",
+                "currency": "USD",
+                "adtFare": "410.00",
+                "adtTax": "95.25",
+                "totalPrice": "505.25",
+                "fareType": "NET",
+                "refundable": false,
+                "changeable": true,
+                "baggageAllowance": "25KG",
+                "journeys": [
+                  {
+                    "segments": [
+                      {
+                        "airline": "SQ",
+                        "flightNum": "23",
+                        "departure": "JFK",
+                        "arrival": "SIN",
+                        "departureDate": "2026-09-15T22:35:00Z",
+                        "arrivalDate": "2026-09-17T05:20:00Z",
+                        "flightTime": 1125,
+                        "cabinClass": "Economy",
+                        "bookingCode": "K",
+                        "fareBasis": "KOWUS",
+                        "equipment": "359",
+                        "stopQuantity": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "precise_pricing_v4",
+      "request": { "method": "POST", "urlIncludes": "/precisePricing_V4" },
+      "response": {
+        "status": 200,
+        "body": {
+          "errorCode": "0",
+          "errorMsg": "ok",
+          "data": {
+            "solutionId": "pk-sol-1",
+            "currency": "USD",
+            "adtFare": "410.00",
+            "adtTax": "95.25",
+            "totalPrice": "505.25",
+            "priceChanged": false,
+            "available": true,
+            "refundable": false,
+            "changeable": true
+          }
+        }
+      }
+    },
+    {
+      "name": "precise_booking_v2",
+      "request": { "method": "POST", "urlIncludes": "/preciseBooking_V2" },
+      "response": {
+        "status": 200,
+        "body": {
+          "errorCode": "0",
+          "errorMsg": "ok",
+          "data": {
+            "orderNum": "PK-ORD-2001",
+            "pnr": "PKR999",
+            "status": "TO_BE_PAID",
+            "currency": "USD",
+            "totalPrice": "505.25",
+            "ticketDeadline": "2026-09-11T12:00:00Z"
+          }
+        }
+      }
+    },
+    {
+      "name": "ticketing",
+      "request": { "method": "POST", "urlIncludes": "/ticketing" },
+      "response": {
+        "status": 200,
+        "body": {
+          "errorCode": "0",
+          "errorMsg": "ok",
+          "data": {
+            "orderNum": "PK-ORD-2001",
+            "pnr": "PKR999",
+            "airlinePnr": "SQ1234",
+            "status": "ISSUED",
+            "currency": "USD",
+            "totalPrice": "505.25",
+            "ticketNums": ["618-9876543210"],
+            "journeys": [],
+            "passengers": [
+              {
+                "psgType": "ADT",
+                "sex": "M",
+                "firstName": "Alex",
+                "lastName": "Tester",
+                "birthday": "1990-01-15"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "order_detail",
+      "request": { "method": "POST", "urlIncludes": "/orderDetail" },
+      "response": {
+        "status": 200,
+        "body": {
+          "errorCode": "0",
+          "errorMsg": "ok",
+          "data": {
+            "orderNum": "PK-ORD-2001",
+            "pnr": "PKR999",
+            "airlinePnr": "SQ1234",
+            "status": "ISSUED",
+            "currency": "USD",
+            "totalPrice": "505.25",
+            "ticketNums": ["618-9876543210"],
+            "journeys": [],
+            "passengers": [
+              {
+                "psgType": "ADT",
+                "sex": "M",
+                "firstName": "Alex",
+                "lastName": "Tester",
+                "birthday": "1990-01-15"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "cancel",
+      "request": { "method": "POST", "urlIncludes": "/cancel" },
+      "response": {
+        "status": 200,
+        "body": {
+          "errorCode": "0",
+          "errorMsg": "ok",
+          "data": {
+            "orderNum": "PK-ORD-2001",
+            "status": "CANCELLED",
+            "message": "PKFARE order PK-ORD-2001 cancelled"
+          }
+        }
+      }
+    }
+  ]
+}
