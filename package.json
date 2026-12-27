@@ -6,11 +6,11 @@
   "homepage": "https://telivity.app",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/telivity-otaip/otaip.git"
+    "url": "git+https://github.com/TelivityAI/otaip.git"
   },
   "license": "Apache-2.0",
   "engines": {
-    "node": ">=24.14.1"
+    "node": ">=22.14.0"
   },
   "packageManager": "pnpm@10.33.0",
   "scripts": {
@@ -40,7 +40,7 @@
       "fast-uri": ">=4.1.4",
       "browserslist": ">=4.28.7",
       "baseline-browser-mapping": ">=2.11.21",
-      "vite": "^8.0.16",
+      "vite": "^8.1.7",
       "esbuild": ">=0.28.1",
       "qs": ">=6.16.1",
       "postcss": ">=8.5.18",
@@ -52,7 +52,8 @@
       "@fastify/static": ">=10.1.1",
       "@hono/node-server": ">=2.0.5",
       "body-parser": ">=2.4.0",
-      "react-router": ">=8.3.0",
+      "react-router": "^8.5.1",
+      "cross-spawn": ">=7.1.1 <8.0.0",
       "nanoid": "^3.3.18"
     }
   },
@@ -65,7 +66,7 @@
     "tsup": "^8.5.1",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
-    "vite": "^8.1.6",
+    "vite": "^8.1.7",
     "vitest": "^4.1.12"
   }
 }

@@ -31,7 +31,7 @@
  *   pnpm gen:manifest --check    # exit 1 if any generated file would change (CI)
  */
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 // Import from core SOURCE (not the `@otaip/core` specifier): this script runs
@@ -162,6 +162,95 @@ async function buildManifest(): Promise<Manifest> {
   };
 }
 
+function countDistributionAdapters(repo: string): number {
+  const connectDir = join(repo, 'packages', 'connect', 'src', 'suppliers');
+  const connectCount = existsSync(connectDir)
+    ? readdirSync(connectDir, { withFileTypes: true }).filter(
+        (d) =>
+          d.isDirectory() &&
+          !d.name.startsWith('_') &&
+          existsSync(join(connectDir, d.name, 'index.ts')),
+      ).length
+    : 0;
+
+  const standaloneDir = join(repo, 'packages', 'adapters');
+  const standaloneCount = existsSync(standaloneDir)
+    ? readdirSync(standaloneDir, { withFileTypes: true }).filter(
+        (d) => d.isDirectory() && existsSync(join(standaloneDir, d.name, 'package.json')),
+      ).length
+    : 0;
+
+  return connectCount + standaloneCount;
+}
+
+function verifyDocumentedCounts(
+  repo: string,
+  manifest: Manifest,
+  adapterCount: number,
+): string[] {
+  const issues: string[] = [];
+  const manifestPath = join(repo, MANIFEST_PATH);
+  if (existsSync(manifestPath)) {
+    const committed = JSON.parse(readFileSync(manifestPath, 'utf8')) as Partial<Manifest>;
+    if (committed.total !== manifest.total) {
+      issues.push(
+        `${MANIFEST_PATH} total (${committed.total}) does not match discovered agents (${manifest.total})`,
+      );
+    }
+    if (committed.with_contract !== manifest.with_contract) {
+      issues.push(
+        `${MANIFEST_PATH} with_contract (${committed.with_contract}) does not match discovered contracts (${manifest.with_contract})`,
+      );
+    }
+  }
+
+  const readmePath = join(repo, 'README.md');
+  if (!existsSync(readmePath)) {
+    issues.push('README.md is missing');
+    return issues;
+  }
+  const readme = readFileSync(readmePath, 'utf8');
+  const stageCount = new Set(manifest.agents.map((a) => a.stage)).size;
+
+  const headline = `**${manifest.total} agents. ${adapterCount} distribution adapters. ${manifest.with_contract} pipeline-contracted agents.`;
+  if (!readme.includes(headline)) {
+    issues.push(`README.md headline does not match expected: "${headline}"`);
+  }
+  const stageLine = `${manifest.total} agents across ${stageCount} operational stages.`;
+  if (!readme.includes(stageLine)) {
+    issues.push(`README.md agent-domains summary does not match expected: "${stageLine}"`);
+  }
+  const cliLine = `# List all ${manifest.total} agents`;
+  if (!readme.includes(cliLine)) {
+    issues.push(`README.md CLI example does not match expected: "${cliLine}"`);
+  }
+  const docsLine = `all ${manifest.total} agents`;
+  if (!readme.includes(docsLine)) {
+    issues.push(`README.md documentation link does not match expected: "${docsLine}"`);
+  }
+
+  const adapterStatusPath = join(repo, 'docs', 'architecture', 'ADAPTER_STATUS.md');
+  if (existsSync(adapterStatusPath)) {
+    const adapterStatus = readFileSync(adapterStatusPath, 'utf8');
+    const standaloneDir = join(repo, 'packages', 'adapters');
+    if (existsSync(standaloneDir)) {
+      for (const entry of readdirSync(standaloneDir, { withFileTypes: true })) {
+        if (!entry.isDirectory()) continue;
+        const pkgPath = join(standaloneDir, entry.name, 'package.json');
+        if (!existsSync(pkgPath)) continue;
+        const pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as { name?: string };
+        if (pkg.name && !adapterStatus.includes(pkg.name)) {
+          issues.push(
+            `docs/architecture/ADAPTER_STATUS.md is missing standalone adapter package ${pkg.name}`,
+          );
+        }
+      }
+    }
+  }
+
+  return issues;
+}
+
 function checkOrWrite(path: string, contents: string, check: boolean): boolean {
   if (check) {
     const current = existsSync(path) ? readFileSync(path, 'utf8') : '';
@@ -194,15 +283,22 @@ async function main(): Promise<void> {
     if (!okManifest) stale.push(MANIFEST_PATH);
     if (!okGraph) stale.push(GRAPH_PATH);
     if (!okMap) stale.push(MAP_HTML_PATH);
-    if (stale.length > 0) {
-      console.error(
-        `${stale.join(', ')} stale. Run \`pnpm gen:manifest\` and commit the result.`,
-      );
+    const adapterCount = countDistributionAdapters(repo);
+    const countIssues = verifyDocumentedCounts(repo, manifest, adapterCount);
+    if (stale.length > 0 || countIssues.length > 0) {
+      if (stale.length > 0) {
+        console.error(
+          `${stale.join(', ')} stale. Run \`pnpm gen:manifest\` and commit the result.`,
+        );
+      }
+      for (const issue of countIssues) {
+        console.error(`count drift: ${issue}`);
+      }
       process.exit(1);
     }
     console.log(
       `${MANIFEST_PATH}, ${GRAPH_PATH}, and ${MAP_HTML_PATH} are up to date ` +
-        `(${manifest.total} agents, ${manifest.with_contract} contracted, ${graph.total_edges} edges).`,
+        `(${manifest.total} agents, ${manifest.with_contract} contracted, ${adapterCount} adapters, ${graph.total_edges} edges).`,
     );
     return;
   }

@@ -12,7 +12,7 @@
   "dependencies": {
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
-    "react-router": "^8.3.0"
+    "react-router": "^8.5.1"
   },
   "devDependencies": {
     "@types/react": "^19.2.0",
@@ -20,9 +20,9 @@
     "@tailwindcss/vite": "^4.3.3",
     "@vitejs/plugin-react": "^6.0.2",
     "tailwindcss": "^4.3.3",
-    "vite": "^8.1.6"
+    "vite": "^8.1.7"
   },
   "engines": {
-    "node": ">=24.14.1"
+    "node": ">=22.14.0"
   }
 }

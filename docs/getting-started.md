@@ -4,18 +4,18 @@
 
 ## Prerequisites
 
-- **Node.js >= 24** -- required for native fetch and ESM support
+- **Node.js >= 22.14.0** (Node 22 LTS & 24 supported) -- required for native fetch and ESM support
 - **pnpm 10+** -- workspace monorepo manager
 
 ```bash
-node --version   # v24.x.x
+node --version   # v22.14.0+ or v24.x.x
 pnpm --version   # 10.x.x
 ```
 
 ## 1. Clone and Install
 
 ```bash
-git clone https://github.com/telivity-otaip/otaip.git
+git clone https://github.com/TelivityAI/otaip.git
 cd otaip
 pnpm install --frozen-lockfile
 ```
@@ -46,7 +46,7 @@ Builds all packages with `tsup` in the correct dependency order.
 pnpm test
 ```
 
-You should see 3,092 tests pass across all packages. The adapter tests (456 tests) use mocked HTTP -- no live API calls.
+You should see 3,591 tests pass (17 skipped) across all packages. The adapter tests (640 passing, 17 skipped) use mocked HTTP -- no live API calls.
 
 ## 4. Set Up Duffel Sandbox (Optional)
 
@@ -195,7 +195,7 @@ export const myAgentContract: AgentContract<typeof inputSchema, typeof outputSch
 | Command | Description |
 |---------|-------------|
 | `pnpm build` | Build all packages |
-| `pnpm test` | Run all 2,881 tests |
+| `pnpm test` | Run all 3,591 tests (17 skipped) |
 | `pnpm lint` | Run ESLint + Prettier |
 | `pnpm --filter @otaip/core test` | Test only core package |
 | `pnpm --filter @otaip/connect test` | Test only connect (adapters) |

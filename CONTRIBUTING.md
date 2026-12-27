@@ -4,7 +4,7 @@ Thank you for your interest in contributing to the Open Travel AI Platform.
 
 ## Requirements
 
-- Node.js >= 24
+- Node.js >= 22.14.0 (CI tested on Node 22 LTS & 24)
 - pnpm 10 (`corepack enable && corepack prepare pnpm@10.33.0 --activate`)
 - TypeScript strict mode — no `any` types, no implicit returns
 

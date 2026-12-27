@@ -2,15 +2,15 @@
 
 The full airline and hotel booking lifecycle — search, pricing, booking, ticketing, exchange, refund, and BSP/ARC settlement — modeled as typed, testable agents with a pipeline contract system that prevents LLM hallucinations at every step.
 
-**77 agents. 6 distribution adapters. 18 pipeline-contracted agents. TypeScript strict.** See [PRODUCTION_DOD.md](docs/engineering/PRODUCTION_DOD.md) for money-path readiness criteria.
+**77 agents. 7 distribution adapters. 18 pipeline-contracted agents. TypeScript strict.** See [PRODUCTION_DOD.md](docs/engineering/PRODUCTION_DOD.md) for money-path readiness criteria.
 
 ```bash
 pnpm add @otaip/core @otaip/agents-booking @otaip/connect
 ```
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![CI](https://github.com/telivity-otaip/otaip/actions/workflows/ci.yml/badge.svg)](https://github.com/telivity-otaip/otaip/actions)
-[![Tests](https://img.shields.io/badge/tests-3342%20passing-brightgreen)](https://github.com/telivity-otaip/otaip/actions)
+[![CI](https://github.com/TelivityAI/otaip/actions/workflows/ci.yml/badge.svg)](https://github.com/TelivityAI/otaip/actions)
+[![Tests](https://img.shields.io/badge/tests-3591%20passing-brightgreen)](https://github.com/TelivityAI/otaip/actions)
 
 ---
 
@@ -30,13 +30,13 @@ What you can build with this platform:
 ## Quick Start
 
 ```bash
-git clone https://github.com/telivity-otaip/otaip.git
+git clone https://github.com/TelivityAI/otaip.git
 cd otaip
 pnpm install --frozen-lockfile
 pnpm run data:download       # one-time: airport reference data
-pnpm test                    # 3,342 tests
+pnpm test                    # 3,591 passing, 17 skipped
 pnpm lint                    # 0 errors
-pnpm -r run typecheck        # 16 packages, all green
+pnpm -r run typecheck        # 21 workspace projects, all green
 ```
 
 > Note: lifecycle scripts are disabled (`ignore-scripts=true`) for supply-chain safety, so the airport reference data is fetched explicitly via `pnpm run data:download` rather than via a `postinstall` hook.
@@ -55,7 +55,7 @@ See [docs/getting-started.md](docs/getting-started.md) for the complete setup gu
 ## CLI
 
 ```bash
-npx @otaip/cli agents                          # List all 75 agents
+npx @otaip/cli agents                          # List all 77 agents
 npx @otaip/cli agents --stage 3                # Filter by booking stage
 npx @otaip/cli validate --agent 1.1 --input '{"origin":"JFK","destination":"LHR","departure_date":"2026-05-01","passengers":[{"type":"ADT","count":1}]}'
 npx @otaip/cli search --from JFK --to LHR --date 2026-05-01
@@ -65,26 +65,27 @@ npx @otaip/cli search --from JFK --to LHR --date 2026-05-01
 
 ## Distribution Adapters
 
-Six distribution adapters spanning GDS, NDC, LCC, aggregator, and hospitality channels. Real supplier HTTP integrations with auth, shared `BaseAdapter` resilience (optional rate limiting, circuit breaker, safe-vs-unsafe retry), and error normalization.
+Seven distribution adapters spanning GDS, NDC, LCC, aggregator, bedbank, and hospitality channels. Real supplier HTTP integrations with auth, shared `BaseAdapter` or `MoneyPathExecutor` resilience (rate limiting, circuit breaker, safe-vs-unsafe retry), and error normalization.
 
 | Adapter | Type | Channel | Auth | Capabilities | Tests |
 |---------|------|---------|------|-------------|-------|
-| **Amadeus** | GDS | EDIFACT/REST | OAuth2 | Search, Price, Book, Cancel, Status | 83 |
-| **Sabre** | GDS | REST (BFM v5) | OAuth2 ATK | Search, Price, Book, Cancel, Status, Ticket | 101 |
-| **Navitaire** | LCC | REST (dotREZ) | JWT | Search, Price, Book, Ticket, Cancel | 109 |
-| **TripPro/Mondee** | Aggregator | REST+SOAP | Dual token | Search, Price, Book, Cancel, Status | 73 |
-| **Duffel** | NDC | REST | API token | Search, Price, Book, getOrder (tickets via documents) | 32 |
-| **HAIP** | Hospitality | REST | Bearer | Search, Book, Cancel | 58 |
+| **Amadeus** | GDS | EDIFACT/REST | OAuth2 | Search, Price, Book, Cancel, Status | 87 |
+| **Sabre** | GDS | REST (BFM v5) | OAuth2 ATK | Search, Price, Book, Cancel, Status, Ticket | 104 |
+| **Navitaire** | LCC | REST (dotREZ) | JWT | Search, Price, Book, Ticket, Cancel | 125 |
+| **TripPro/Mondee** | Aggregator | REST+SOAP | Dual token | Search, Price, Book, Ticket, Cancel, Status | 76 |
+| **Duffel** | NDC | REST | API token | Search, Price, Book, getOrder (tickets via documents), Cancel (air + car), Cars | 69 |
+| **HAIP** | Hospitality | REST | Bearer | Search, Book, Modify, Cancel, Status | 65 |
+| **Hotelbeds** | Bedbank | REST (APItude) | Api-key + SHA256 | Hotels (Search, CheckRate, Book, Cancel, Retrieve), Activities, Transfers | 114 |
 
-**456 adapter tests total.** Each adapter implements the `ConnectAdapter` interface and declares a static `ChannelCapability` manifest for the capability registry.
+**640 adapter tests passing (17 skipped: 3 Duffel, 14 Hotelbeds).** Each Connect adapter implements the `ConnectAdapter` interface and declares a static `ChannelCapability` manifest; standalone adapters (`@otaip/adapter-duffel`, `@otaip/adapter-hotelbeds`) ship their own capability manifests and money-path guards.
 
-See [docs/adapters/](docs/adapters/) for per-adapter documentation.
+See [docs/architecture/ADAPTER_STATUS.md](docs/architecture/ADAPTER_STATUS.md) and [docs/adapters/](docs/adapters/) for per-adapter documentation.
 
 ---
 
 ## Agent Domains
 
-75 agents across 12 operational stages. Every agent implements `Agent<TInput, TOutput>` — typed inputs, typed outputs, confidence scores. No framework lock-in, no LLM required.
+77 agents across 12 operational stages. Every agent implements `Agent<TInput, TOutput>` — typed inputs, typed outputs, confidence scores. No framework lock-in, no LLM required.
 
 | Stage | Domain | Package | Agents | Description |
 |-------|--------|---------|--------|-------------|
@@ -99,7 +100,7 @@ See [docs/adapters/](docs/adapters/) for per-adapter documentation.
 | 7 | BSP/ARC Reconciliation | `@otaip/agents-reconciliation` | 6 | BSP HOT file, ARC IAR, commission management, interline, financial reporting, revenue accounting |
 | 8 | TMC & Agency | `@otaip/agents-tmc` | 5 | Traveler profiles, corporate accounts, mid-office, reporting, duty of care |
 | 9 | Platform | `@otaip/agents-platform` | 9 | Orchestrator, knowledge, monitoring, audit, plugin manager, performance audit, routing audit, recommendations, alerts |
-| 20 | Lodging | `@otaip/agents-lodging` | 7 | Hotel search, property dedup, content normalization, rate comparison, booking, modification, confirmation verification |
+| 20 | Lodging | `@otaip/agents-lodging` | 9 | Hotel search, property dedup, content normalization, rate comparison, booking, modification, confirmation verification, activity search, transfer search |
 
 See [docs/agents.md](docs/agents.md) for the complete agent table with IDs, class names, and contract status.
 
@@ -152,7 +153,9 @@ OTAIP agents encode real industry logic: ATPCO fare rules (Categories 1-33), NUC
 packages/
   core/                     Base types, pipeline validator, event store, tool bridge
   connect/                  Adapter framework + Amadeus, Sabre, Navitaire, TripPro, HAIP
-  adapters/duffel/          Standalone Duffel NDC adapter
+  adapters/
+    duffel/                 Standalone Duffel NDC adapter (flights + cars)
+    hotelbeds/              Standalone Hotelbeds APItude adapter (hotels, activities, transfers)
   agents/
     reference/              Stage 0: airport codes, airline codes, fare basis, etc.
     search/                 Stage 1: availability, fare shopping, connections
@@ -175,23 +178,25 @@ docs/                       Architecture, agents, adapters, getting started
 ## Documentation
 
 - [Architecture Overview](docs/architecture.md) — pipeline validator, capability registry, event store
-- [Complete Agent Reference](docs/agents.md) — all 75 agents with IDs, descriptions, contract status
+- [Complete Agent Reference](docs/agents.md) — all 77 agents with IDs, descriptions, contract status
 - [Getting Started](docs/getting-started.md) — clone to working demo in 5 minutes
+- [Adapter Status](docs/architecture/ADAPTER_STATUS.md) — Connect and standalone adapter capabilities
 - [Adapter: Amadeus](docs/adapters/amadeus.md)
 - [Adapter: Sabre](docs/adapters/sabre.md)
 - [Adapter: Navitaire](docs/adapters/navitaire.md)
 - [Adapter: TripPro/Mondee](docs/adapters/trippro.md)
 - [Adapter: Duffel](docs/adapters/duffel.md)
 - [Adapter: HAIP](docs/adapters/haip.md)
+- [Adapter: Hotelbeds](packages/adapters/hotelbeds/README.md)
 
 ---
 
 ## Tech Stack
 
 - **TypeScript** (`strict: true`, plus `noUncheckedIndexedAccess`, `noImplicitOverride`, `noPropertyAccessFromIndexSignature`; `exactOptionalPropertyTypes` is off — enabling it would require call-site changes across dozens of files, tracked as a separate cleanup)
-- **Node.js** >=24
-- **pnpm** 10+ (workspace monorepo, 16 packages)
-- **Vitest** for testing (3,342 tests)
+- **Node.js** >=22.14.0 (CI tested on Node 22 LTS & 24)
+- **pnpm** 10+ (workspace monorepo, 17 publishable packages)
+- **Vitest** for testing (3,591 passing, 17 skipped)
 - **tsup** for building (ESM + DTS)
 - **ESLint** + **Prettier** for linting/formatting
 - **Zod** 4 for schema validation + JSON Schema generation

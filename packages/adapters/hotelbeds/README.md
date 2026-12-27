@@ -2,7 +2,7 @@
 
 OTAIP distribution adapter for the Hotelbeds APItude bedbank (Hotels API).
 
-> Part of [OTAIP](https://github.com/telivity-otaip/otaip) — the Open Travel AI Platform.
+> Part of [OTAIP](https://github.com/TelivityAI/otaip) — the Open Travel AI Platform.
 
 ## Installation
 
@@ -22,17 +22,11 @@ Searches Orlando hotels → books the cheapest room → confirms → cancels. Fu
 
 ## Scope
 
-This package wraps the Hotelbeds **Hotels** API (`/hotel-api/1.0`):
+This package wraps the Hotelbeds APItude **Hotels**, **Activities**, and **Transfers** APIs:
 
-- `availability` — search bookable rates
-- `checkRate` — re-verify a `RECHECK` rate before booking
-- `book` — confirm a booking
-- `getBooking` / `listBookings` — retrieve booked reservations
-- `cancelBooking` — simulate or execute a cancellation
-
-The Transfers and Activities APIs are explicitly **not** in scope here — they
-are tracked as a follow-up so this adapter stays focused on the bedbank
-content path that unblocks the lodging pipeline.
+- **Hotels** (`/hotel-api/1.0`): `searchHotels` (availability), `checkRate`, `book`, `getBooking` / `listBookings`, `cancelBooking` (simulate or execute)
+- **Activities**: `searchActivities`, `bookActivity`, `cancelActivity`
+- **Transfers**: `searchTransfers`, `bookTransfer`, `cancelTransfer`
 
 ## Configuration
 

@@ -4,8 +4,10 @@
 
 | Version | Supported |
 |---------|-----------|
-| 0.2.x   | Yes       |
-| < 0.2   | No        |
+| 0.7.x   | Yes       |
+| < 0.7   | No        |
+
+Pre-v1.0 releases receive patch bumps only (see [VERSIONING.md](VERSIONING.md)). Security fixes ship on the latest `0.7.x` release.
 
 ## Reporting a Vulnerability
 
@@ -27,10 +29,10 @@ OTAIP agents process travel booking data including PNR records, fare calculation
 Areas of concern:
 
 - **Agent input validation** — injection or bypass of validation in any agent's `execute()` method
-- **Payment routing** — any issue in the Hotel Booking Agent (4.5) or Payment Processing Agent (3.7) that could cause incorrect payment routing or data exposure
+- **Payment routing** — any issue in the Hotel Booking Agent (20.5) or Payment Processing Agent (3.7) that could cause incorrect payment routing or data exposure
 - **PII handling** — passenger names, passport numbers, contact details flowing through agents
-- **Adapter authentication** — credential handling in distribution adapters (Duffel, Sabre, etc.)
-- **Supply chain** — vulnerabilities in direct dependencies
+- **Adapter authentication** — credential handling in distribution adapters (Amadeus, Sabre, Navitaire, TripPro, HAIP, Duffel, Hotelbeds)
+- **Supply chain** — vulnerabilities in direct dependencies; npm releases include GitHub Actions OIDC provenance attestations (`--provenance`)
 
 ## Out of Scope
 

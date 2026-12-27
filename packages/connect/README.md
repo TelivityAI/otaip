@@ -2,7 +2,7 @@
 
 OTAIP Connect -- universal supplier adapter framework for travel booking APIs.
 
-> Part of [OTAIP](https://github.com/telivity-otaip/otaip) -- the Open Travel AI Platform.
+> Part of [OTAIP](https://github.com/TelivityAI/otaip) -- the Open Travel AI Platform.
 
 ## Installation
 
@@ -12,7 +12,7 @@ npm install @otaip/connect
 
 ## Documentation
 
-See the [main repository README](https://github.com/telivity-otaip/otaip#readme) for full documentation.
+See the [main repository README](https://github.com/TelivityAI/otaip#readme) for full documentation.
 
 ## License
 
