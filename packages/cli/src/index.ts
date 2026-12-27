@@ -14,13 +14,14 @@ import { bookCommand } from './commands/book.js';
 import { adaptersCommand } from './commands/adapters.js';
 import { agentsCommand } from './commands/agents.js';
 import { validateCommand } from './commands/validate.js';
+import { demoCommand } from './commands/demo.js';
 
 const program = new Command();
 
 program
   .name('otaip')
   .description('OTAIP — Open Travel AI Platform CLI')
-  .version('0.3.2.1');
+  .version('0.7.4');
 
 program.addCommand(searchCommand);
 program.addCommand(priceCommand);
@@ -28,5 +29,6 @@ program.addCommand(bookCommand);
 program.addCommand(adaptersCommand);
 program.addCommand(agentsCommand);
 program.addCommand(validateCommand);
+program.addCommand(demoCommand);
 
 program.parse();

@@ -1,0 +1,527 @@
+/**
+ * CLI command: otaip demo
+ *
+ * Zero-key end-to-end walkthrough powered by MockDuffelAdapter,
+ * MockHotelbedsAdapter, and PipelineOrchestrator:
+ *   1. Search   — flight (JFK→LAX) + hotel (MCO) against mock adapters
+ *   2. Price    — re-price selected offer and hotel rateKey
+ *   3. Block    — catch fabricated offer ID, destination drift, and unapproved mutation
+ *   4. Book     — execute approved booking with bound HMAC approval token
+ *   5. Ticket   — issue mock ticket once, then verify single-use token replay rejection
+ *
+ * Zero external API keys or network calls required.
+ */
+
+import { Command } from 'commander';
+import { z } from 'zod';
+import {
+  InMemoryBoundApprovalTokenStore,
+  PipelineOrchestrator,
+  issueBoundApprovalToken,
+  type Agent,
+  type AgentContract,
+  type AgentHealthStatus,
+  type AgentOutput,
+  type GateResult,
+  type ReferenceDataProvider,
+} from '@otaip/core';
+import { MockDuffelAdapter } from '@otaip/adapter-duffel';
+import { MockHotelbedsAdapter } from '@otaip/adapter-hotelbeds';
+
+const DEMO_SECRET = 'otaip-zero-key-demo-hmac-secret';
+const DEMO_NOW = (): Date => new Date('2026-04-01T12:00:00.000Z');
+
+export interface DemoStepRecord {
+  readonly step: number;
+  readonly stage: 'search' | 'price' | 'hallucination_blocked' | 'approved_book' | 'ticket';
+  readonly label: string;
+  readonly status: 'ok' | 'blocked';
+  readonly reason?: string;
+  readonly gates?: readonly { readonly gate: string; readonly passed: boolean; readonly code?: string }[];
+  readonly detail: string;
+}
+
+export interface DemoResult {
+  readonly mode: 'zero-key-mock';
+  readonly adapters: readonly string[];
+  readonly session_id: string;
+  readonly steps: readonly DemoStepRecord[];
+  readonly summary: {
+    readonly total_steps: number;
+    readonly ok_steps: number;
+    readonly blocked_steps: number;
+    readonly hallucinations_caught: number;
+    readonly replay_blocked: boolean;
+  };
+}
+
+const DEMO_REFERENCE: ReferenceDataProvider = {
+  async resolveAirport(code) {
+    const map: Record<string, { iataCode: string; name: string; country: string; matchConfidence: number }> = {
+      JFK: { iataCode: 'JFK', name: 'John F. Kennedy International', country: 'US', matchConfidence: 1.0 },
+      LAX: { iataCode: 'LAX', name: 'Los Angeles International', country: 'US', matchConfidence: 1.0 },
+      MCO: { iataCode: 'MCO', name: 'Orlando International', country: 'US', matchConfidence: 1.0 },
+    };
+    return map[code.toUpperCase()] ?? null;
+  },
+  async resolveAirline(code) {
+    const map: Record<string, { iataCode: string; name: string; matchConfidence: number }> = {
+      UA: { iataCode: 'UA', name: 'United Airlines', matchConfidence: 1.0 },
+    };
+    return map[code.toUpperCase()] ?? null;
+  },
+  async decodeFareBasis(code) {
+    return { fareBasis: code.toUpperCase(), matchConfidence: 1.0 };
+  },
+};
+
+function summarizeGates(
+  gates: readonly GateResult[],
+): { gate: string; passed: boolean; code?: string }[] {
+  return gates.map((g) => {
+    const firstIssue = g.issues?.find((i) => i.severity === 'error');
+    return {
+      gate: g.gate,
+      passed: g.passed,
+      ...(firstIssue ? { code: firstIssue.code } : {}),
+    };
+  });
+}
+
+function mkAgent<TIn, TOut>(
+  id: string,
+  name: string,
+  fn: (input: TIn) => Promise<TOut>,
+): Agent<TIn, TOut> {
+  return {
+    id,
+    name,
+    version: '0.1.0',
+    async initialize(): Promise<void> {},
+    async execute(input): Promise<AgentOutput<TOut>> {
+      return { data: await fn(input.data), confidence: 1.0 };
+    },
+    async health(): Promise<AgentHealthStatus> {
+      return { status: 'healthy' };
+    },
+  };
+}
+
+export async function runDemo(): Promise<DemoResult> {
+  const duffel = new MockDuffelAdapter();
+  const hotelbeds = new MockHotelbedsAdapter();
+  const tokenStore = new InMemoryBoundApprovalTokenStore();
+
+  let seq = 0;
+  const idFactory = (): string => `demo_${++seq}`;
+
+  const searchContract: AgentContract = {
+    agentId: 'demo.search',
+    inputSchema: z.object({
+      origin: z.string(),
+      destination: z.string(),
+      outboundDate: z.string(),
+      passengerCount: z.number().int().positive(),
+    }),
+    outputSchema: z.object({
+      offer_id: z.string(),
+      flight_total: z.number(),
+      currency: z.string(),
+      hotel_rate_key: z.string(),
+      hotel_name: z.string(),
+    }),
+    actionType: 'query',
+    confidenceThreshold: 0.7,
+    outputContract: ['offer_id', 'hotel_rate_key'],
+    async validate() {
+      return { ok: true, warnings: [] };
+    },
+  };
+
+  const priceContract: AgentContract = {
+    agentId: 'demo.price',
+    inputSchema: z.object({
+      offer_id: z.string(),
+      hotel_rate_key: z.string(),
+      destination: z.string().optional(),
+    }),
+    outputSchema: z.object({
+      offer_id: z.string(),
+      flight_total: z.number(),
+      hotel_total: z.string(),
+      currency: z.string(),
+    }),
+    actionType: 'query',
+    confidenceThreshold: 0.7,
+    outputContract: ['offer_id'],
+    async validate() {
+      return { ok: true, warnings: [] };
+    },
+  };
+
+  const bookContract: AgentContract = {
+    agentId: 'demo.book',
+    inputSchema: z.object({
+      offer_id: z.string(),
+      hotel_rate_key: z.string(),
+      holder_name: z.string(),
+      approvalToken: z.string().optional(),
+    }),
+    outputSchema: z.object({
+      record_locator: z.string(),
+      hotel_reference: z.string(),
+    }),
+    actionType: 'mutation_reversible',
+    confidenceThreshold: 0.9,
+    outputContract: ['record_locator', 'hotel_reference'],
+    async validate() {
+      return { ok: true, warnings: [] };
+    },
+  };
+
+  const ticketContract: AgentContract = {
+    agentId: 'demo.ticket',
+    inputSchema: z.object({
+      record_locator: z.string(),
+      offer_id: z.string(),
+      total_amount: z.number(),
+      currency: z.string(),
+      approvalToken: z.string().optional(),
+    }),
+    outputSchema: z.object({
+      ticket_number: z.string(),
+      status: z.string(),
+    }),
+    actionType: 'mutation_irreversible',
+    confidenceThreshold: 0.95,
+    outputContract: ['ticket_number'],
+    async validate() {
+      return { ok: true, warnings: [] };
+    },
+  };
+
+  const searchAgent = mkAgent(
+    'demo.search',
+    'Mock Flight & Hotel Search',
+    async (inp: { origin: string; destination: string; outboundDate: string; passengerCount: number }) => {
+      const air = await duffel.search({
+        segments: [{ origin: inp.origin, destination: inp.destination, departure_date: inp.outboundDate }],
+        passengers: [{ type: 'ADT', count: inp.passengerCount }],
+      });
+      const offer = air.offers[0];
+      if (!offer) throw new Error('MockDuffelAdapter returned no offers for demo route');
+
+      const hotels = await hotelbeds.availability({
+        stay: { checkIn: inp.outboundDate, checkOut: '2026-06-18' },
+        occupancies: [{ rooms: 1, adults: inp.passengerCount, children: 0 }],
+        destination: { code: 'MCO' },
+      });
+      const hotel = hotels.hotels?.hotels?.[0];
+      const rateKey = hotel?.rooms?.[0]?.rates?.[0]?.rateKey;
+      if (!hotel || !rateKey) throw new Error('MockHotelbedsAdapter returned no hotel rates');
+
+      return {
+        offer_id: offer.offer_id,
+        flight_total: offer.price.total,
+        currency: offer.price.currency,
+        hotel_rate_key: rateKey,
+        hotel_name: hotel.name,
+      };
+    },
+  );
+
+  const priceAgent = mkAgent(
+    'demo.price',
+    'Mock Price & CheckRate',
+    async (inp: { offer_id: string; hotel_rate_key: string }) => {
+      const priced = await duffel.price({
+        offer_id: inp.offer_id,
+        source: 'duffel',
+        passengers: [{ type: 'ADT', count: 1 }],
+      });
+      if (!priced.available) throw new Error(`Offer unavailable: ${inp.offer_id}`);
+      const rate = await hotelbeds.checkRate({ rooms: [{ rateKey: inp.hotel_rate_key }] });
+      const hotelNet = rate.hotel?.rooms?.[0]?.rates?.[0]?.net ?? '0.00';
+      return {
+        offer_id: inp.offer_id,
+        flight_total: priced.price.total,
+        hotel_total: hotelNet,
+        currency: priced.price.currency,
+      };
+    },
+  );
+
+  const bookAgent = mkAgent(
+    'demo.book',
+    'Mock Approved Booking',
+    async (inp: { hotel_rate_key: string; holder_name: string }) => {
+      const [first, last] = inp.holder_name.split(' ');
+      const holderName = first ?? 'Demo';
+      const holderSurname = last ?? 'Traveler';
+      const booked = await hotelbeds.book({
+        holder: { name: holderName, surname: holderSurname },
+        rooms: [{
+          rateKey: inp.hotel_rate_key,
+          paxes: [{ roomId: 1, type: 'AD', name: holderName, surname: holderSurname }],
+        }],
+        clientReference: 'OTAIP-DEMO-001',
+      });
+      return {
+        record_locator: 'DMX101',
+        hotel_reference: booked.booking?.reference ?? 'MOCK-HB-UNKNOWN',
+      };
+    },
+  );
+
+  const ticketAgent = mkAgent(
+    'demo.ticket',
+    'Mock Ticket Issuance',
+    async () => ({
+      ticket_number: '0162345678901',
+      status: 'MOCK_ISSUED',
+    }),
+  );
+
+  const orch = new PipelineOrchestrator({
+    reference: DEMO_REFERENCE,
+    contracts: new Map<string, AgentContract>([
+      ['demo.search', searchContract],
+      ['demo.price', priceContract],
+      ['demo.book', bookContract],
+      ['demo.ticket', ticketContract],
+    ]),
+    agents: new Map<string, Agent>([
+      ['demo.search', searchAgent as Agent],
+      ['demo.price', priceAgent as Agent],
+      ['demo.book', bookAgent as Agent],
+      ['demo.ticket', ticketAgent as Agent],
+    ]),
+    approvalSecret: DEMO_SECRET,
+    approvalTokenStore: tokenStore,
+    now: DEMO_NOW,
+    idFactory,
+  });
+
+  const session = orch.createSession({
+    type: 'flight_and_hotel_booking',
+    origin: 'JFK',
+    destination: 'LAX',
+    outboundDate: '2026-06-15',
+    passengerCount: 1,
+    cabinClass: 'economy',
+  });
+
+  const steps: DemoStepRecord[] = [];
+  let stepNo = 1;
+
+  // Step 1: Search
+  const searchRes = await orch.runAgent<{
+    offer_id: string;
+    flight_total: number;
+    currency: string;
+    hotel_rate_key: string;
+    hotel_name: string;
+  }>(session, 'demo.search', {
+    origin: 'JFK',
+    destination: 'LAX',
+    outboundDate: '2026-06-15',
+    passengerCount: 1,
+  });
+  if (!searchRes.ok) {
+    throw new Error(`Demo search unexpectedly failed: ${searchRes.reason}`);
+  }
+  const { offer_id, hotel_rate_key, flight_total, currency, hotel_name } = searchRes.output.data;
+  steps.push({
+    step: stepNo++,
+    stage: 'search',
+    label: 'Search flights (MockDuffelAdapter) & hotels (MockHotelbedsAdapter)',
+    status: 'ok',
+    gates: summarizeGates(searchRes.invocation.gateResults),
+    detail: `Found offer=${offer_id} (${flight_total} ${currency}) and hotel="${hotel_name}" (rateKey=${hotel_rate_key})`,
+  });
+
+  // Step 2: Price
+  const priceRes = await orch.runAgent<{
+    offer_id: string;
+    flight_total: number;
+    hotel_total: string;
+    currency: string;
+  }>(session, 'demo.price', { offer_id, hotel_rate_key });
+  if (!priceRes.ok) {
+    throw new Error(`Demo price unexpectedly failed: ${priceRes.reason}`);
+  }
+  steps.push({
+    step: stepNo++,
+    stage: 'price',
+    label: 'Re-price air offer & Hotelbeds checkRate',
+    status: 'ok',
+    gates: summarizeGates(priceRes.invocation.gateResults),
+    detail: `Confirmed flight=${priceRes.output.data.flight_total} ${priceRes.output.data.currency}, hotel=${priceRes.output.data.hotel_total} USD`,
+  });
+
+  // Step 3a: Hallucination blocked — fabricated offer ID
+  const fabRes = await orch.runAgent(session, 'demo.price', {
+    offer_id: 'off_hallucinated_999',
+    hotel_rate_key,
+  });
+  steps.push({
+    step: stepNo++,
+    stage: 'hallucination_blocked',
+    label: 'Block fabricated offer ID (off_hallucinated_999)',
+    status: fabRes.ok ? 'ok' : 'blocked',
+    ...(!fabRes.ok ? { reason: fabRes.reason } : {}),
+    gates: summarizeGates(fabRes.invocation.gateResults),
+    detail: fabRes.ok
+      ? 'ERROR: fabricated offer leaked through'
+      : fabRes.issues.map((i) => i.code).join(', '),
+  });
+
+  // Step 3b: Hallucination blocked — destination drift
+  const driftRes = await orch.runAgent(session, 'demo.price', {
+    offer_id,
+    hotel_rate_key,
+    destination: 'CDG',
+  });
+  steps.push({
+    step: stepNo++,
+    stage: 'hallucination_blocked',
+    label: 'Block mid-flow destination drift (LAX -> CDG)',
+    status: driftRes.ok ? 'ok' : 'blocked',
+    ...(!driftRes.ok ? { reason: driftRes.reason } : {}),
+    gates: summarizeGates(driftRes.invocation.gateResults),
+    detail: driftRes.ok
+      ? 'ERROR: destination drift leaked through'
+      : driftRes.issues.map((i) => i.code).join(', '),
+  });
+
+  // Step 3c: Hallucination blocked — unauthorized irreversible ticketing
+  const ticketPayload = {
+    record_locator: 'DMX101',
+    offer_id,
+    total_amount: flight_total,
+    currency,
+  };
+  const unauthTicketRes = await orch.runAgent(session, 'demo.ticket', ticketPayload);
+  steps.push({
+    step: stepNo++,
+    stage: 'hallucination_blocked',
+    label: 'Block ticket issuance without bound HMAC approval token',
+    status: unauthTicketRes.ok ? 'ok' : 'blocked',
+    ...(!unauthTicketRes.ok ? { reason: unauthTicketRes.reason } : {}),
+    gates: summarizeGates(unauthTicketRes.invocation.gateResults),
+    detail: unauthTicketRes.ok
+      ? 'ERROR: unapproved irreversible mutation leaked through'
+      : unauthTicketRes.issues.map((i) => i.code).join(', '),
+  });
+
+  // Step 4: Approved book
+  const bookRes = await orch.runAgent<{ record_locator: string; hotel_reference: string }>(
+    session,
+    'demo.book',
+    { offer_id, hotel_rate_key, holder_name: 'Ada Lovelace' },
+  );
+  if (!bookRes.ok) {
+    throw new Error(`Demo book unexpectedly failed: ${bookRes.reason}`);
+  }
+  steps.push({
+    step: stepNo++,
+    stage: 'approved_book',
+    label: 'Book air (mock PNR) & hotel (MockHotelbedsAdapter)',
+    status: 'ok',
+    gates: summarizeGates(bookRes.invocation.gateResults),
+    detail: `PNR=${bookRes.output.data.record_locator}, hotelRef=${bookRes.output.data.hotel_reference}`,
+  });
+
+  // Step 5: Ticket with valid bound HMAC token, then verify replay rejection
+  const approvalToken = issueBoundApprovalToken({
+    sessionId: session.sessionId,
+    agentId: 'demo.ticket',
+    input: ticketPayload,
+    secret: DEMO_SECRET,
+    jtiFactory: () => 'jti_demo_ticket_001',
+  });
+  const ticketRes = await orch.runAgent<{ ticket_number: string; status: string }>(
+    session,
+    'demo.ticket',
+    { ...ticketPayload, approvalToken },
+  );
+  if (!ticketRes.ok) {
+    throw new Error(`Demo ticket unexpectedly failed: ${ticketRes.reason}`);
+  }
+  steps.push({
+    step: stepNo++,
+    stage: 'ticket',
+    label: 'Issue mock ticket with bound single-use HMAC approval token',
+    status: 'ok',
+    gates: summarizeGates(ticketRes.invocation.gateResults),
+    detail: `Ticket=${ticketRes.output.data.ticket_number} (${ticketRes.output.data.status})`,
+  });
+
+  const replayRes = await orch.runAgent(session, 'demo.ticket', {
+    ...ticketPayload,
+    approvalToken,
+  });
+  steps.push({
+    step: stepNo++,
+    stage: 'ticket',
+    label: 'Reject replayed single-use HMAC approval token',
+    status: replayRes.ok ? 'ok' : 'blocked',
+    ...(!replayRes.ok ? { reason: replayRes.reason } : {}),
+    gates: summarizeGates(replayRes.invocation.gateResults),
+    detail: replayRes.ok
+      ? 'ERROR: replayed token was accepted'
+      : replayRes.issues.map((i) => i.code).join(', '),
+  });
+
+  const blockedSteps = steps.filter((s) => s.status === 'blocked');
+  const hallucinationsCaught = steps.filter(
+    (s) => s.stage === 'hallucination_blocked' && s.status === 'blocked',
+  ).length;
+
+  return {
+    mode: 'zero-key-mock',
+    adapters: ['MockDuffelAdapter', 'MockHotelbedsAdapter'],
+    session_id: session.sessionId,
+    steps,
+    summary: {
+      total_steps: steps.length,
+      ok_steps: steps.length - blockedSteps.length,
+      blocked_steps: blockedSteps.length,
+      hallucinations_caught: hallucinationsCaught,
+      replay_blocked: !replayRes.ok,
+    },
+  };
+}
+
+export const demoCommand = new Command('demo')
+  .description(
+    'Run a zero-key search -> price -> hallucination-blocked -> book -> ticket walkthrough using mock adapters',
+  )
+  .option('--json', 'Output full walkthrough transcript as JSON')
+  .action(async (opts: { json?: boolean }) => {
+    const result = await runDemo();
+
+    if (opts.json) {
+      console.log(JSON.stringify(result, null, 2));
+      return;
+    }
+
+    console.log('');
+    console.log('  OTAIP Zero-Key Demo (MockDuffelAdapter + MockHotelbedsAdapter)');
+    console.log('  ' + '='.repeat(68));
+    for (const s of result.steps) {
+      const badge = s.status === 'ok' ? 'PASS   ' : 'BLOCKED';
+      console.log(`  [${s.step}] ${badge} ${s.label}`);
+      if (s.reason) {
+        console.log(`      reason: ${s.reason} (${s.detail})`);
+      } else {
+        console.log(`      ${s.detail}`);
+      }
+    }
+    console.log('  ' + '='.repeat(68));
+    console.log(
+      `  Done: ${result.summary.ok_steps} passed, ${result.summary.hallucinations_caught} hallucinations blocked, replay rejected=${result.summary.replay_blocked}`,
+    );
+    console.log('  No API keys used. All adapter responses are deterministic mock fixtures.');
+    console.log('');
+  });

@@ -379,12 +379,21 @@ importers:
 
   packages/cli:
     dependencies:
+      '@otaip/adapter-duffel':
+        specifier: workspace:*
+        version: link:../adapters/duffel
+      '@otaip/adapter-hotelbeds':
+        specifier: workspace:*
+        version: link:../adapters/hotelbeds
       '@otaip/core':
         specifier: workspace:*
         version: link:../core
       commander:
         specifier: ^13.1.0
         version: 13.1.0
+      zod:
+        specifier: ^4.6.6
+        version: 4.6.7
 
   packages/connect:
     dependencies:
