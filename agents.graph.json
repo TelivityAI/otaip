@@ -333,7 +333,7 @@
       "stage": "exchange",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/exchange/src/change-management/index.ts"
     },
     {
@@ -342,7 +342,7 @@
       "stage": "exchange",
       "version": "0.2.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/exchange/src/exchange-reissue/index.ts"
     },
     {
@@ -351,7 +351,7 @@
       "stage": "exchange",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/exchange/src/involuntary-rebook/index.ts"
     },
     {
@@ -360,7 +360,7 @@
       "stage": "exchange",
       "version": "0.0.0",
       "contract_status": "stub",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/exchange/src/disruption-response/index.ts"
     },
     {
@@ -387,7 +387,7 @@
       "stage": "settlement",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/settlement/src/refund-processing/index.ts"
     },
     {
@@ -396,7 +396,7 @@
       "stage": "settlement",
       "version": "0.2.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/settlement/src/adm-prevention/index.ts"
     },
     {
@@ -405,7 +405,7 @@
       "stage": "settlement",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/settlement/src/adm-acm-processing/index.ts"
     },
     {
@@ -414,7 +414,7 @@
       "stage": "settlement",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/settlement/src/customer-communication/index.ts"
     },
     {
@@ -423,7 +423,7 @@
       "stage": "settlement",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/settlement/src/feedback-complaint/index.ts"
     },
     {
@@ -432,7 +432,7 @@
       "stage": "settlement",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/settlement/src/loyalty-mileage/index.ts"
     },
     {

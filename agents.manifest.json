@@ -1,7 +1,7 @@
 {
   "generated_by": "scripts/generate-manifest.ts",
   "total": 77,
-  "with_contract": 27,
+  "with_contract": 37,
   "agents": [
     {
       "id": "0.1",
@@ -6850,8 +6850,250 @@
       "stage": "exchange",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/exchange/src/change-management/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/exchange/src/change-management/index.ts",
+      "action_type": "query",
+      "description": "Assess ATPCO Category 31 voluntary change eligibility, fees, residual value, and US DOT 24h status.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "original_ticket": {
+            "type": "object",
+            "properties": {
+              "ticket_number": {
+                "type": "string",
+                "minLength": 10
+              },
+              "conjunction_tickets": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "issuing_carrier": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 3
+              },
+              "passenger_name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "record_locator": {
+                "type": "string",
+                "minLength": 1
+              },
+              "issue_date": {
+                "type": "string",
+                "minLength": 1
+              },
+              "base_fare": {
+                "type": "string",
+                "minLength": 1
+              },
+              "base_fare_currency": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 3
+              },
+              "total_tax": {
+                "type": "string",
+                "minLength": 1
+              },
+              "total_amount": {
+                "type": "string",
+                "minLength": 1
+              },
+              "fare_basis": {
+                "type": "string",
+                "minLength": 1
+              },
+              "is_refundable": {
+                "type": "boolean"
+              },
+              "booking_date": {
+                "type": "string"
+              },
+              "original_departure_date": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ticket_number",
+              "issuing_carrier",
+              "passenger_name",
+              "record_locator",
+              "issue_date",
+              "base_fare",
+              "base_fare_currency",
+              "total_tax",
+              "total_amount",
+              "fare_basis",
+              "is_refundable"
+            ],
+            "additionalProperties": false
+          },
+          "requested_itinerary": {
+            "type": "object",
+            "properties": {
+              "segments": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "carrier": {
+                      "type": "string",
+                      "minLength": 2,
+                      "maxLength": 3
+                    },
+                    "flight_number": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "origin": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 3
+                    },
+                    "destination": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 3
+                    },
+                    "departure_date": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "booking_class": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "fare_basis": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "carrier",
+                    "flight_number",
+                    "origin",
+                    "destination",
+                    "departure_date",
+                    "booking_class",
+                    "fare_basis"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "new_fare": {
+                "type": "string",
+                "minLength": 1
+              },
+              "new_fare_currency": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 3
+              },
+              "new_tax": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "segments",
+              "new_fare",
+              "new_fare_currency",
+              "new_tax"
+            ],
+            "additionalProperties": false
+          },
+          "waiver_code": {
+            "type": "string"
+          },
+          "waiver_effect": {
+            "type": "string",
+            "enum": [
+              "ELIMINATE_PENALTY",
+              "REDUCE_PENALTY",
+              "CHANGE_REFUND_FORM",
+              "CHANGE_REBOOKING_CLASS",
+              "IRROP_INVOLUNTARY"
+            ]
+          },
+          "waiver_penalty_reduction": {},
+          "waiver_refund_form": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "MCO",
+              "EMD",
+              "CREDIT"
+            ]
+          },
+          "permitted_booking_classes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "permitted_fare_basis_patterns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "current_datetime": {
+            "type": "string"
+          },
+          "is_involuntary": {
+            "type": "boolean"
+          },
+          "cat31_rules": {},
+          "us_dot_24h": {},
+          "ticket_usage": {
+            "type": "string",
+            "enum": [
+              "FULLY_UNUSED",
+              "PARTIALLY_USED"
+            ]
+          },
+          "residual_valuation": {}
+        },
+        "required": [
+          "original_ticket",
+          "requested_itinerary"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "assessment": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "us_dot_24h": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "kind": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
     },
     {
       "id": "5.2",
@@ -6859,8 +7101,341 @@
       "stage": "exchange",
       "version": "0.2.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/exchange/src/exchange-reissue/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/exchange/src/exchange-reissue/index.ts",
+      "action_type": "mutation_irreversible",
+      "description": "Execute ticket exchange/reissue with residual application and per-tax carryforward rules.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "original_ticket_number": {
+            "type": "string",
+            "minLength": 10
+          },
+          "conjunction_originals": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "original_issue_date": {
+            "type": "string",
+            "minLength": 1
+          },
+          "issuing_carrier": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 3
+          },
+          "passenger_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "record_locator": {
+            "type": "string",
+            "minLength": 1
+          },
+          "original_base_fare": {
+            "type": "string",
+            "minLength": 1
+          },
+          "original_taxes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "amount": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "currency": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 3
+                }
+              },
+              "required": [
+                "code",
+                "amount",
+                "currency"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "change_fee": {
+            "type": "string",
+            "minLength": 1
+          },
+          "residual_value": {
+            "type": "string",
+            "minLength": 1
+          },
+          "residual_method": {
+            "type": "string",
+            "enum": [
+              "FULLY_UNUSED",
+              "PUBLISHED_FARE",
+              "CARRIER_SPECIFIC"
+            ]
+          },
+          "waiver_code": {
+            "type": "string"
+          },
+          "new_segments": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "carrier": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 3
+                },
+                "flight_number": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "origin": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 3
+                },
+                "destination": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 3
+                },
+                "departure_date": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "departure_time": {
+                  "type": "string"
+                },
+                "booking_class": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "fare_basis": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "baggage_allowance": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "carrier",
+                "flight_number",
+                "origin",
+                "destination",
+                "departure_date",
+                "booking_class",
+                "fare_basis"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "new_fare": {
+            "type": "string",
+            "minLength": 1
+          },
+          "new_fare_currency": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3
+          },
+          "new_taxes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "amount": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "currency": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 3
+                }
+              },
+              "required": [
+                "code",
+                "amount",
+                "currency"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "fare_calculation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "form_of_payment": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "CASH",
+                  "CREDIT_CARD",
+                  "INVOICE",
+                  "MISCELLANEOUS"
+                ]
+              },
+              "card_code": {
+                "type": "string"
+              },
+              "card_last_four": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "string",
+                "minLength": 1
+              },
+              "currency": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 3
+              }
+            },
+            "required": [
+              "type",
+              "amount",
+              "currency"
+            ],
+            "additionalProperties": false
+          },
+          "gds": {
+            "type": "string",
+            "enum": [
+              "AMADEUS",
+              "SABRE",
+              "TRAVELPORT"
+            ]
+          },
+          "issue_date": {
+            "type": "string"
+          },
+          "tax_carryforward_context": {
+            "type": "object",
+            "properties": {
+              "geography_match": {
+                "type": "string",
+                "enum": [
+                  "SAME_AIRPORT",
+                  "SAME_CITY",
+                  "DIFFERENT"
+                ]
+              },
+              "within_validity_window": {
+                "type": "boolean"
+              },
+              "flown_status": {
+                "type": "string",
+                "enum": [
+                  "UNFLOWN",
+                  "PARTIALLY_FLOWN",
+                  "FULLY_FLOWN"
+                ]
+              },
+              "point_of_sale_unchanged": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "geography_match",
+              "within_validity_window",
+              "flown_status",
+              "point_of_sale_unchanged"
+            ],
+            "additionalProperties": false
+          },
+          "tax_carryforward_rules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "ticket_number_prefix": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3
+          }
+        },
+        "required": [
+          "original_ticket_number",
+          "original_issue_date",
+          "issuing_carrier",
+          "passenger_name",
+          "record_locator",
+          "original_base_fare",
+          "original_taxes",
+          "change_fee",
+          "residual_value",
+          "residual_method",
+          "new_segments",
+          "new_fare",
+          "new_fare_currency",
+          "new_taxes",
+          "fare_calculation",
+          "form_of_payment",
+          "tax_carryforward_context",
+          "tax_carryforward_rules"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "reissue": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "additional_collection": {
+            "type": "string"
+          },
+          "credit_amount": {
+            "type": "string"
+          },
+          "tax_decisions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "kind": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
     },
     {
       "id": "5.3",
@@ -6868,8 +7443,308 @@
       "stage": "exchange",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/exchange/src/involuntary-rebook/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/exchange/src/involuntary-rebook/index.ts",
+      "action_type": "query",
+      "description": "Evaluate involuntary schedule changes, protection candidates, and EU261/US DOT entitlements.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "original_pnr": {
+            "type": "object",
+            "properties": {
+              "record_locator": {
+                "type": "string",
+                "minLength": 1
+              },
+              "passenger_name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "affected_segment": {
+                "type": "object",
+                "properties": {
+                  "carrier": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 3
+                  },
+                  "flight_number": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "origin": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 3
+                  },
+                  "destination": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 3
+                  },
+                  "departure_date": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "departure_time": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "booking_class": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "fare_basis": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "operating_carrier": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "carrier",
+                  "flight_number",
+                  "origin",
+                  "destination",
+                  "departure_date",
+                  "departure_time",
+                  "booking_class",
+                  "fare_basis"
+                ],
+                "additionalProperties": false
+              },
+              "issuing_carrier": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 3
+              },
+              "departure_country": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 2
+              },
+              "arrival_country": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 2
+              },
+              "is_checked_in": {
+                "type": "boolean"
+              },
+              "is_eu_carrier": {
+                "type": "boolean"
+              },
+              "endorsement": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "record_locator",
+              "passenger_name",
+              "affected_segment",
+              "issuing_carrier",
+              "departure_country",
+              "arrival_country",
+              "is_checked_in",
+              "is_eu_carrier"
+            ],
+            "additionalProperties": false
+          },
+          "schedule_change": {
+            "type": "object",
+            "properties": {
+              "change_type": {
+                "type": "string",
+                "enum": [
+                  "TIME_CHANGE",
+                  "ROUTING_CHANGE",
+                  "EQUIPMENT_DOWNGRADE",
+                  "FLIGHT_CANCELLATION",
+                  "MISCONNECT"
+                ]
+              },
+              "original_departure_time": {
+                "type": "string"
+              },
+              "new_departure_time": {
+                "type": "string"
+              },
+              "time_change_minutes": {
+                "type": "number"
+              },
+              "original_routing": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "new_routing": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "original_equipment": {
+                "type": "string"
+              },
+              "new_equipment": {
+                "type": "string"
+              },
+              "original_is_widebody": {
+                "type": "boolean"
+              },
+              "new_is_widebody": {
+                "type": "boolean"
+              },
+              "carrier_reason": {
+                "type": "string"
+              },
+              "misconnect_shortfall_minutes": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "change_type"
+            ],
+            "additionalProperties": false
+          },
+          "available_flights": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "thresholds": {
+            "type": "object",
+            "properties": {
+              "time_change_minutes": {
+                "type": "number"
+              },
+              "measurement_point": {
+                "type": "string",
+                "enum": [
+                  "DEPARTURE",
+                  "ARRIVAL"
+                ]
+              },
+              "misconnect_minutes": {
+                "type": "number"
+              },
+              "same_carrier_window_hours": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": false
+          },
+          "is_passenger_no_show": {
+            "type": "boolean"
+          },
+          "is_oversale_denied_boarding": {
+            "type": "boolean"
+          },
+          "eu261_inputs": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "original_pnr",
+          "schedule_change"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "object",
+            "properties": {
+              "is_involuntary": {
+                "type": "boolean"
+              },
+              "trigger": {
+                "type": "string"
+              },
+              "is_no_show": {
+                "type": "boolean"
+              },
+              "protection_options": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                }
+              },
+              "protection_path": {
+                "type": "string"
+              },
+              "art8_passenger_choice_required": {
+                "type": "boolean"
+              },
+              "art8_choices": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "measurement_point": {
+                "type": "string",
+                "enum": [
+                  "DEPARTURE",
+                  "ARRIVAL"
+                ]
+              },
+              "regulatory_flags": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                }
+              },
+              "original_routing_credit": {
+                "type": "boolean"
+              },
+              "summary": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "is_involuntary",
+              "trigger",
+              "is_no_show",
+              "protection_options",
+              "protection_path",
+              "art8_passenger_choice_required",
+              "art8_choices",
+              "regulatory_flags",
+              "original_routing_credit",
+              "summary"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "5.4",
@@ -6877,8 +7752,26 @@
       "stage": "exchange",
       "version": "0.0.0",
       "contract_status": "stub",
-      "has_contract": false,
-      "source_path": "packages/agents/exchange/src/disruption-response/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/exchange/src/disruption-response/index.ts",
+      "action_type": "query",
+      "description": "Disruption response prioritization and carrier procedures (stub pending domain input).",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      }
     },
     {
       "id": "5.5",
@@ -7850,8 +8743,236 @@
       "stage": "settlement",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/settlement/src/refund-processing/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/settlement/src/refund-processing/index.ts",
+      "action_type": "mutation_irreversible",
+      "description": "Process ATPCO Category 33 ticket refunds with commission recall and BSP/ARC reporting.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "ticket_number": {
+            "type": "string",
+            "minLength": 10
+          },
+          "conjunction_tickets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "issuing_carrier": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 3
+          },
+          "passenger_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "record_locator": {
+            "type": "string",
+            "minLength": 1
+          },
+          "base_fare": {
+            "type": "string",
+            "minLength": 1
+          },
+          "base_fare_currency": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3
+          },
+          "taxes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "amount": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "currency": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 3
+                }
+              },
+              "required": [
+                "code",
+                "amount",
+                "currency"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "commission": {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "string",
+                "minLength": 1
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "PERCENTAGE",
+                  "FLAT"
+                ]
+              },
+              "rate": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "amount",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          "refund_type": {
+            "type": "string",
+            "enum": [
+              "FULL",
+              "PARTIAL",
+              "TAX_ONLY"
+            ]
+          },
+          "coupons_to_refund": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "coupon_number": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4
+                },
+                "status": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "refundable": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "coupon_number",
+                "status",
+                "refundable"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total_coupons": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "waiver_code": {
+            "type": "string"
+          },
+          "waiver_effect": {
+            "type": "string",
+            "enum": [
+              "ELIMINATE_PENALTY",
+              "REDUCE_PENALTY",
+              "CHANGE_REFUND_FORM",
+              "CHANGE_REBOOKING_CLASS",
+              "IRROP_INVOLUNTARY"
+            ]
+          },
+          "waiver_penalty_reduction": {},
+          "waiver_refund_form": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "MCO",
+              "EMD",
+              "CREDIT"
+            ]
+          },
+          "permitted_booking_classes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "permitted_fare_basis_patterns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "fare_basis": {
+            "type": "string",
+            "minLength": 1
+          },
+          "is_refundable": {
+            "type": "boolean"
+          },
+          "settlement_system": {
+            "type": "string",
+            "enum": [
+              "BSP",
+              "ARC"
+            ]
+          },
+          "current_date": {
+            "type": "string"
+          },
+          "is_involuntary": {
+            "type": "boolean"
+          },
+          "cat33_rules": {},
+          "partial_valuation": {}
+        },
+        "required": [
+          "ticket_number",
+          "issuing_carrier",
+          "passenger_name",
+          "record_locator",
+          "base_fare",
+          "base_fare_currency",
+          "taxes",
+          "refund_type",
+          "total_coupons",
+          "fare_basis",
+          "is_refundable",
+          "settlement_system"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "refund": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "net_refund_amount": {
+            "type": "string"
+          },
+          "commission_recalled": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
     },
     {
       "id": "6.2",
@@ -7859,8 +8980,251 @@
       "stage": "settlement",
       "version": "0.2.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/settlement/src/adm-prevention/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/settlement/src/adm-prevention/index.ts",
+      "action_type": "query",
+      "description": "Audit bookings for passive segments, churning, married-segment breaks, TTL, and ADM risks.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "booking": {
+            "type": "object",
+            "properties": {
+              "record_locator": {
+                "type": "string",
+                "minLength": 1
+              },
+              "passenger_name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "segments": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "carrier": {
+                      "type": "string",
+                      "minLength": 2,
+                      "maxLength": 3
+                    },
+                    "flight_number": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "origin": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 3
+                    },
+                    "destination": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 3
+                    },
+                    "departure_date": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "status": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "booking_class": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "married_group": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "carrier",
+                    "flight_number",
+                    "origin",
+                    "destination",
+                    "departure_date",
+                    "status",
+                    "booking_class"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "base_fare": {
+                "type": "string",
+                "minLength": 1
+              },
+              "base_fare_currency": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 3
+              }
+            },
+            "required": [
+              "record_locator",
+              "passenger_name",
+              "segments",
+              "base_fare",
+              "base_fare_currency"
+            ],
+            "additionalProperties": false
+          },
+          "fare_basis": {
+            "type": "string",
+            "minLength": 1
+          },
+          "booked_class": {
+            "type": "string",
+            "minLength": 1
+          },
+          "commission_rate": {
+            "type": "number"
+          },
+          "carrier_contracted_rate": {
+            "type": "number"
+          },
+          "endorsement": {
+            "type": "string"
+          },
+          "tour_code": {
+            "type": "string"
+          },
+          "is_net_remit": {
+            "type": "boolean"
+          },
+          "net_contracted_amount": {
+            "type": "string"
+          },
+          "ttl_deadline": {
+            "type": "string"
+          },
+          "ttl_timezone": {
+            "type": "string"
+          },
+          "ttl_source": {
+            "type": "string",
+            "enum": [
+              "BOOKING",
+              "FARE_QUOTE",
+              "CARRIER_RULE",
+              "UNKNOWN"
+            ]
+          },
+          "duplicate_check_pnrs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "current_datetime": {
+            "type": "string"
+          },
+          "segment_history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "gds": {
+            "type": "string"
+          },
+          "churn_cycle_threshold": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "churn_window_hours": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "booking",
+          "fare_basis",
+          "booked_class"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "object",
+            "properties": {
+              "checks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "check_id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "severity": {
+                      "type": "string",
+                      "enum": [
+                        "blocking",
+                        "warning"
+                      ]
+                    },
+                    "passed": {
+                      "type": "boolean"
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "check_id",
+                    "name",
+                    "severity",
+                    "passed",
+                    "reason"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "overall_pass": {
+                "type": "boolean"
+              },
+              "blocking_count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "warning_count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "checks",
+              "overall_pass",
+              "blocking_count",
+              "warning_count"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "6.3",
@@ -7868,8 +9232,126 @@
       "stage": "settlement",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/settlement/src/adm-acm-processing/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/settlement/src/adm-acm-processing/index.ts",
+      "action_type": "mutation_irreversible",
+      "description": "Receive, assess, dispute, accept, and apply Agency Debit and Credit Memos.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "receiveADM",
+              "receiveACM",
+              "assessADM",
+              "disputeADM",
+              "acceptADM",
+              "escalateADM",
+              "applyACM",
+              "getADM",
+              "getPendingWithDeadlines"
+            ]
+          },
+          "ticketNumber": {
+            "type": "string"
+          },
+          "airline": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "reasonCode": {
+            "type": "string"
+          },
+          "admId": {
+            "type": "string"
+          },
+          "acmId": {
+            "type": "string"
+          },
+          "disputeGround": {
+            "type": "string",
+            "enum": [
+              "FARE_ALREADY_CORRECT",
+              "WITHIN_WAIVER_WINDOW",
+              "DUPLICATE_ADM",
+              "AMOUNT_INCORRECT",
+              "OUTSIDE_AIRLINE_POLICY",
+              "TICKET_REISSUED"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "currentDate": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "adm": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "acm": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "assessment": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "disputeResult": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "pendingDeadlines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "errorMessage": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
     },
     {
       "id": "6.4",
@@ -7877,8 +9359,135 @@
       "stage": "settlement",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/settlement/src/customer-communication/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/settlement/src/customer-communication/index.ts",
+      "action_type": "mutation_reversible",
+      "description": "Generate multi-channel customer notifications for disruptions, refunds, and schedule changes.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "generateNotification",
+              "generateBatch",
+              "getTemplate"
+            ]
+          },
+          "notificationType": {
+            "type": "string",
+            "enum": [
+              "FLIGHT_CANCELLED",
+              "FLIGHT_DELAYED",
+              "GATE_CHANGE",
+              "REBOOKING_CONFIRMED",
+              "REFUND_PROCESSED",
+              "SCHEDULE_CHANGE",
+              "WAITLIST_CLEARED",
+              "ADM_RECEIVED"
+            ]
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "EMAIL_HTML",
+              "EMAIL_TEXT",
+              "SMS",
+              "WHATSAPP"
+            ]
+          },
+          "variables": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "batchRequests": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "notificationType": {
+                  "type": "string",
+                  "enum": [
+                    "FLIGHT_CANCELLED",
+                    "FLIGHT_DELAYED",
+                    "GATE_CHANGE",
+                    "REBOOKING_CONFIRMED",
+                    "REFUND_PROCESSED",
+                    "SCHEDULE_CHANGE",
+                    "WAITLIST_CLEARED",
+                    "ADM_RECEIVED"
+                  ]
+                },
+                "channel": {
+                  "type": "string",
+                  "enum": [
+                    "EMAIL_HTML",
+                    "EMAIL_TEXT",
+                    "SMS",
+                    "WHATSAPP"
+                  ]
+                },
+                "variables": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "notificationType",
+                "channel",
+                "variables"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "notification": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "notifications": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "template": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "additionalProperties": false
+      }
     },
     {
       "id": "6.5",
@@ -7886,8 +9495,190 @@
       "stage": "settlement",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/settlement/src/feedback-complaint/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/settlement/src/feedback-complaint/index.ts",
+      "action_type": "mutation_reversible",
+      "description": "Manage passenger complaints, EU261/US DOT compensation claims, and DOT records.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "submitComplaint",
+              "updateStatus",
+              "getCase",
+              "listCases",
+              "calculateCompensation",
+              "generateDOTRecord"
+            ]
+          },
+          "complaintType": {
+            "type": "string",
+            "enum": [
+              "DELAY",
+              "CANCELLATION",
+              "DOWNGRADE",
+              "DENIED_BOARDING",
+              "BAGGAGE",
+              "SERVICE_QUALITY",
+              "REFUND_DISPUTE",
+              "ACCESSIBILITY",
+              "OTHER"
+            ]
+          },
+          "passengerName": {
+            "type": "string"
+          },
+          "bookingReference": {
+            "type": "string"
+          },
+          "airline": {
+            "type": "string"
+          },
+          "flightNumber": {
+            "type": "string"
+          },
+          "flightDate": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "caseId": {
+            "type": "string"
+          },
+          "newStatus": {
+            "type": "string",
+            "enum": [
+              "SUBMITTED",
+              "UNDER_REVIEW",
+              "COMPENSATION_OFFERED",
+              "RESOLVED",
+              "ESCALATED",
+              "CLOSED"
+            ]
+          },
+          "regulation": {
+            "type": "string",
+            "enum": [
+              "EU261",
+              "US_DOT",
+              "NONE"
+            ]
+          },
+          "distanceKm": {
+            "type": "number"
+          },
+          "delayMinutes": {
+            "type": "number"
+          },
+          "delayHours": {
+            "type": "number"
+          },
+          "alternativeOffered": {
+            "type": "boolean"
+          },
+          "alternativeArrivalDelayHours": {
+            "type": "number"
+          },
+          "farePaid": {
+            "type": "string"
+          },
+          "fareAmount": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "cabinClass": {
+            "type": "string",
+            "enum": [
+              "ECONOMY",
+              "PREMIUM_ECONOMY",
+              "BUSINESS",
+              "FIRST"
+            ]
+          },
+          "isDomestic": {
+            "type": "boolean"
+          },
+          "filterStatus": {
+            "type": "string",
+            "enum": [
+              "SUBMITTED",
+              "UNDER_REVIEW",
+              "COMPENSATION_OFFERED",
+              "RESOLVED",
+              "ESCALATED",
+              "CLOSED"
+            ]
+          },
+          "filterType": {
+            "type": "string",
+            "enum": [
+              "DELAY",
+              "CANCELLATION",
+              "DOWNGRADE",
+              "DENIED_BOARDING",
+              "BAGGAGE",
+              "SERVICE_QUALITY",
+              "REFUND_DISPUTE",
+              "ACCESSIBILITY",
+              "OTHER"
+            ]
+          },
+          "currentDate": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "complaintCase": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "cases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "compensation": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "dotRecord": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "errorMessage": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
     },
     {
       "id": "6.6",
@@ -7895,8 +9686,135 @@
       "stage": "settlement",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/settlement/src/loyalty-mileage/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/settlement/src/loyalty-mileage/index.ts",
+      "action_type": "query",
+      "description": "Calculate mileage accrual, redemption eligibility, tier benefits, and status matching.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "calculateAccrual",
+              "checkRedemptionEligibility",
+              "getStatusBenefits",
+              "matchStatus"
+            ]
+          },
+          "operatingCarrier": {
+            "type": "string"
+          },
+          "creditingCarrier": {
+            "type": "string"
+          },
+          "bookingClass": {
+            "type": "string"
+          },
+          "distanceMiles": {
+            "type": "number"
+          },
+          "loyaltyStatus": {
+            "type": "string",
+            "enum": [
+              "MEMBER",
+              "SILVER",
+              "GOLD",
+              "PLATINUM",
+              "LIFETIME_GOLD"
+            ]
+          },
+          "distanceKm": {
+            "type": "number"
+          },
+          "redemptionCabin": {
+            "type": "string",
+            "enum": [
+              "Y",
+              "C",
+              "F"
+            ]
+          },
+          "isPartnerRedemption": {
+            "type": "boolean"
+          },
+          "currentBalance": {
+            "type": "number"
+          },
+          "airline": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "MEMBER",
+              "SILVER",
+              "GOLD",
+              "PLATINUM",
+              "LIFETIME_GOLD"
+            ]
+          },
+          "sourceAirline": {
+            "type": "string"
+          },
+          "sourceStatus": {
+            "type": "string",
+            "enum": [
+              "MEMBER",
+              "SILVER",
+              "GOLD",
+              "PLATINUM",
+              "LIFETIME_GOLD"
+            ]
+          },
+          "targetAirline": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "accrual": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "redemption": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "statusBenefits": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "statusMatch": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "errorMessage": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
     },
     {
       "id": "7.1",
