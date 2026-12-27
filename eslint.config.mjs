@@ -48,6 +48,7 @@ export default defineConfig([
                 "./packages/adapters/hotelbeds/tsconfig.json",
                 "./packages/persistence-postgres/tsconfig.json",
                 "./packages/persistence-redis/tsconfig.json",
+                "./packages/aidm-xml/tsconfig.json",
                 "./packages/connect/tsconfig.json",
                 "./packages/cli/tsconfig.json",
                 "./packages/evals/tsconfig.json",

@@ -8,9 +8,10 @@ All travel domain rules must come from authoritative specifications and `docs/kn
 
 - **77 agents** across 12 operational stages (0–9, `core`, 20), including Lodging `20.8` (Activity Search) and `20.9` (Transfer Search)
 - **77 pipeline-contracted agents** validated through the 6-gate `PipelineOrchestrator` (see `agents.manifest.json`)
-- **7 distribution adapters**: 5 Connect framework adapters (Amadeus, Sabre, Navitaire, TripPro/Mondee, HAIP) and 2 standalone adapters (`@otaip/adapter-duffel`, `@otaip/adapter-hotelbeds`)
-- **Money-path readiness**: 8/8 default-enforced single-host platform criteria in [docs/engineering/PRODUCTION_DOD_SCORECARD.md](docs/engineering/PRODUCTION_DOD_SCORECARD.md)
-- **Node.js 22 LTS & 24** compatibility
+- **10 distribution adapters**: 8 Connect framework adapters (Amadeus, Sabre, Travelport+, Navitaire, TripPro/Mondee, Verteil NDC, Accelya FLX NDC, HAIP) and 2 standalone adapters (`@otaip/adapter-duffel`, `@otaip/adapter-hotelbeds`)
+- **IATA AIDM 24.1 / NDC 21.3 interop**: `@otaip/aidm-xml` (XXE-safe bidirectional XML ↔ JSON) + `reconcilePnrWithOrder` in `@otaip/core`
+- **Money-path readiness**: 8/8 default-enforced platform criteria in [docs/engineering/PRODUCTION_DOD_SCORECARD.md](docs/engineering/PRODUCTION_DOD_SCORECARD.md)
+- **Node.js 22 LTS & 24** compatibility (21 publishable `@otaip/*` packages)
 
 ## Phase 1 — Repository Hygiene, Node 22 LTS & OSS Governance
 
@@ -35,10 +36,10 @@ All travel domain rules must come from authoritative specifications and `docs/kn
 
 ## Phase 4 — Distribution Expansion & IATA ONE Order Interop
 
-- **Adapter Conformance Kit**: shared test harness validating search, price, guarded mutations, rate limiting, circuit breakers, reversal, and `OUTCOME_UNKNOWN` handling against sanitized HTTP fixtures
-- **New Distribution Adapters**: Travelport+, Verteil NDC, and Accelya (FLX) NDC built on `BaseAdapter` / `GuardedConnectAdapter`
-- **IATA AIDM 24.1 XML/JSON Interop**: bidirectional mapping between OTAIP JSON `Offer`/`Order` schemas and IATA AIDM 24.1 / NDC 21.3 XML envelopes, plus PNR-to-Order reconciliation helpers
-- **Categorized Domain Questions Index**: automated extraction of `// TODO: DOMAIN_QUESTION` markers into a browsable index grouped by domain area (`ATPCO`, `BSP`, `NDC`, `GDS`, `Lodging`) so industry contributors can submit answers via PRs or Discussions
+- **Adapter Conformance Kit** *(implemented)*: shared `runAdapterTck` harness and sanitized VCR HTTP fixture helpers in `packages/connect/src/tck/` validating search, price, guarded mutations, rate limiting, circuit breakers, reversal, `OUTCOME_UNKNOWN`, health checks, and optional `OrderOperations`
+- **New Distribution Adapters** *(implemented)*: Travelport+, Verteil NDC, and Accelya (FLX) NDC built on `BaseAdapter` / `GuardedConnectAdapter` and verified by the OTAIP TCK
+- **IATA AIDM 24.1 XML/JSON Interop** *(implemented)*: `@otaip/aidm-xml` providing XXE-safe bidirectional mapping between OTAIP JSON `Offer`/`Order` schemas and IATA AIDM 24.1 / NDC 21.3 XML envelopes, plus `reconcilePnrWithOrder` in `packages/core/src/orders/bridge.ts`
+- **Categorized Domain Questions Index** *(implemented)*: `scripts/extract-domain-questions.ts` (`pnpm gen:domain-questions`) extracts all 65 `TODO: DOMAIN_QUESTION` markers across `packages/` into [docs/DOMAIN_QUESTIONS.md](docs/DOMAIN_QUESTIONS.md) grouped by `ATPCO`, `BSP`, `NDC`, `GDS`, `Lodging`, and `Other`
 
 ## Contributing
 

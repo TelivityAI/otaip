@@ -1,0 +1,34 @@
+{
+  "name": "@otaip/aidm-xml",
+  "version": "0.7.4",
+  "description": "Bidirectional IATA AIDM 24.1 / NDC 21.3 XML and OTAIP JSON Offers & Orders interoperability (XXE-safe, zero-dependency XML codec)",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@otaip/core": "workspace:*"
+  },
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TelivityAI/otaip.git",
+    "directory": "packages/aidm-xml"
+  }
+}

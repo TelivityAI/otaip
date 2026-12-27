@@ -62,7 +62,13 @@ export {
 export type {
   BookingReference,
   OrderReference,
+  PnrOrderReconciliationResult,
+  PnrPassengerSnapshot,
+  PnrReconciliationSnapshot,
   PnrReference,
+  PnrSegmentSnapshot,
+  ReconciliationDiscrepancy,
+  ReconciliationDiscrepancyKind,
 } from './bridge.js';
 export {
   createOrderReference,
@@ -73,5 +79,6 @@ export {
   isPnrReference,
   orderToReference,
   pnrPassengerToOrderPassenger,
+  reconcilePnrWithOrder,
   supportsOrderModel,
 } from './bridge.js';

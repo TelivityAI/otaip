@@ -8,6 +8,7 @@ import {
   getBookingOwner,
   pnrPassengerToOrderPassenger,
   orderToReference,
+  reconcilePnrWithOrder,
   supportsOrderModel,
 } from '../bridge.js';
 import type { Order } from '../types.js';
@@ -146,5 +147,107 @@ describe('orderToReference', () => {
     expect(ref.type).toBe('order');
     expect(ref.orderId).toBe('ORD-001');
     expect(ref.owner).toBe('BA');
+  });
+});
+
+describe('reconcilePnrWithOrder', () => {
+  const baseOrder: Order = {
+    orderId: 'ORD-REC-1',
+    owner: 'BA',
+    status: 'ticketed',
+    orderItems: [
+      {
+        orderItemId: 'OI-1',
+        offerItemRef: 'OFF-ITEM-1',
+        status: 'ticketed',
+        price: { amount: '520.00', currencyCode: 'USD' },
+        services: [
+          {
+            serviceId: 'SVC-1',
+            type: 'flight',
+            flight: {
+              marketingCarrier: 'BA',
+              flightNumber: '0178',
+              origin: 'JFK',
+              destination: 'LHR',
+              departureDateTime: '2026-09-15T20:00:00Z',
+              arrivalDateTime: '2026-09-16T08:00:00Z',
+              durationMinutes: 420,
+            },
+          },
+        ],
+      },
+    ],
+    passengers: [
+      {
+        passengerId: 'PAX-1',
+        passengerType: 'ADT',
+        givenName: 'John',
+        surname: 'Tester',
+      },
+    ],
+    payments: [],
+    ticketDocuments: [
+      {
+        ticketNumber: '1251234567890',
+        documentType: 'ET',
+        passengerRef: 'PAX-1',
+        couponNumbers: [1],
+        issueDate: '2026-09-01',
+      },
+    ],
+    createdAt: '2026-09-01T12:00:00Z',
+    updatedAt: '2026-09-01T12:00:00Z',
+  };
+
+  it('matches equivalent PNR and Order (normalizing leading zeros & ticket dashes)', () => {
+    const result = reconcilePnrWithOrder(
+      {
+        recordLocator: 'ABC123',
+        airline: 'ba',
+        passengers: [{ firstName: 'JOHN', lastName: 'TESTER', passengerType: 'ADT' }],
+        segments: [
+          {
+            origin: 'JFK',
+            destination: 'LHR',
+            marketingCarrier: 'BA',
+            flightNumber: '178',
+            departureDateTime: '2026-09-15T20:00:00Z',
+          },
+        ],
+        ticketNumbers: ['125-1234567890'],
+      },
+      baseOrder,
+    );
+    expect(result.matched).toBe(true);
+    expect(result.discrepancies).toHaveLength(0);
+  });
+
+  it('reports owner, passenger, segment, and ticket discrepancies', () => {
+    const result = reconcilePnrWithOrder(
+      {
+        recordLocator: 'XYZ999',
+        airline: 'AF',
+        passengers: [{ firstName: 'Jane', lastName: 'Other', passengerType: 'CHD' }],
+        segments: [
+          {
+            origin: 'JFK',
+            destination: 'CDG',
+            marketingCarrier: 'AF',
+            flightNumber: '7',
+            departureDateTime: '2026-09-15T19:00:00Z',
+          },
+        ],
+        ticketNumbers: ['057-0000000001'],
+      },
+      baseOrder,
+    );
+    expect(result.matched).toBe(false);
+    const kinds = result.discrepancies.map((d) => d.kind);
+    expect(kinds).toContain('owner_mismatch');
+    expect(kinds).toContain('passenger_name_mismatch');
+    expect(kinds).toContain('segment_mismatch');
+    expect(kinds).toContain('ticket_missing_in_order');
+    expect(kinds).toContain('ticket_missing_in_pnr');
   });
 });

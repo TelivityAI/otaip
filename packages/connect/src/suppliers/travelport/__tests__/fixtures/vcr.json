@@ -1,0 +1,227 @@
+{
+  "version": "1",
+  "supplierId": "travelport",
+  "sanitized": true,
+  "description": "Sanitized Travelport+ JSON Air API v11 VCR fixtures for OTAIP TCK",
+  "interactions": [
+    {
+      "name": "oauth_token",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/oauth/oauth20/token",
+        "body": { "grant_type": "password", "client_secret": "[REDACTED]" }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "access_token": "[REDACTED]",
+          "token_type": "Bearer",
+          "expires_in": 3600
+        }
+      }
+    },
+    {
+      "name": "search_catalog",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/air/catalog/search/catalogproductofferings"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "CatalogProductOfferingsResponse": {
+            "CatalogProductOfferings": {
+              "CatalogProductOffering": [
+                {
+                  "id": "CPO-1",
+                  "ProductBrandOptions": [
+                    {
+                      "flightRefs": ["F1"],
+                      "ProductBrandOffering": [
+                        {
+                          "Identifier": { "value": "tp-offer-1" },
+                          "BestCombinablePrice": {
+                            "Base": "420.00",
+                            "TotalTaxes": "115.25",
+                            "TotalPrice": "535.25",
+                            "CurrencyCode": { "value": "USD" },
+                            "PriceBreakdown": [
+                              {
+                                "PassengerTypeCode": "ADT",
+                                "quantity": 1,
+                                "Amount": {
+                                  "Base": "420.00",
+                                  "TotalTaxes": "115.25",
+                                  "Total": "535.25",
+                                  "CurrencyCode": { "value": "USD" }
+                                }
+                              }
+                            ]
+                          },
+                          "Product": [
+                            {
+                              "FlightSegment": [
+                                {
+                                  "flightRef": "F1",
+                                  "classOfService": "Q",
+                                  "cabin": "Economy",
+                                  "fareBasisCode": "QLXUS"
+                                }
+                              ]
+                            }
+                          ],
+                          "TermsAndConditions": {
+                            "validatingCarrier": "UA",
+                            "refundable": false,
+                            "changeable": true,
+                            "baggageAllowance": "1PC",
+                            "expiryDate": "2026-09-10T23:59:59Z"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "ReferenceList": [
+              {
+                "@type": "ReferenceListFlight",
+                "Flight": [
+                  {
+                    "id": "F1",
+                    "carrier": "UA",
+                    "number": "14",
+                    "equipment": "763",
+                    "Departure": { "location": "JFK", "date": "2026-09-15", "time": "18:30:00" },
+                    "Arrival": { "location": "LHR", "date": "2026-09-16", "time": "06:45:00" },
+                    "duration": "PT7H15M",
+                    "stops": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "price_offer",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/air/price/offers/buildfromcatalogproductofferings"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "OfferListResponse": {
+            "OfferID": [
+              {
+                "id": "tp-offer-1",
+                "Price": {
+                  "Base": "420.00",
+                  "TotalTaxes": "115.25",
+                  "TotalPrice": "535.25",
+                  "CurrencyCode": { "value": "USD" }
+                },
+                "PriceChanged": false,
+                "TermsAndConditionsFull": [{ "refundable": false, "changeable": true }]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "create_reservation",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/air/book/reservation/reservations"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ReservationResponse": {
+            "Reservation": {
+              "Identifier": { "value": "TP8XYZ" },
+              "Receipt": [{ "Confirmation": { "Locator": { "value": "TP8XYZ" } } }],
+              "Offer": [
+                {
+                  "Price": { "TotalPrice": "535.25", "CurrencyCode": { "value": "USD" } }
+                }
+              ],
+              "Traveler": [
+                {
+                  "PassengerTypeCode": "ADT",
+                  "gender": "Male",
+                  "PersonName": { "Given": "Alex", "Surname": "Tester" },
+                  "birthDate": "1990-01-15"
+                }
+              ],
+              "status": "held"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "retrieve_reservation",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/air/book/reservation/reservations/"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ReservationResponse": {
+            "Reservation": {
+              "Identifier": { "value": "TP8XYZ" },
+              "Receipt": [{ "Confirmation": { "Locator": { "value": "TP8XYZ" } } }],
+              "Offer": [
+                {
+                  "Price": { "TotalPrice": "535.25", "CurrencyCode": { "value": "USD" } }
+                }
+              ],
+              "status": "held"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "issue_ticket",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/air/ticket/tickets"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ReservationResponse": {
+            "Reservation": {
+              "Identifier": { "value": "TP8XYZ" },
+              "Ticket": [{ "ticketNumber": "016-1234567890" }],
+              "Offer": [
+                {
+                  "Price": { "TotalPrice": "535.25", "CurrencyCode": { "value": "USD" } }
+                }
+              ],
+              "status": "ticketed"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "cancel_reservation",
+      "request": {
+        "method": "DELETE",
+        "urlIncludes": "/air/book/reservation/reservations/"
+      },
+      "response": {
+        "status": 200,
+        "body": { "status": "cancelled" }
+      }
+    }
+  ]
+}

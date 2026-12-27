@@ -21,6 +21,7 @@ export default defineConfig({
       '@otaip/adapter-hotelbeds': resolve(__dirname, 'packages/adapters/hotelbeds/src/index.ts'),
       '@otaip/persistence-postgres': resolve(__dirname, 'packages/persistence-postgres/src/index.ts'),
       '@otaip/persistence-redis': resolve(__dirname, 'packages/persistence-redis/src/index.ts'),
+      '@otaip/aidm-xml': resolve(__dirname, 'packages/aidm-xml/src/index.ts'),
       '@otaip/evals': resolve(__dirname, 'packages/evals/src/index.ts'),
       '@otaip/ota-example': resolve(__dirname, 'examples/ota/src/server.ts'),
     },
