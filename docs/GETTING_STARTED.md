@@ -10,7 +10,7 @@ This guide walks you through installing OTAIP, running your first agent, and wir
 ## Install and verify
 
 ```bash
-git clone https://github.com/telivity-otaip/otaip.git
+git clone https://github.com/TelivityAI/otaip.git
 cd otaip
 pnpm install
 

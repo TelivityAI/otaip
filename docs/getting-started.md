@@ -15,7 +15,7 @@ pnpm --version   # 10.x.x
 ## 1. Clone and Install
 
 ```bash
-git clone https://github.com/telivity-otaip/otaip.git
+git clone https://github.com/TelivityAI/otaip.git
 cd otaip
 pnpm install --frozen-lockfile
 ```

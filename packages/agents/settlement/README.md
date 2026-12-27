@@ -2,7 +2,7 @@
 
 OTAIP Stage 6 agents -- refund processing, ADM prevention.
 
-> Part of [OTAIP](https://github.com/telivity-otaip/otaip) -- the Open Travel AI Platform.
+> Part of [OTAIP](https://github.com/TelivityAI/otaip) -- the Open Travel AI Platform.
 
 ## Installation
 
@@ -12,7 +12,7 @@ npm install @otaip/agents-settlement
 
 ## Documentation
 
-See the [main repository README](https://github.com/telivity-otaip/otaip#readme) for full documentation.
+See the [main repository README](https://github.com/TelivityAI/otaip#readme) for full documentation.
 
 ## License
 

@@ -8,7 +8,7 @@ Telivity Connect (`@otaip/connect`) is a universal supplier adapter framework th
 
 ```bash
 # Clone and install
-git clone https://github.com/telivity-otaip/otaip.git
+git clone https://github.com/TelivityAI/otaip.git
 cd otaip
 pnpm install
 

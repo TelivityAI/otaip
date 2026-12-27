@@ -2,7 +2,7 @@
 
 OTAIP distribution adapter for the Hotelbeds APItude bedbank (Hotels API).
 
-> Part of [OTAIP](https://github.com/telivity-otaip/otaip) — the Open Travel AI Platform.
+> Part of [OTAIP](https://github.com/TelivityAI/otaip) — the Open Travel AI Platform.
 
 ## Installation
 

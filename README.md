@@ -9,8 +9,8 @@ pnpm add @otaip/core @otaip/agents-booking @otaip/connect
 ```
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![CI](https://github.com/telivity-otaip/otaip/actions/workflows/ci.yml/badge.svg)](https://github.com/telivity-otaip/otaip/actions)
-[![Tests](https://img.shields.io/badge/tests-3342%20passing-brightgreen)](https://github.com/telivity-otaip/otaip/actions)
+[![CI](https://github.com/TelivityAI/otaip/actions/workflows/ci.yml/badge.svg)](https://github.com/TelivityAI/otaip/actions)
+[![Tests](https://img.shields.io/badge/tests-3342%20passing-brightgreen)](https://github.com/TelivityAI/otaip/actions)
 
 ---
 
@@ -30,7 +30,7 @@ What you can build with this platform:
 ## Quick Start
 
 ```bash
-git clone https://github.com/telivity-otaip/otaip.git
+git clone https://github.com/TelivityAI/otaip.git
 cd otaip
 pnpm install --frozen-lockfile
 pnpm run data:download       # one-time: airport reference data

@@ -6,7 +6,7 @@
   "homepage": "https://telivity.app",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/telivity-otaip/otaip.git"
+    "url": "git+https://github.com/TelivityAI/otaip.git"
   },
   "license": "Apache-2.0",
   "engines": {
