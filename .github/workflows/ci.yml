@@ -57,6 +57,9 @@ jobs:
       - name: Verify agent manifest is up to date
         run: pnpm gen:manifest --check
 
+      - name: Verify domain questions index is up to date
+        run: pnpm gen:domain-questions --check
+
       - name: Type check
         run: pnpm run typecheck
 
