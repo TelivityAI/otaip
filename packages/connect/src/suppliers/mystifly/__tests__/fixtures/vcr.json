@@ -1,0 +1,193 @@
+{
+  "version": "1",
+  "supplierId": "mystifly",
+  "sanitized": true,
+  "description": "Sanitized Mystifly (MyFareBox) REST/JSON VCR fixtures for OTAIP TCK",
+  "interactions": [
+    {
+      "name": "session_create",
+      "request": { "method": "POST", "urlIncludes": "/v1/Auth/SessionCreate" },
+      "response": {
+        "status": 200,
+        "body": {
+          "Success": true,
+          "Data": { "SessionId": "[REDACTED]", "ExpiresIn": 900 }
+        }
+      }
+    },
+    {
+      "name": "search_flight",
+      "request": { "method": "POST", "urlIncludes": "/v1/Search/Flight" },
+      "response": {
+        "status": 200,
+        "body": {
+          "Success": true,
+          "Data": {
+            "PricedItineraries": [
+              {
+                "FareSourceCode": "mf-offer-1",
+                "ValidatingAirlineCode": "EK",
+                "BaggageAllowance": "30KG",
+                "TicketTimeLimit": "2026-09-10T23:59:00Z",
+                "OriginDestinationOptions": [
+                  {
+                    "FlightSegments": [
+                      {
+                        "DepartureAirportLocationCode": "JFK",
+                        "ArrivalAirportLocationCode": "LHR",
+                        "MarketingAirlineCode": "BA",
+                        "FlightNumber": "178",
+                        "DepartureDateTime": "2026-09-15T08:00:00Z",
+                        "ArrivalDateTime": "2026-09-15T20:05:00Z",
+                        "JourneyDuration": 425,
+                        "CabinClassCode": "Y",
+                        "ResBookDesigCode": "V",
+                        "FareBasisCode": "VNNUS",
+                        "Equipment": "77W",
+                        "StopQuantity": 0
+                      }
+                    ]
+                  }
+                ],
+                "AirItineraryPricingInfo": {
+                  "FareType": "Private",
+                  "ItinTotalFare": {
+                    "BaseFare": { "Amount": "390.00", "CurrencyCode": "USD" },
+                    "TotalTax": { "Amount": "125.50", "CurrencyCode": "USD" },
+                    "TotalFare": { "Amount": "515.50", "CurrencyCode": "USD" }
+                  },
+                  "PTC_FareBreakdowns": [
+                    {
+                      "PassengerType": "ADT",
+                      "Quantity": 1,
+                      "BaseFare": { "Amount": "390.00", "CurrencyCode": "USD" },
+                      "TotalTax": { "Amount": "125.50", "CurrencyCode": "USD" },
+                      "TotalFare": { "Amount": "515.50", "CurrencyCode": "USD" }
+                    }
+                  ],
+                  "IsRefundable": false,
+                  "IsChangeable": true
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "revalidate_flight",
+      "request": { "method": "POST", "urlIncludes": "/v1/Revalidate/Flight" },
+      "response": {
+        "status": 200,
+        "body": {
+          "Success": true,
+          "Data": {
+            "IsValid": true,
+            "FareSourceCode": "mf-offer-1",
+            "PriceChanged": false,
+            "AirItineraryPricingInfo": {
+              "ItinTotalFare": {
+                "BaseFare": { "Amount": "390.00", "CurrencyCode": "USD" },
+                "TotalTax": { "Amount": "125.50", "CurrencyCode": "USD" },
+                "TotalFare": { "Amount": "515.50", "CurrencyCode": "USD" }
+              },
+              "IsRefundable": false,
+              "IsChangeable": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "book_flight",
+      "request": { "method": "POST", "urlIncludes": "/v1/Book/Flight" },
+      "response": {
+        "status": 200,
+        "body": {
+          "Success": true,
+          "Data": {
+            "UniqueID": "MF-BK-1001",
+            "Status": "Booked",
+            "TktTimeLimit": "2026-09-10T23:59:00Z",
+            "TotalFare": { "Amount": "515.50", "CurrencyCode": "USD" }
+          }
+        }
+      }
+    },
+    {
+      "name": "order_ticket",
+      "request": { "method": "POST", "urlIncludes": "/v1/OrderTicket/Flight" },
+      "response": {
+        "status": 200,
+        "body": {
+          "Success": true,
+          "Data": {
+            "TravelItinerary": {
+              "UniqueID": "MF-BK-1001",
+              "MFRef": "MFREF1",
+              "AirlinePNR": "ABC123",
+              "BookingStatus": "Ticketed",
+              "TicketNumbers": ["125-1234567890"],
+              "TotalFare": { "Amount": "515.50", "CurrencyCode": "USD" },
+              "OriginDestinationOptions": [],
+              "PassengerInfos": [
+                {
+                  "PassengerType": "ADT",
+                  "Gender": "M",
+                  "GivenName": "Alex",
+                  "Surname": "Tester",
+                  "DateOfBirth": "1990-01-15"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "trip_details",
+      "request": { "method": "GET", "urlIncludes": "/v1/TripDetails/" },
+      "response": {
+        "status": 200,
+        "body": {
+          "Success": true,
+          "Data": {
+            "TravelItinerary": {
+              "UniqueID": "MF-BK-1001",
+              "MFRef": "MFREF1",
+              "AirlinePNR": "ABC123",
+              "BookingStatus": "Ticketed",
+              "TicketNumbers": ["125-1234567890"],
+              "TotalFare": { "Amount": "515.50", "CurrencyCode": "USD" },
+              "OriginDestinationOptions": [],
+              "PassengerInfos": [
+                {
+                  "PassengerType": "ADT",
+                  "Gender": "M",
+                  "GivenName": "Alex",
+                  "Surname": "Tester",
+                  "DateOfBirth": "1990-01-15"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "cancel_flight",
+      "request": { "method": "POST", "urlIncludes": "/v1/Cancel/Flight" },
+      "response": {
+        "status": 200,
+        "body": {
+          "Success": true,
+          "Data": {
+            "UniqueID": "MF-BK-1001",
+            "Status": "Cancelled",
+            "Message": "Mystifly booking MF-BK-1001 cancelled"
+          }
+        }
+      }
+    }
+  ]
+}
