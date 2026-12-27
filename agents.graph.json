@@ -441,7 +441,7 @@
       "stage": "reconciliation",
       "version": "0.2.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/reconciliation/src/bsp-reconciliation/index.ts"
     },
     {
@@ -450,7 +450,7 @@
       "stage": "reconciliation",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/reconciliation/src/arc-reconciliation/index.ts"
     },
     {
@@ -459,7 +459,7 @@
       "stage": "reconciliation",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/reconciliation/src/commission-management/index.ts"
     },
     {
@@ -468,7 +468,7 @@
       "stage": "reconciliation",
       "version": "0.0.0",
       "contract_status": "stub",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/reconciliation/src/interline-settlement/index.ts"
     },
     {
@@ -477,7 +477,7 @@
       "stage": "reconciliation",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/reconciliation/src/financial-reporting/index.ts"
     },
     {
@@ -486,7 +486,7 @@
       "stage": "reconciliation",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents/reconciliation/src/revenue-accounting/index.ts"
     },
     {
@@ -495,7 +495,7 @@
       "stage": "tmc",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents-tmc/src/traveler-profile/index.ts"
     },
     {
@@ -504,7 +504,7 @@
       "stage": "tmc",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents-tmc/src/corporate-account/index.ts"
     },
     {
@@ -513,7 +513,7 @@
       "stage": "tmc",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents-tmc/src/mid-office/index.ts"
     },
     {
@@ -522,7 +522,7 @@
       "stage": "tmc",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents-tmc/src/reporting/index.ts"
     },
     {
@@ -531,7 +531,7 @@
       "stage": "tmc",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
+      "has_contract": true,
       "source_path": "packages/agents-tmc/src/duty-of-care/index.ts"
     },
     {

@@ -1,7 +1,7 @@
 {
   "generated_by": "scripts/generate-manifest.ts",
   "total": 77,
-  "with_contract": 37,
+  "with_contract": 48,
   "agents": [
     {
       "id": "0.1",
@@ -9822,8 +9822,92 @@
       "stage": "reconciliation",
       "version": "0.2.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/reconciliation/src/bsp-reconciliation/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/reconciliation/src/bsp-reconciliation/index.ts",
+      "action_type": "query",
+      "description": "Reconcile agency sales records against multi-currency BSP HOT files (DISH Rev 23).",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "agency_records": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "hot_records": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "billing_period": {
+            "type": "string",
+            "minLength": 1
+          },
+          "remittance_deadline": {
+            "type": "string"
+          },
+          "min_threshold": {
+            "type": "string"
+          },
+          "threshold_currency": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3
+          },
+          "current_datetime": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "agency_records",
+          "hot_records",
+          "billing_period"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "discrepancies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "summary": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "passed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "discrepancies",
+          "summary",
+          "passed"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "7.2",
@@ -9831,8 +9915,104 @@
       "stage": "reconciliation",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/reconciliation/src/arc-reconciliation/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/reconciliation/src/arc-reconciliation/index.ts",
+      "action_type": "query",
+      "description": "Reconcile agency sales records against ARC IAR weekly settlement reports.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "agency_records": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "iar_records": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "settlement_week": {
+            "type": "string",
+            "minLength": 1
+          },
+          "contracts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "min_threshold": {
+            "type": "string"
+          },
+          "threshold_currency": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3
+          },
+          "adm_dispute_window_days": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "current_datetime": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "agency_records",
+          "iar_records",
+          "settlement_week"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "discrepancies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "summary": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "passed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "discrepancies",
+          "summary",
+          "passed"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "7.3",
@@ -9840,8 +10020,148 @@
       "stage": "reconciliation",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/reconciliation/src/commission-management/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/reconciliation/src/commission-management/index.ts",
+      "action_type": "mutation_reversible",
+      "description": "Manage airline commission agreements, rate validation, and backend incentives.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "registerAgreement",
+              "getRate",
+              "validateCommission",
+              "calculateIncentive",
+              "listAgreements"
+            ]
+          },
+          "agreement": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "airline": {
+            "type": "string"
+          },
+          "fareBasis": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "ticketDate": {
+            "type": "string"
+          },
+          "ticketNumber": {
+            "type": "string"
+          },
+          "claimedCommission": {
+            "type": "string"
+          },
+          "fareAmount": {
+            "type": "string"
+          },
+          "period": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          },
+          "tickets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fareAmount": {
+                  "type": "string"
+                },
+                "ticketDate": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "fareAmount",
+                "ticketDate"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "filter": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "agreement": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "agreements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "rate": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "validation": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "incentive": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
     },
     {
       "id": "7.4",
@@ -9849,8 +10169,26 @@
       "stage": "reconciliation",
       "version": "0.0.0",
       "contract_status": "stub",
-      "has_contract": false,
-      "source_path": "packages/agents/reconciliation/src/interline-settlement/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/reconciliation/src/interline-settlement/index.ts",
+      "action_type": "query",
+      "description": "Interline prorate settlement and SIS billing (stub pending domain input).",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      }
     },
     {
       "id": "7.5",
@@ -9858,8 +10196,106 @@
       "stage": "reconciliation",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/reconciliation/src/financial-reporting/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/reconciliation/src/financial-reporting/index.ts",
+      "action_type": "query",
+      "description": "Generate financial margin, revenue, commission, and settlement summary reports.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "REVENUE_BY_ROUTE",
+                  "REVENUE_BY_AGENT",
+                  "REVENUE_BY_CORPORATE_CLIENT",
+                  "MARGIN_ANALYSIS",
+                  "COST_TRACKING",
+                  "COMMISSION_SUMMARY",
+                  "SPEND_BY_SUPPLIER",
+                  "UNUSED_TICKETS_VALUE",
+                  "SETTLEMENT_SUMMARY"
+                ]
+              },
+              "period": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "string"
+                  },
+                  "to": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "from",
+                  "to"
+                ],
+                "additionalProperties": false
+              },
+              "filters": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "groupBy": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "records": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                }
+              },
+              "currency": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 3
+              }
+            },
+            "required": [
+              "type",
+              "period",
+              "records"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "report": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "report"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "7.6",
@@ -9867,8 +10303,104 @@
       "stage": "reconciliation",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents/reconciliation/src/revenue-accounting/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents/reconciliation/src/revenue-accounting/index.ts",
+      "action_type": "mutation_irreversible",
+      "description": "Record coupon lifts, recognize airline revenue, and report deferred revenue.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "recordLift",
+              "recognizeRevenue",
+              "getUpliftReport",
+              "getDeferredRevenue",
+              "recordVoid",
+              "recordRefund"
+            ]
+          },
+          "coupon": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "flightRef": {
+            "type": "string"
+          },
+          "period": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          },
+          "ticketNumber": {
+            "type": "string"
+          },
+          "refundAmount": {
+            "type": "string"
+          },
+          "currentDate": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "lift": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "recognition": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "uplift": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "deferred": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
     },
     {
       "id": "8.1",
@@ -9876,8 +10408,96 @@
       "stage": "tmc",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents-tmc/src/traveler-profile/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents-tmc/src/traveler-profile/index.ts",
+      "action_type": "mutation_reversible",
+      "description": "Manage traveler profiles, documents, preferences, loyalty programs, and SSR injection.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "get",
+              "create",
+              "update",
+              "apply_to_pnr",
+              "search"
+            ]
+          },
+          "traveler_id": {
+            "type": "string"
+          },
+          "profile_data": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "pnr_segments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "search_query": {
+            "type": "string"
+          },
+          "current_date": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "profile": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "profiles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "ssr_injections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "passport_expiry_warning": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
     },
     {
       "id": "8.2",
@@ -9885,8 +10505,122 @@
       "stage": "tmc",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents-tmc/src/corporate-account/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents-tmc/src/corporate-account/index.ts",
+      "action_type": "mutation_reversible",
+      "description": "Manage corporate travel accounts, policies, negotiated fares, and booking compliance.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "get_account",
+              "create_account",
+              "update_account",
+              "validate_booking",
+              "get_policy",
+              "list_accounts",
+              "get_preferred_suppliers"
+            ]
+          },
+          "account_id": {
+            "type": "string"
+          },
+          "account_data": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "booking": {
+            "type": "object",
+            "properties": {
+              "segments": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                }
+              },
+              "fare_amount_usd": {
+                "type": "string",
+                "minLength": 1
+              },
+              "airline": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 3
+              }
+            },
+            "required": [
+              "segments",
+              "fare_amount_usd",
+              "airline"
+            ],
+            "additionalProperties": false
+          },
+          "current_date": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "account": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "validation": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "policy": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "preferred_suppliers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
     },
     {
       "id": "8.3",
@@ -9894,8 +10628,92 @@
       "stage": "tmc",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents-tmc/src/mid-office/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents-tmc/src/mid-office/index.ts",
+      "action_type": "query",
+      "description": "Perform mid-office PNR quality checks, TTL monitoring, and ADM risk sweeps.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "trigger_type": {
+            "type": "string",
+            "enum": [
+              "scheduled_sweep",
+              "pnr_created",
+              "ticket_deadline_approaching",
+              "queue_pending",
+              "manual_review_request"
+            ]
+          },
+          "pnrs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "active_pnrs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "current_datetime": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "trigger_type",
+          "pnrs"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "total_pnrs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "action_required_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "urgent_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "results",
+          "total_pnrs",
+          "action_required_count",
+          "urgent_count"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "8.4",
@@ -9903,8 +10721,132 @@
       "stage": "tmc",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents-tmc/src/reporting/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents-tmc/src/reporting/index.ts",
+      "action_type": "query",
+      "description": "Aggregate corporate travel transactions into spend, compliance, and volume analytics.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "report_type": {
+            "type": "string",
+            "enum": [
+              "booking_volume",
+              "revenue_summary",
+              "top_routes",
+              "agent_productivity",
+              "policy_compliance",
+              "spend_by_traveler",
+              "spend_by_department",
+              "spend_by_supplier",
+              "unused_tickets"
+            ]
+          },
+          "date_from": {
+            "type": "string",
+            "minLength": 1
+          },
+          "date_to": {
+            "type": "string",
+            "minLength": 1
+          },
+          "filters": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "group_by": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "transactions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          }
+        },
+        "required": [
+          "report_type",
+          "date_from",
+          "date_to",
+          "transactions"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "report_type": {
+            "type": "string"
+          },
+          "period": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          },
+          "generated_at": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": [
+                "string",
+                "number"
+              ]
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              }
+            }
+          }
+        },
+        "required": [
+          "report_type",
+          "period",
+          "generated_at",
+          "summary",
+          "rows"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "id": "8.5",
@@ -9912,8 +10854,93 @@
       "stage": "tmc",
       "version": "0.1.0",
       "contract_status": "active",
-      "has_contract": false,
-      "source_path": "packages/agents-tmc/src/duty-of-care/index.ts"
+      "has_contract": true,
+      "source_path": "packages/agents-tmc/src/duty-of-care/index.ts",
+      "action_type": "mutation_reversible",
+      "description": "Locate travelers in transit, assess destination risk, and track incident accountability.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "locate_travelers",
+              "get_traveler_itinerary",
+              "assess_destination_risk",
+              "mark_accounted_for"
+            ]
+          },
+          "airport_code": {
+            "type": "string"
+          },
+          "country_code": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "window_hours": {
+            "type": "number"
+          },
+          "corporate_id": {
+            "type": "string"
+          },
+          "traveler_id": {
+            "type": "string"
+          },
+          "destination_country": {
+            "type": "string"
+          },
+          "incident_id": {
+            "type": "string"
+          },
+          "current_datetime": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "travelers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "itinerary": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "risk": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "accounted_for": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
     },
     {
       "id": "9.1",
