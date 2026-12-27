@@ -4,14 +4,43 @@
  */
 
 import type {
+  ActivitiesChannelCapability,
+  ActivityAdapter,
+  ActivityBookRequest,
+  ActivitySearchRequest,
+  CarBookRequest,
+  CarChannelCapability,
+  CarRentalAdapter,
+  CarSearchRequest,
   ChannelCapability,
+  CruiseAdapter,
+  CruiseBookRequest,
+  CruiseChannelCapability,
+  CruiseSearchRequest,
+  InsuranceAdapter,
+  InsuranceChannelCapability,
+  InsurancePurchaseRequest,
+  InsuranceQuoteRequest,
+  LodgingAdapter,
+  LodgingBookRequest,
+  LodgingChannelCapability,
+  LodgingSearchRequest,
   Offer,
   OrderChangeRequest,
   OrderOperations,
   OrderPassenger,
   OrderPayment,
+  RailAdapter,
+  RailBookRequest,
+  RailChannelCapability,
+  RailSearchRequest,
+  TransferAdapter,
+  TransferBookRequest,
+  TransfersChannelCapability,
+  TransferSearchRequest,
 } from '@otaip/core';
 import type { BaseAdapterResilienceConfig } from '../base-adapter.js';
+import type { PaymentProviderAdapter } from '../pipeline/payment-provider.js';
 import type {
   ConnectAdapter,
   CreateBookingInput,
@@ -71,7 +100,19 @@ export type TckCheckName =
   | 'circuit_breaker'
   | 'reversal_saga'
   | 'health_check'
-  | 'order_operations';
+  | 'order_operations'
+  | 'search_hotels'
+  | 'search_rail'
+  | 'search_cars'
+  | 'search_transfers'
+  | 'search_activities'
+  | 'search_sailings'
+  | 'quote_insurance'
+  | 'vertical_cancel'
+  | 'pci_token_only'
+  | 'payment_lifecycle'
+  | 'payment_idempotency'
+  | 'webhook_hmac';
 
 export interface TckCheckResult {
   readonly name: TckCheckName;
@@ -122,4 +163,79 @@ export interface AdapterTckConfig {
   readonly samplePassengers?: readonly OrderPassenger[];
   readonly samplePayment?: OrderPayment;
   readonly buildOrderChange?: (orderId: string) => OrderChangeRequest;
+}
+
+export interface VerticalTckBaseConfig {
+  readonly supplierId: string;
+  readonly fixture: VcrFixture;
+  /** Pattern matching unsafe mutation URLs for fault injection & wire counts. */
+  readonly mutationUrlPattern: RegExp;
+  /** Optional pattern matching auth token URLs kept healthy during 503 injection. */
+  readonly authUrlPattern?: RegExp;
+  readonly supportsCancel?: boolean;
+  readonly bookingId?: string;
+}
+
+export interface LodgingAdapterTckConfig extends VerticalTckBaseConfig {
+  readonly createAdapter: () => LodgingAdapter;
+  readonly capabilities?: LodgingChannelCapability;
+  readonly searchInput?: LodgingSearchRequest;
+  readonly bookingInput?: LodgingBookRequest;
+}
+
+export interface RailAdapterTckConfig extends VerticalTckBaseConfig {
+  readonly createAdapter: () => RailAdapter;
+  readonly capabilities?: RailChannelCapability;
+  readonly searchInput?: RailSearchRequest;
+  readonly bookingInput?: RailBookRequest;
+}
+
+export interface CarAdapterTckConfig extends VerticalTckBaseConfig {
+  readonly createAdapter: () => CarRentalAdapter;
+  readonly capabilities?: CarChannelCapability;
+  readonly searchInput?: CarSearchRequest;
+  readonly bookingInput?: CarBookRequest;
+}
+
+export interface TransferAdapterTckConfig extends VerticalTckBaseConfig {
+  readonly createAdapter: () => TransferAdapter;
+  readonly capabilities?: TransfersChannelCapability;
+  readonly searchInput?: TransferSearchRequest;
+  readonly bookingInput?: TransferBookRequest;
+}
+
+export interface ActivityAdapterTckConfig extends VerticalTckBaseConfig {
+  readonly createAdapter: () => ActivityAdapter;
+  readonly capabilities?: ActivitiesChannelCapability;
+  readonly searchInput?: ActivitySearchRequest;
+  readonly bookingInput?: ActivityBookRequest;
+}
+
+export interface CruiseAdapterTckConfig extends VerticalTckBaseConfig {
+  readonly createAdapter: () => CruiseAdapter;
+  readonly capabilities?: CruiseChannelCapability;
+  readonly searchInput?: CruiseSearchRequest;
+  readonly bookingInput?: CruiseBookRequest;
+}
+
+export interface InsuranceAdapterTckConfig extends VerticalTckBaseConfig {
+  readonly createAdapter: () => InsuranceAdapter;
+  readonly capabilities?: InsuranceChannelCapability;
+  readonly quoteInput?: InsuranceQuoteRequest;
+  readonly purchaseInput?: InsurancePurchaseRequest;
+}
+
+export interface PaymentProviderTckConfig {
+  readonly providerId: string;
+  readonly createProvider: () => PaymentProviderAdapter;
+  /** Optional VCR fixture for HTTP-backed PSP adapters. */
+  readonly fixture?: VcrFixture;
+  /** Optional mutation URL pattern for wire call count & 503 fault injection. */
+  readonly mutationUrlPattern?: RegExp;
+  /** Optional auth URL pattern kept healthy during 503 fault injection. */
+  readonly authUrlPattern?: RegExp;
+  /** Optional currency code used in lifecycle requests (defaults to 'USD'). */
+  readonly currency?: string;
+  /** Optional webhook signing secret (defaults to a test-only placeholder). */
+  readonly webhookSecret?: string;
 }

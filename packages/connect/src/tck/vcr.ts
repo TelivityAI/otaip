@@ -28,7 +28,41 @@ const SENSITIVE_HEADER_NAMES = new Set([
 ]);
 
 const SENSITIVE_BODY_KEY =
-  /^(client_?secret|password|access_?token|refresh_?token|api_?key|subscription_?key|secret|token|x_?signature|pan|card_?number|cvv|cvc|passport_?number|document_?number)$/i;
+  /^(client_?secret|password|access_?token|refresh_?token|api_?key|subscription_?key|secret|token|x_?signature|pan|card_?number|cvv|cvv2|cvc|cvc2|security_?code|track_?1|track_?2|passport_?number|document_?number|dob|date_?of_?birth)$/i;
+
+const XML_SENSITIVE_NAME_SOURCE =
+  '(?:[a-zA-Z0-9_-]+:)?(?:client_?secret|password|access_?token|refresh_?token|api_?key|subscription_?key|secret|token|signature|x_?signature|pan|card_?number|cvv|cvv2|cvc|cvc2|security_?code|track_?1|track_?2|passport_?number|document_?number|dob|date_?of_?birth)';
+
+const XML_SENSITIVE_ELEMENT_RE = new RegExp(
+  `(<(${XML_SENSITIVE_NAME_SOURCE})(?:\\s[^>]*)?>)([^<]*)(</\\2>)`,
+  'gi',
+);
+
+const XML_SENSITIVE_ATTR_DQ_RE = new RegExp(
+  `(\\b${XML_SENSITIVE_NAME_SOURCE}\\s*=\\s*")([^"]*)(")`,
+  'gi',
+);
+
+const XML_SENSITIVE_ATTR_SQ_RE = new RegExp(
+  `(\\b${XML_SENSITIVE_NAME_SOURCE}\\s*=\\s*')([^']*)(')`,
+  'gi',
+);
+
+function looksLikeXml(value: string): boolean {
+  const trimmed = value.trim();
+  return trimmed.startsWith('<') && trimmed.endsWith('>');
+}
+
+/**
+ * Redact sensitive element text and attribute values in XML payloads
+ * (SOAP / NDC / OTA XML fixtures) without external parser dependencies.
+ */
+export function sanitizeXml(xml: string): string {
+  return xml
+    .replace(XML_SENSITIVE_ELEMENT_RE, `$1${VCR_REDACTED}$4`)
+    .replace(XML_SENSITIVE_ATTR_DQ_RE, `$1${VCR_REDACTED}$3`)
+    .replace(XML_SENSITIVE_ATTR_SQ_RE, `$1${VCR_REDACTED}$3`);
+}
 
 /** Return a copy of HTTP headers with credential/session headers redacted. */
 export function sanitizeHeaders(
@@ -42,9 +76,10 @@ export function sanitizeHeaders(
   return clean;
 }
 
-/** Recursively redact credential and sensitive token/PII fields from JSON-like values. */
+/** Recursively redact credential and sensitive token/PII/PCI fields from JSON or XML values. */
 export function sanitizeBody(value: unknown): unknown {
   if (value === null || value === undefined) return value;
+  if (typeof value === 'string') return looksLikeXml(value) ? sanitizeXml(value) : value;
   if (Array.isArray(value)) return value.map(sanitizeBody);
   if (typeof value !== 'object') return value;
 
