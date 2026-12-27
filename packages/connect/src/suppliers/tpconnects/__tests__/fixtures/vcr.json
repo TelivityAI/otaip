@@ -1,0 +1,230 @@
+{
+  "version": "1",
+  "supplierId": "tpconnects",
+  "sanitized": true,
+  "description": "Sanitized TPConnects (Iris) NDC REST/JSON VCR fixtures for OTAIP TCK",
+  "interactions": [
+    {
+      "name": "oauth_token",
+      "request": { "method": "POST", "urlIncludes": "/oauth/token" },
+      "response": {
+        "status": 200,
+        "body": { "access_token": "[REDACTED]", "token_type": "Bearer", "expires_in": 3600 }
+      }
+    },
+    {
+      "name": "offers_shop",
+      "request": { "method": "POST", "urlIncludes": "/iris/v1/offers/shop" },
+      "response": {
+        "status": 200,
+        "body": {
+          "offers": [
+            {
+              "offerId": "tpc-offer-1",
+              "owner": "QR",
+              "expiresAt": "2026-09-10T12:00:00Z",
+              "totalPrice": { "value": "745.00", "currency": "USD" },
+              "refundable": false,
+              "changeable": true,
+              "baggageAllowance": "30KG",
+              "journeys": [
+                {
+                  "segments": [
+                    {
+                      "segmentId": "S1",
+                      "departure": { "airport": "LHR", "dateTime": "2026-09-15T15:05:00Z" },
+                      "arrival": { "airport": "DOH", "dateTime": "2026-09-15T23:55:00Z" },
+                      "marketingCarrier": "QR",
+                      "flightNumber": "4",
+                      "duration": "PT6H50M",
+                      "cabin": "economy",
+                      "bookingClass": "S",
+                      "fareBasisCode": "SJR4R",
+                      "equipment": "351",
+                      "stops": 0
+                    }
+                  ]
+                }
+              ],
+              "fares": [
+                {
+                  "passengerType": "ADT",
+                  "base": { "value": "590.00", "currency": "USD" },
+                  "taxes": { "value": "155.00", "currency": "USD" },
+                  "total": { "value": "745.00", "currency": "USD" },
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "offers_price",
+      "request": { "method": "POST", "urlIncludes": "/iris/v1/offers/price" },
+      "response": {
+        "status": 200,
+        "body": {
+          "offerId": "tpc-offer-1",
+          "owner": "QR",
+          "totalPrice": { "value": "745.00", "currency": "USD" },
+          "priceChanged": false,
+          "available": true,
+          "refundable": false,
+          "changeable": true
+        }
+      }
+    },
+    {
+      "name": "order_cancel",
+      "request": { "method": "POST", "urlIncludes": "/cancel" },
+      "response": {
+        "status": 200,
+        "body": {
+          "orderId": "TPC-ORD-5001",
+          "owner": "QR",
+          "status": "cancelled",
+          "orderItems": [
+            {
+              "orderItemId": "TPC-OI-1",
+              "offerItemRef": "tpc-item-1",
+              "status": "cancelled",
+              "price": { "value": "745.00", "currency": "USD" },
+              "services": []
+            }
+          ],
+          "passengers": [
+            {
+              "passengerId": "PAX-1",
+              "passengerType": "ADT",
+              "givenName": "Alex",
+              "surname": "Tester"
+            }
+          ],
+          "ticketDocuments": []
+        }
+      }
+    },
+    {
+      "name": "order_change",
+      "request": { "method": "POST", "urlIncludes": "/change" },
+      "response": {
+        "status": 200,
+        "body": {
+          "orderId": "TPC-ORD-5001",
+          "owner": "QR",
+          "status": "confirmed",
+          "orderItems": [
+            {
+              "orderItemId": "TPC-OI-1",
+              "offerItemRef": "tpc-item-1",
+              "status": "confirmed",
+              "price": { "value": "745.00", "currency": "USD" },
+              "services": []
+            },
+            {
+              "orderItemId": "TPC-OI-BAG",
+              "offerItemRef": "added",
+              "status": "confirmed",
+              "price": { "value": "70.00", "currency": "USD" },
+              "services": [{ "serviceId": "SVC-BAG-1", "type": "baggage", "description": "Extra bag" }]
+            }
+          ],
+          "passengers": [
+            {
+              "passengerId": "PAX-1",
+              "passengerType": "ADT",
+              "givenName": "Alex",
+              "surname": "Tester"
+            }
+          ],
+          "ticketDocuments": []
+        }
+      }
+    },
+    {
+      "name": "order_create",
+      "request": { "method": "POST", "urlIncludes": "/iris/v1/orders" },
+      "response": {
+        "status": 200,
+        "body": {
+          "orderId": "TPC-ORD-5001",
+          "owner": "QR",
+          "status": "confirmed",
+          "orderItems": [
+            {
+              "orderItemId": "TPC-OI-1",
+              "offerItemRef": "tpc-item-1",
+              "status": "confirmed",
+              "price": { "value": "745.00", "currency": "USD" },
+              "services": [
+                {
+                  "serviceId": "SVC-1",
+                  "type": "flight",
+                  "flight": {
+                    "marketingCarrier": "QR",
+                    "flightNumber": "4",
+                    "origin": "LHR",
+                    "destination": "DOH",
+                    "departureDateTime": "2026-09-15T15:05:00Z",
+                    "arrivalDateTime": "2026-09-15T23:55:00Z",
+                    "durationMinutes": 410,
+                    "cabinClass": "economy"
+                  }
+                }
+              ]
+            }
+          ],
+          "passengers": [
+            {
+              "passengerId": "PAX-1",
+              "passengerType": "ADT",
+              "givenName": "Alex",
+              "surname": "Tester"
+            }
+          ],
+          "ticketDocuments": []
+        }
+      }
+    },
+    {
+      "name": "order_retrieve",
+      "request": { "method": "GET", "urlIncludes": "/iris/v1/orders/" },
+      "response": {
+        "status": 200,
+        "body": {
+          "orderId": "TPC-ORD-5001",
+          "owner": "QR",
+          "status": "confirmed",
+          "orderItems": [
+            {
+              "orderItemId": "TPC-OI-1",
+              "offerItemRef": "tpc-item-1",
+              "status": "confirmed",
+              "price": { "value": "745.00", "currency": "USD" },
+              "services": []
+            }
+          ],
+          "passengers": [
+            {
+              "passengerId": "PAX-1",
+              "passengerType": "ADT",
+              "givenName": "Alex",
+              "surname": "Tester"
+            }
+          ],
+          "ticketDocuments": []
+        }
+      }
+    },
+    {
+      "name": "health",
+      "request": { "method": "GET", "urlIncludes": "/iris/v1/health" },
+      "response": {
+        "status": 200,
+        "body": { "status": "ok" }
+      }
+    }
+  ]
+}
