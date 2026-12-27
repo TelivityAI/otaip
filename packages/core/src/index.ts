@@ -381,7 +381,13 @@ export type {
   OrderReference,
   OrderStatus,
   PassengerTypeCode,
+  PnrOrderReconciliationResult,
+  PnrPassengerSnapshot,
+  PnrReconciliationSnapshot,
   PnrReference,
+  PnrSegmentSnapshot,
+  ReconciliationDiscrepancy,
+  ReconciliationDiscrepancyKind,
   Service,
   ServiceType,
   TicketDocument,
@@ -396,6 +402,7 @@ export {
   isPnrReference,
   orderToReference,
   pnrPassengerToOrderPassenger,
+  reconcilePnrWithOrder,
   supportsOrderModel,
 } from './orders/index.js';
 export {

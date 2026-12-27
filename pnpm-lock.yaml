@@ -398,6 +398,12 @@ importers:
         specifier: ^4.6.6
         version: 4.6.7
 
+  packages/aidm-xml:
+    dependencies:
+      '@otaip/core':
+        specifier: workspace:*
+        version: link:../core
+
   packages/cli:
     dependencies:
       '@otaip/adapter-duffel':
