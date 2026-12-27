@@ -91,6 +91,14 @@ export type { AmadeusConfig } from './suppliers/amadeus/config.js';
 export { TravelportAdapter } from './suppliers/travelport/index.js';
 export type { TravelportConfig } from './suppliers/travelport/config.js';
 
+/**
+ * @deprecated Prefer `createAdapter('verteil', config)` for application code.
+ * Raw class is for unit tests; live unsafe mutations require createAdapter/guardAdapter.
+ */
+export { VerteilAdapter } from './suppliers/verteil/index.js';
+export { VerteilOrderOperations } from './suppliers/verteil/order-operations.js';
+export type { VerteilConfig } from './suppliers/verteil/config.js';
+
 // Channel generators
 export { generateOpenAPISpec } from './channels/chatgpt/openapi-generator.js';
 export type { OpenAPIGeneratorConfig } from './channels/chatgpt/openapi-generator.js';
@@ -170,6 +178,7 @@ export type {
 export { amadeusCapabilities } from './suppliers/amadeus/capabilities.js';
 export { sabreCapabilities } from './suppliers/sabre/capabilities.js';
 export { travelportCapabilities } from './suppliers/travelport/capabilities.js';
+export { verteilCapabilities } from './suppliers/verteil/capabilities.js';
 export { navitaireCapabilities } from './suppliers/navitaire/capabilities.js';
 export { tripproCapabilities } from './suppliers/trippro/capabilities.js';
 export { haipCapabilities } from './suppliers/haip/capabilities.js';

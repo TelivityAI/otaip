@@ -1,0 +1,217 @@
+{
+  "version": "1",
+  "supplierId": "verteil",
+  "sanitized": true,
+  "description": "Sanitized Verteil NDC REST VCR fixtures for OTAIP TCK",
+  "interactions": [
+    {
+      "name": "oauth_token",
+      "request": { "method": "POST", "urlIncludes": "/oauth2/token" },
+      "response": {
+        "status": 200,
+        "body": { "access_token": "[REDACTED]", "token_type": "Bearer", "expires_in": 3600 }
+      }
+    },
+    {
+      "name": "air_shopping",
+      "request": { "method": "POST", "urlIncludes": "AirShopping" },
+      "response": {
+        "status": 200,
+        "body": {
+          "offers": [
+            {
+              "offerId": "vt-offer-1",
+              "owner": "AF",
+              "expiresAt": "2026-09-10T12:00:00Z",
+              "totalPrice": { "value": "610.40", "code": "USD" },
+              "refundable": false,
+              "changeable": true,
+              "baggageAllowance": "1PC",
+              "segments": [
+                {
+                  "segmentKey": "S1",
+                  "departure": { "airportCode": "JFK", "date": "2026-09-15", "time": "19:00:00" },
+                  "arrival": { "airportCode": "CDG", "date": "2026-09-16", "time": "08:30:00" },
+                  "marketingCarrier": { "airlineId": "AF", "flightNumber": "7" },
+                  "equipment": { "aircraftCode": "77W" },
+                  "classOfService": "V",
+                  "cabin": "economy",
+                  "fareBasisCode": "VFFUS",
+                  "duration": "PT7H30M",
+                  "stops": 0
+                }
+              ],
+              "fares": [
+                {
+                  "passengerType": "ADT",
+                  "base": { "value": "480.00", "code": "USD" },
+                  "taxes": { "value": "130.40", "code": "USD" },
+                  "total": { "value": "610.40", "code": "USD" },
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "offer_price",
+      "request": { "method": "POST", "urlIncludes": "OfferPrice" },
+      "response": {
+        "status": 200,
+        "body": {
+          "offerId": "vt-offer-1",
+          "owner": "AF",
+          "totalPrice": { "value": "610.40", "code": "USD" },
+          "priceChanged": false,
+          "available": true,
+          "refundable": false,
+          "changeable": true
+        }
+      }
+    },
+    {
+      "name": "order_create",
+      "request": { "method": "POST", "urlIncludes": "OrderCreate" },
+      "response": {
+        "status": 200,
+        "body": {
+          "orderId": "VT-ORD-1001",
+          "owner": "AF",
+          "status": "confirmed",
+          "orderItems": [
+            {
+              "orderItemId": "OI-1",
+              "offerItemRef": "vt-item-1",
+              "status": "confirmed",
+              "price": { "value": "610.40", "code": "USD" },
+              "services": [
+                {
+                  "serviceId": "SVC-1",
+                  "type": "flight",
+                  "flight": {
+                    "marketingCarrier": "AF",
+                    "flightNumber": "7",
+                    "origin": "JFK",
+                    "destination": "CDG",
+                    "departureDateTime": "2026-09-15T19:00:00Z",
+                    "arrivalDateTime": "2026-09-16T08:30:00Z",
+                    "durationMinutes": 450,
+                    "cabinClass": "economy"
+                  }
+                }
+              ]
+            }
+          ],
+          "passengers": [
+            {
+              "passengerId": "PAX-1",
+              "passengerType": "ADT",
+              "givenName": "Alex",
+              "surname": "Tester"
+            }
+          ],
+          "ticketDocuments": []
+        }
+      }
+    },
+    {
+      "name": "order_retrieve",
+      "request": { "method": "POST", "urlIncludes": "OrderRetrieve" },
+      "response": {
+        "status": 200,
+        "body": {
+          "orderId": "VT-ORD-1001",
+          "owner": "AF",
+          "status": "confirmed",
+          "orderItems": [
+            {
+              "orderItemId": "OI-1",
+              "offerItemRef": "vt-item-1",
+              "status": "confirmed",
+              "price": { "value": "610.40", "code": "USD" },
+              "services": []
+            }
+          ],
+          "passengers": [
+            {
+              "passengerId": "PAX-1",
+              "passengerType": "ADT",
+              "givenName": "Alex",
+              "surname": "Tester"
+            }
+          ],
+          "ticketDocuments": []
+        }
+      }
+    },
+    {
+      "name": "order_change",
+      "request": { "method": "POST", "urlIncludes": "OrderChange" },
+      "response": {
+        "status": 200,
+        "body": {
+          "orderId": "VT-ORD-1001",
+          "owner": "AF",
+          "status": "confirmed",
+          "orderItems": [
+            {
+              "orderItemId": "OI-1",
+              "offerItemRef": "vt-item-1",
+              "status": "confirmed",
+              "price": { "value": "610.40", "code": "USD" },
+              "services": []
+            },
+            {
+              "orderItemId": "OI-BAG-1",
+              "offerItemRef": "added",
+              "status": "confirmed",
+              "price": { "value": "65.00", "code": "USD" },
+              "services": [{ "serviceId": "SVC-BAG-1", "type": "baggage", "description": "Checked bag 23kg" }]
+            }
+          ],
+          "passengers": [
+            {
+              "passengerId": "PAX-1",
+              "passengerType": "ADT",
+              "givenName": "Alex",
+              "surname": "Tester"
+            }
+          ],
+          "ticketDocuments": []
+        }
+      }
+    },
+    {
+      "name": "order_cancel",
+      "request": { "method": "POST", "urlIncludes": "OrderCancel" },
+      "response": {
+        "status": 200,
+        "body": {
+          "orderId": "VT-ORD-1001",
+          "owner": "AF",
+          "status": "cancelled",
+          "orderItems": [
+            {
+              "orderItemId": "OI-1",
+              "offerItemRef": "vt-item-1",
+              "status": "cancelled",
+              "price": { "value": "610.40", "code": "USD" },
+              "services": []
+            }
+          ],
+          "passengers": [
+            {
+              "passengerId": "PAX-1",
+              "passengerType": "ADT",
+              "givenName": "Alex",
+              "surname": "Tester"
+            }
+          ],
+          "ticketDocuments": []
+        }
+      }
+    }
+  ]
+}
