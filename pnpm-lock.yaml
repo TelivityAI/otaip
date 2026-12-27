@@ -420,6 +420,24 @@ importers:
         specifier: ^1.0.21
         version: 1.0.21
 
+  packages/evals:
+    dependencies:
+      '@otaip/agents-exchange':
+        specifier: workspace:*
+        version: link:../agents/exchange
+      '@otaip/agents-settlement':
+        specifier: workspace:*
+        version: link:../agents/settlement
+      '@otaip/agents-ticketing':
+        specifier: workspace:*
+        version: link:../agents/ticketing
+      '@otaip/core':
+        specifier: workspace:*
+        version: link:../core
+      zod:
+        specifier: ^4.6.6
+        version: 4.6.7
+
   packages/integration:
     dependencies:
       '@otaip/adapter-duffel':

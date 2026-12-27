@@ -65,3 +65,6 @@ jobs:
 
       - name: Test
         run: pnpm run test
+
+      - name: Hallucination benchmark smoke suite
+        run: pnpm --filter @otaip/evals run bench:smoke

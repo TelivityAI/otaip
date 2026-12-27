@@ -1,0 +1,40 @@
+{
+  "name": "@otaip/evals",
+  "version": "0.7.4",
+  "description": "OTAIP Travel AI Hallucination Benchmark — deterministic evaluation harness comparing raw tool-calling against the 6-gate PipelineOrchestrator",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts src/cli.ts --format esm --dts --clean",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist",
+    "bench": "tsx src/cli.ts --mode full --format both",
+    "bench:smoke": "tsx src/cli.ts --mode smoke --format markdown"
+  },
+  "dependencies": {
+    "@otaip/core": "workspace:*",
+    "@otaip/agents-ticketing": "workspace:*",
+    "@otaip/agents-exchange": "workspace:*",
+    "@otaip/agents-settlement": "workspace:*",
+    "zod": "^4.6.6"
+  },
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TelivityAI/otaip.git",
+    "directory": "packages/evals"
+  }
+}
