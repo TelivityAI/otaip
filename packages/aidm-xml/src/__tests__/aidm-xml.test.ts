@@ -216,4 +216,18 @@ describe('parseXmlSafe security guards', () => {
     const pi = '<root><?xml-stylesheet type="text/xsl" href="evil.xsl"?></root>';
     expect(() => parseXmlSafe(pi)).toThrow(AidmXmlError);
   });
+
+  it('decodes repeated unclosed ampersands in linear time without backtracking', () => {
+    const pathological = '&' + '&!'.repeat(20_000) + ' ;';
+    const xml = `<root>${pathological}</root>`;
+    const start = Date.now();
+    const el = parseXmlSafe(xml);
+    expect(el.text).toBe(pathological);
+    expect(Date.now() - start).toBeLessThan(1_000);
+  });
+
+  it('rejects long custom entity references', () => {
+    const longEntity = `<root>&${'a'.repeat(32)};</root>`;
+    expect(() => parseXmlSafe(longEntity)).toThrow(AidmXmlError);
+  });
 });

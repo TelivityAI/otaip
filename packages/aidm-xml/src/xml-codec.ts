@@ -52,32 +52,80 @@ function validateXmlName(name: string): boolean {
   return /^[A-Za-z_][A-Za-z0-9_.:-]*$/.test(name);
 }
 
-/** Decode only the 5 XML predefined entities and safe numeric character references. */
+/** Decode only the 5 XML predefined entities and safe numeric character references in O(n) time. */
 export function decodeXmlText(raw: string): string {
-  return raw.replace(/&([^;\s]+);/g, (_match, entity: string) => {
+  if (!raw.includes('&')) return raw;
+
+  const out: string[] = [];
+  let cursor = 0;
+
+  while (cursor < raw.length) {
+    const amp = raw.indexOf('&', cursor);
+    if (amp === -1) {
+      out.push(raw.slice(cursor));
+      break;
+    }
+    if (amp > cursor) {
+      out.push(raw.slice(cursor, amp));
+    }
+
+    let end = -1;
+    let i = amp + 1;
+    while (i < raw.length) {
+      const ch = raw.charCodeAt(i);
+      if (ch === 0x3b /* ; */) {
+        end = i;
+        break;
+      }
+      if (ch === 0x26 /* & */ || ch === 0x20 || ch === 0x09 || ch === 0x0a || ch === 0x0d) {
+        break;
+      }
+      i++;
+    }
+
+    if (end === -1) {
+      out.push(raw.slice(amp, i));
+      cursor = i;
+      continue;
+    }
+
+    const entity = raw.slice(amp + 1, end);
+    if (entity.length === 0) {
+      out.push('&;');
+      cursor = end + 1;
+      continue;
+    }
+
     if (entity.startsWith('#x') || entity.startsWith('#X')) {
       const code = Number.parseInt(entity.slice(2), 16);
       if (!Number.isInteger(code) || code <= 0 || code > 0x10ffff) {
         throw new AidmXmlError('MALFORMED_XML', `Invalid hex character reference '&${entity};'`);
       }
-      return String.fromCodePoint(code);
-    }
-    if (entity.startsWith('#')) {
+      out.push(String.fromCodePoint(code));
+    } else if (entity.startsWith('#')) {
       const code = Number.parseInt(entity.slice(1), 10);
       if (!Number.isInteger(code) || code <= 0 || code > 0x10ffff) {
-        throw new AidmXmlError('MALFORMED_XML', `Invalid decimal character reference '&${entity};'`);
+        throw new AidmXmlError(
+          'MALFORMED_XML',
+          `Invalid decimal character reference '&${entity};'`,
+        );
       }
-      return String.fromCodePoint(code);
+      out.push(String.fromCodePoint(code));
+    } else {
+      const resolved = PREDEFINED_ENTITIES[entity];
+      if (resolved === undefined) {
+        throw new AidmXmlError(
+          'ENTITY_EXPANSION',
+          `Forbidden entity reference '&${entity.slice(0, 32)};' — custom/external entities are rejected`,
+        );
+      }
+      out.push(resolved);
     }
-    const resolved = PREDEFINED_ENTITIES[entity];
-    if (resolved === undefined) {
-      throw new AidmXmlError(
-        'ENTITY_EXPANSION',
-        `Forbidden entity reference '&${entity};' — custom/external entities are rejected`,
-      );
-    }
-    return resolved;
-  });
+
+    cursor = end + 1;
+  }
+
+  return out.join('');
 }
 
 /** Escape special XML characters for safe element text and attribute values. */
@@ -133,10 +181,7 @@ function parseAttributes(
     pos = skipWhitespace(input, eqPos + 1);
     const quote = input[pos];
     if (quote !== '"' && quote !== "'") {
-      throw new AidmXmlError(
-        'MALFORMED_XML',
-        `Expected quoted attribute value for '${attrName}'`,
-      );
+      throw new AidmXmlError('MALFORMED_XML', `Expected quoted attribute value for '${attrName}'`);
     }
     const closeQuote = input.indexOf(quote, pos + 1);
     if (closeQuote === -1) {
@@ -283,10 +328,7 @@ export function parseXmlSafe(xml: string, limits?: XmlParseLimits): XmlElement {
     const { attributes, nextPos, selfClosing } = parseAttributes(input, nameEnd);
     nodeCount += 1;
     if (nodeCount > maxNodes) {
-      throw new AidmXmlError(
-        'LIMIT_EXCEEDED',
-        `XML node count exceeded limit ${maxNodes}`,
-      );
+      throw new AidmXmlError('LIMIT_EXCEEDED', `XML node count exceeded limit ${maxNodes}`);
     }
 
     const { prefix, localName } = splitName(name);
@@ -311,10 +353,7 @@ export function parseXmlSafe(xml: string, limits?: XmlParseLimits): XmlElement {
     if (!selfClosing) {
       stack.push(el);
       if (stack.length > maxDepth) {
-        throw new AidmXmlError(
-          'LIMIT_EXCEEDED',
-          `XML nesting depth exceeded limit ${maxDepth}`,
-        );
+        throw new AidmXmlError('LIMIT_EXCEEDED', `XML nesting depth exceeded limit ${maxDepth}`);
       }
     }
 
