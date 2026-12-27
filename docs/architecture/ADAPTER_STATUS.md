@@ -41,7 +41,7 @@ Connect adapters implement real HTTP calls, request/response mapping, authentica
 ## Notes
 
 - All Connect and standalone adapters are tested against mock/sandbox fixtures (640 passing tests, 17 skipped across 7 adapters). Production validation requires your own credentials.
-- Both `@otaip/adapter-duffel` (`MockDuffelAdapter`) and `@otaip/adapter-hotelbeds` (`MockHotelbedsAdapter`) ship mock adapters for zero-key development and testing.
+- Both `@otaip/adapter-duffel` (`MockDuffelAdapter`) and `@otaip/adapter-hotelbeds` (`MockHotelbedsAdapter`) ship mock adapters for zero-key development and testing, and power `npx @otaip/cli demo` and the interactive Playground (`examples/ota` + `examples/platform-ui`).
 - Hotelbeds uses per-request `Api-key` + `X-Signature` (`SHA256(apiKey + secret + unixTimestamp)`) auth across Hotels, Activities, and Transfers APIs. The sandbox environment is capped at 50 requests/day.
 - Navitaire uses stateful sessions — the adapter manages session lifecycle automatically.
 - HAIP is hotel-only (PMS integration for property management) and implements `modifyBooking` in addition to search/book/cancel.

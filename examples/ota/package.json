@@ -14,14 +14,20 @@
     "@otaip/agents-reference": "workspace:*",
     "@otaip/agents-search": "workspace:*",
     "@otaip/agents-pricing": "workspace:*",
+    "@otaip/agents-booking": "workspace:*",
+    "@otaip/agents-ticketing": "workspace:*",
+    "@otaip/agents-exchange": "workspace:*",
+    "@otaip/agents-platform": "workspace:*",
     "@otaip/adapter-duffel": "workspace:*",
+    "@otaip/adapter-hotelbeds": "workspace:*",
     "fastify": "^5.12.7",
     "@fastify/cors": "^11.1.0",
     "@fastify/helmet": "^13.0.2",
     "@fastify/rate-limit": "^10.3.0",
     "@fastify/static": "^10.1.1",
     "dotenv": "^17.4.0",
-    "stripe": "^18.0.0"
+    "stripe": "^18.0.0",
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "tsx": "^4.21.0",

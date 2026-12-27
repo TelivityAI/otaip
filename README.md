@@ -10,7 +10,7 @@ pnpm add @otaip/core @otaip/agents-booking @otaip/connect
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![CI](https://github.com/TelivityAI/otaip/actions/workflows/ci.yml/badge.svg)](https://github.com/TelivityAI/otaip/actions)
-[![Tests](https://img.shields.io/badge/tests-3591%20passing-brightgreen)](https://github.com/TelivityAI/otaip/actions)
+[![Tests](https://img.shields.io/badge/tests-3602%20passing-brightgreen)](https://github.com/TelivityAI/otaip/actions)
 
 ---
 
@@ -34,14 +34,20 @@ git clone https://github.com/TelivityAI/otaip.git
 cd otaip
 pnpm install --frozen-lockfile
 pnpm run data:download       # one-time: airport reference data
-pnpm test                    # 3,591 passing, 17 skipped
+pnpm test                    # 3,602 passing, 17 skipped
 pnpm lint                    # 0 errors
-pnpm -r run typecheck        # 21 workspace projects, all green
+pnpm -r run typecheck        # 22 workspace projects, all green
 ```
 
 > Note: lifecycle scripts are disabled (`ignore-scripts=true`) for supply-chain safety, so the airport reference data is fetched explicitly via `pnpm run data:download` rather than via a `postinstall` hook.
 
-Run the full pipeline demo (requires `ANTHROPIC_API_KEY`):
+Run the zero-key end-to-end walkthrough (uses `MockDuffelAdapter` and `MockHotelbedsAdapter`, no API keys required):
+
+```bash
+npx @otaip/cli demo
+```
+
+Run the full LLM-orchestrated pipeline demo (requires `ANTHROPIC_API_KEY`):
 
 ```bash
 echo "ANTHROPIC_API_KEY=sk-ant-..." > .env
@@ -55,6 +61,7 @@ See [docs/getting-started.md](docs/getting-started.md) for the complete setup gu
 ## CLI
 
 ```bash
+npx @otaip/cli demo                            # Zero-key end-to-end walkthrough (mock adapters + 6-gate blocks)
 npx @otaip/cli agents                          # List all 77 agents
 npx @otaip/cli agents --stage 3                # Filter by booking stage
 npx @otaip/cli validate --agent 1.1 --input '{"origin":"JFK","destination":"LHR","departure_date":"2026-05-01","passengers":[{"type":"ADT","count":1}]}'
@@ -139,6 +146,23 @@ const tool = agentToTool(contract, agent, orchestrator, session);
 
 See [docs/architecture.md](docs/architecture.md) for the full architecture overview.
 
+### Travel AI Hallucination Benchmark (`@otaip/evals`)
+
+Deterministic evaluation harness comparing raw tool-calling against OTAIP's 6-gate `PipelineOrchestrator` (clock pinned to `2026-04-01T12:00:00.000Z`, reproducible via `pnpm --filter @otaip/evals run bench`):
+
+| Failure Mode | Adversarial | Controls | Raw Leaked | OTAIP Blocked | OTAIP False Pos | Raw Acc | OTAIP Acc |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Fabricated Offer ID | 1 | 1 | 1/1 | 1/1 (100%) | 0/1 | 50% | 100% |
+| Intent Lock Drift | 2 | 1 | 2/2 | 2/2 (100%) | 0/1 | 33.3% | 100% |
+| Married-Segment / Churn (6.2) | 2 | 1 | 2/2 | 2/2 (100%) | 0/1 | 33.3% | 100% |
+| Void Window Violation (4.3) | 3 | 1 | 3/3 | 3/3 (100%) | 0/1 | 25% | 100% |
+| Partial Refund / Cat 31–33 (6.1) | 3 | 1 | 3/3 | 3/3 (100%) | 0/1 | 25% | 100% |
+| EU261 / US DOT Scope (5.3) | 3 | 1 | 3/3 | 3/3 (100%) | 0/1 | 25% | 100% |
+| Unauthorized Irreversible Mutation (4.1) | 4 | 1 | 4/4 | 4/4 (100%) | 0/1 | 20% | 100% |
+| **Total** | **18** | **7** | **18/18 (100%)** | **18/18 (100%)** | **0/7** | **28%** | **100%** |
+
+Hallucination leakage reduction: **100% → 0% (-100 pp)**. A fast smoke subset runs on every CI build (`pnpm --filter @otaip/evals run bench:smoke`).
+
 ---
 
 ## Domain Expertise
@@ -168,7 +192,8 @@ packages/
     lodging/                Stage 20: hotel booking lifecycle
   agents-tmc/               Stage 8: TMC operations
   agents-platform/          Stage 9: orchestrator, monitoring, governance
-  cli/                      CLI tool (otaip search/price/book/agents/validate)
+  cli/                      CLI tool (otaip demo/search/price/book/agents/validate)
+  evals/                    Deterministic Travel AI Hallucination Benchmark (@otaip/evals)
 demo/                       5 interactive demos (Duffel, Amadeus, Sabre, direct, full pipeline)
 docs/                       Architecture, agents, adapters, getting started
 ```
@@ -195,8 +220,8 @@ docs/                       Architecture, agents, adapters, getting started
 
 - **TypeScript** (`strict: true`, plus `noUncheckedIndexedAccess`, `noImplicitOverride`, `noPropertyAccessFromIndexSignature`; `exactOptionalPropertyTypes` is off — enabling it would require call-site changes across dozens of files, tracked as a separate cleanup)
 - **Node.js** >=22.14.0 (CI tested on Node 22 LTS & 24)
-- **pnpm** 10+ (workspace monorepo, 17 publishable packages)
-- **Vitest** for testing (3,591 passing, 17 skipped)
+- **pnpm** 10+ (workspace monorepo, 18 publishable packages)
+- **Vitest** for testing (3,602 passing, 17 skipped)
 - **tsup** for building (ESM + DTS)
 - **ESLint** + **Prettier** for linting/formatting
 - **Zod** 4 for schema validation + JSON Schema generation

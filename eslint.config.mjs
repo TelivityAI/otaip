@@ -48,6 +48,7 @@ export default defineConfig([
                 "./packages/adapters/hotelbeds/tsconfig.json",
                 "./packages/connect/tsconfig.json",
                 "./packages/cli/tsconfig.json",
+                "./packages/evals/tsconfig.json",
                 "./packages/integration/tsconfig.json",
             ],
         },

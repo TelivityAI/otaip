@@ -11,6 +11,9 @@ export interface DiscoveredAgent {
   version: string;
   source_path: string;
   contract_status: 'active' | 'stub';
+  has_contract?: boolean;
+  action_type?: 'query' | 'mutation_reversible' | 'mutation_irreversible';
+  description?: string;
 }
 
 export interface AgentRollup {
@@ -75,10 +78,18 @@ export interface PlatformStats {
   adapters: { total: number; configured: number };
 }
 
+export interface PlaygroundCatalogSchema {
+  description: string;
+  example_input: unknown;
+  action_type?: 'query' | 'mutation_reversible' | 'mutation_irreversible';
+  input_schema?: Record<string, unknown>;
+  output_schema?: Record<string, unknown>;
+}
+
 export interface PlaygroundCatalog {
   agents: DiscoveredAgent[];
   executable_ids: string[];
-  schemas: Record<string, { description: string; example_input: unknown }>;
+  schemas: Record<string, PlaygroundCatalogSchema>;
 }
 
 export interface PlaygroundSearchResult {
@@ -105,9 +116,51 @@ export interface PlaygroundSearchResult {
   duration_ms: number;
 }
 
+export interface SemanticIssueView {
+  code: string;
+  path: Array<string | number>;
+  message: string;
+  suggestion?: string;
+  severity: 'error' | 'warning';
+}
+
+export interface GateResultView {
+  gate:
+    | 'intent_lock'
+    | 'schema_in'
+    | 'semantic_in'
+    | 'cross_agent'
+    | 'execute'
+    | 'schema_out'
+    | 'confidence'
+    | 'action_class';
+  passed: boolean;
+  issues?: SemanticIssueView[];
+  note?: string;
+}
+
+export interface PlaygroundIntentInput {
+  type?: string;
+  origin: string;
+  destination: string;
+  outboundDate: string;
+  returnDate?: string;
+  passengerCount: number;
+  cabinClass?: 'economy' | 'premium_economy' | 'business' | 'first';
+}
+
 export interface PlaygroundAgentResult {
   agent_id: string;
-  output: unknown;
+  ok: boolean;
+  status: 'ok' | 'blocked' | 'error';
+  action_type: 'query' | 'mutation_reversible' | 'mutation_irreversible';
+  output?: unknown;
+  reason?: string;
+  failure_class?: 'infra' | 'execution' | 'validation';
+  issues: SemanticIssueView[];
+  gate_results: GateResultView[];
+  intent: PlaygroundIntentInput & { lockedAt: string; lockedBy: string };
+  sandboxed: boolean;
   duration_ms: number;
 }
 

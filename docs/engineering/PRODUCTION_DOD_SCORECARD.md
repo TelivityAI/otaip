@@ -12,7 +12,7 @@ OTAIP is a **platform** for building OTA / TMC / airline distribution stacks. Th
 
 Covered money-path surfaces: Connect `createAdapter` (TripPro/Sabre/Navitaire/Amadeus/HAIP), Duffel (`packages/adapters/duffel/`), Hotelbeds (`packages/adapters/hotelbeds/`), orchestrator live approvals, MCP mutation tools in live mode.
 
-Verified baseline: 77 agents across 12 stages (18/77 pipeline-contracted per `agents.manifest.json`), 7 distribution adapters (5 Connect + 2 standalone), 3,591 passing tests (17 skipped).
+Verified baseline: 77 agents across 12 stages (18/77 pipeline-contracted per `agents.manifest.json`), 7 distribution adapters (5 Connect + 2 standalone), 3,602 passing tests (17 skipped), deterministic `@otaip/evals` hallucination benchmark (18/18 adversarial blocked, 0/7 false positives).
 
 | # | Criterion | Status | Enforcement | Evidence |
 |---|---|---|---|---|
