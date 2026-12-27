@@ -1,0 +1,38 @@
+{
+  "name": "@otaip/adapter-travelfusion",
+  "version": "0.7.4",
+  "description": "OTAIP standalone adapter for Travelfusion XML over HTTPS direct-connect (LCC and NDC)",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@otaip/aidm-xml": "workspace:*",
+    "@otaip/connect": "workspace:*",
+    "@otaip/core": "workspace:*",
+    "decimal.js": "^10.6.0",
+    "zod": "^4.6.6"
+  },
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TelivityAI/otaip.git",
+    "directory": "packages/adapters/travelfusion"
+  }
+}

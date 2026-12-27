@@ -233,6 +233,24 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
 
+  packages/adapters/travelfusion:
+    dependencies:
+      '@otaip/aidm-xml':
+        specifier: workspace:*
+        version: link:../../aidm-xml
+      '@otaip/connect':
+        specifier: workspace:*
+        version: link:../../connect
+      '@otaip/core':
+        specifier: workspace:*
+        version: link:../../core
+      decimal.js:
+        specifier: ^10.6.0
+        version: 10.6.0
+      zod:
+        specifier: ^4.6.6
+        version: 4.6.7
+
   packages/agents-platform:
     dependencies:
       '@otaip/core':

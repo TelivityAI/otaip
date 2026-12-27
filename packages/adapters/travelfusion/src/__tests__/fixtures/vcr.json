@@ -1,0 +1,53 @@
+{
+  "version": "1",
+  "supplierId": "travelfusion",
+  "sanitized": true,
+  "description": "Sanitized Travelfusion Direct Connect XML VCR fixtures for OTAIP TCK",
+  "interactions": [
+    {
+      "name": "start_routing",
+      "request": { "method": "POST", "urlIncludes": "command=StartRouting" },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/xml" },
+        "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><CommandList><StartRouting><LoginId>[REDACTED]</LoginId><RoutingId>TF-RTG-1</RoutingId><RouterList><Router><Supplier>easyjet</Supplier><GroupList><Group><Id>G1</Id><Price><Amount>112.40</Amount><Currency>GBP</Currency><Refundable>false</Refundable><Changeable>true</Changeable></Price><OutwardList><Outward><SegmentList><Segment><Origin><Code>LGW</Code></Origin><Destination><Code>AMS</Code></Destination><Operator><Code>U2</Code></Operator><FlightNumber>2151</FlightNumber><DepartDate>2026-09-15T06:40:00Z</DepartDate><ArriveDate>2026-09-15T08:55:00Z</ArriveDate><Duration>75</Duration><CabinClass>Economy</CabinClass><BookingClass>Y</BookingClass></Segment></SegmentList></Outward></OutwardList></Group></GroupList></Router></RouterList></StartRouting></CommandList>"
+      }
+    },
+    {
+      "name": "process_details",
+      "request": { "method": "POST", "urlIncludes": "command=ProcessDetails" },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/xml" },
+        "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><CommandList><ProcessDetails><LoginId>[REDACTED]</LoginId><Available>true</Available><PriceChanged>false</PriceChanged><Group><Price><Amount>112.40</Amount><TaxAmount>24.40</TaxAmount><Currency>GBP</Currency><Refundable>false</Refundable><Changeable>true</Changeable></Price></Group></ProcessDetails></CommandList>"
+      }
+    },
+    {
+      "name": "start_booking",
+      "request": { "method": "POST", "urlIncludes": "command=StartBooking" },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/xml" },
+        "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><CommandList><StartBooking><LoginId>[REDACTED]</LoginId><TFBookingReference>TF-BK-4001</TFBookingReference><SupplierReference>EZY9876</SupplierReference><Status>Confirmed</Status><Price><Amount>112.40</Amount><Currency>GBP</Currency></Price></StartBooking></CommandList>"
+      }
+    },
+    {
+      "name": "check_booking",
+      "request": { "method": "POST", "urlIncludes": "command=CheckBooking" },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/xml" },
+        "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><CommandList><CheckBooking><LoginId>[REDACTED]</LoginId><TFBookingReference>TF-BK-4001</TFBookingReference><SupplierReference>EZY9876</SupplierReference><Status>Confirmed</Status><Price><Amount>112.40</Amount><Currency>GBP</Currency></Price></CheckBooking></CommandList>"
+      }
+    },
+    {
+      "name": "cancel_booking",
+      "request": { "method": "POST", "urlIncludes": "command=CancelBooking" },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/xml" },
+        "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><CommandList><CancelBooking><LoginId>[REDACTED]</LoginId><TFBookingReference>TF-BK-4001</TFBookingReference><Status>Cancelled</Status><Message>Travelfusion booking TF-BK-4001 cancelled</Message></CancelBooking></CommandList>"
+      }
+    }
+  ]
+}
