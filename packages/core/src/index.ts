@@ -161,7 +161,10 @@ export {
   FileCompareAndSwapPersistenceAdapter,
   InMemoryPersistenceAdapter,
   InMemoryVersionedAggregateStore,
+  runCasConformanceSuite,
 } from './persistence/index.js';
+export type { CasConformanceOptions, CasConformanceReport } from './persistence/index.js';
+export { canonicalJson } from './util/canonical-json.js';
 
 export type {
   CommandRecord,

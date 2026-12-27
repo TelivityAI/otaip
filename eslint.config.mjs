@@ -46,6 +46,8 @@ export default defineConfig([
                 "./packages/agents-platform/tsconfig.json",
                 "./packages/adapters/duffel/tsconfig.json",
                 "./packages/adapters/hotelbeds/tsconfig.json",
+                "./packages/persistence-postgres/tsconfig.json",
+                "./packages/persistence-redis/tsconfig.json",
                 "./packages/connect/tsconfig.json",
                 "./packages/cli/tsconfig.json",
                 "./packages/evals/tsconfig.json",

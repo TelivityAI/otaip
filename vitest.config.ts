@@ -19,6 +19,8 @@ export default defineConfig({
       '@otaip/connect': resolve(__dirname, 'packages/connect/src/index.ts'),
       '@otaip/adapter-duffel': resolve(__dirname, 'packages/adapters/duffel/src/index.ts'),
       '@otaip/adapter-hotelbeds': resolve(__dirname, 'packages/adapters/hotelbeds/src/index.ts'),
+      '@otaip/persistence-postgres': resolve(__dirname, 'packages/persistence-postgres/src/index.ts'),
+      '@otaip/persistence-redis': resolve(__dirname, 'packages/persistence-redis/src/index.ts'),
       '@otaip/evals': resolve(__dirname, 'packages/evals/src/index.ts'),
       '@otaip/ota-example': resolve(__dirname, 'examples/ota/src/server.ts'),
     },

@@ -18,6 +18,7 @@ import {
   constants,
 } from 'node:fs';
 import { dirname } from 'node:path';
+import { canonicalJson } from '../util/canonical-json.js';
 import type { CompareAndSwapPersistenceAdapter } from './types.js';
 
 interface FileEntry {
@@ -32,7 +33,7 @@ interface FileDb {
 function deepEqual(a: unknown, b: unknown): boolean {
   if (Object.is(a, b)) return true;
   try {
-    return JSON.stringify(a) === JSON.stringify(b);
+    return canonicalJson(a) === canonicalJson(b);
   } catch {
     return false;
   }
