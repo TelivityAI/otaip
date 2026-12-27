@@ -8,7 +8,6 @@
 
 import {
   MoneyPathError,
-  OutcomeUnknownError,
   type MoneyPathExecutorConfig,
 } from '@otaip/core';
 import type {
@@ -23,29 +22,14 @@ import type {
 } from './types.js';
 import { MutationExecutor } from './mutation-executor.js';
 import { BaseAdapter, ConnectError } from './base-adapter.js';
+import { unwrapMutationOutcome } from './vertical-guard.js';
 
 export interface GuardedConnectAdapterOptions extends MoneyPathExecutorConfig {
   /** Underlying supplier adapter (unguarded). */
   readonly adapter: ConnectAdapter;
 }
 
-function unwrapOrThrow<T>(
-  outcome: Awaited<ReturnType<MutationExecutor['execute']>>,
-): T {
-  if (outcome.kind === 'succeeded') return outcome.value as T;
-  if (outcome.kind === 'unknown') {
-    throw new OutcomeUnknownError(
-      'Mutation outcome unknown — reconcile via getBookingStatus before retry',
-      {
-        idempotencyKey: outcome.idempotencyKey,
-        reconcileHint: outcome.reconcileHint,
-        cause: outcome.error,
-      },
-    );
-  }
-  if (outcome.error instanceof Error) throw outcome.error;
-  throw new MoneyPathError(String(outcome.error));
-}
+const unwrapOrThrow = unwrapMutationOutcome;
 
 /**
  * Wraps a ConnectAdapter so money mutations are ledger-backed and non-retrying.

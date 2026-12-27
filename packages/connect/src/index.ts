@@ -39,6 +39,16 @@ export { MutationExecutor } from './mutation-executor.js';
 export type { MutationExecutorConfig, MutationOutcome } from './mutation-executor.js';
 export { GuardedConnectAdapter, guardAdapter } from './guarded-adapter.js';
 export type { GuardedConnectAdapterOptions } from './guarded-adapter.js';
+export {
+  BaseVerticalGuard,
+  guardVerticalMutation,
+  requireIdempotencyKey,
+  unwrapMutationOutcome,
+} from './vertical-guard.js';
+export type {
+  BaseVerticalGuardOptions,
+  GuardVerticalMutationParams,
+} from './vertical-guard.js';
 export { executeReversal, UnsupportedReversalError } from './reversal-saga.js';
 export type {
   ReversalKind,
