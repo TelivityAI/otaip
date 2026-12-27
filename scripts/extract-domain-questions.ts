@@ -150,7 +150,7 @@ function cleanQuestionText(raw: string): string {
 }
 
 function escapeTableCell(text: string): string {
-  return text.replace(/\|/g, '\\|');
+  return text.replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
 }
 
 function extractEntries(repo: string): DomainQuestionEntry[] {
