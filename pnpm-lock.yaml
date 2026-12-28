@@ -523,6 +523,15 @@ importers:
       '@otaip/adapter-hotelbeds':
         specifier: workspace:*
         version: link:../adapters/hotelbeds
+      '@otaip/adapter-ticket-evolution':
+        specifier: workspace:*
+        version: link:../adapters/ticket-evolution
+      '@otaip/agents-lodging':
+        specifier: workspace:*
+        version: link:../agents/lodging
+      '@otaip/connect':
+        specifier: workspace:*
+        version: link:../connect
       '@otaip/core':
         specifier: workspace:*
         version: link:../core
