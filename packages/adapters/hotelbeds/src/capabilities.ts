@@ -1,20 +1,19 @@
 /**
- * Hotelbeds channel capability manifest.
+ * Hotelbeds channel capability manifests.
  *
- * The OTAIP `ChannelCapability` type in `@otaip/core` is shaped for air
- * (NDC level, IATA carriers, ticketing). Lodging needs a different shape;
- * rather than overload the air type, this module declares a parallel
- * `LodgingChannelCapability` so the lodging-orchestration layer has a
- * structured manifest to read.
- *
- * NOT exporting through @otaip/core to avoid scope creep — when the
- * lodging orchestration layer needs a shared shape it can promote this
- * locally-defined type up.
+ * Narrower Hotelbeds-specific specializations extending the shared vertical
+ * capability interfaces promoted to `@otaip/core`.
  */
+
+import type {
+  ActivitiesChannelCapability as CoreActivitiesChannelCapability,
+  LodgingChannelCapability as CoreLodgingChannelCapability,
+  TransfersChannelCapability as CoreTransfersChannelCapability,
+} from '@otaip/core';
 
 export type LodgingChannelKind = 'bedbank' | 'gds' | 'direct' | 'ota';
 
-export interface LodgingChannelCapability {
+export interface LodgingChannelCapability extends CoreLodgingChannelCapability {
   channelId: string;
   channelKind: LodgingChannelKind;
   /** ISO 3166 country codes the channel sources content from (or "*"). */
@@ -66,7 +65,7 @@ export const hotelbedsCapabilities: LodgingChannelCapability = {
 
 export type ActivitiesChannelKind = 'activities-bedbank';
 
-export interface ActivitiesChannelCapability {
+export interface ActivitiesChannelCapability extends CoreActivitiesChannelCapability {
   channelId: string;
   channelKind: ActivitiesChannelKind;
   supportedMarkets: string[];
@@ -85,7 +84,7 @@ export interface ActivitiesChannelCapability {
 
 export type TransfersChannelKind = 'transfers-bedbank';
 
-export interface TransfersChannelCapability {
+export interface TransfersChannelCapability extends CoreTransfersChannelCapability {
   channelId: string;
   channelKind: TransfersChannelKind;
   supportedMarkets: string[];

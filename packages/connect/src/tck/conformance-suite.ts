@@ -27,11 +27,19 @@ import { executeReversal, UnsupportedReversalError } from '../reversal-saga.js';
 import type { CreateBookingInput, SearchFlightsInput } from '../types.js';
 import type {
   AdapterTckConfig,
-  TckCheckName,
   TckCheckResult,
   TckReport,
 } from './types.js';
-import { createVcrFetch, type VcrFetchController } from './vcr.js';
+import {
+  CURRENCY_PATTERN,
+  DECIMAL_PATTERN,
+  assert,
+  buildTckReport,
+  runCheck,
+  skippedCheck,
+  withVcrFetch,
+} from './shared.js';
+import { createVcrFetch } from './vcr.js';
 
 const DEFAULT_SEARCH_INPUT: SearchFlightsInput = {
   origin: 'JFK',
@@ -56,53 +64,6 @@ const DEFAULT_BOOKING_INPUT: CreateBookingInput = {
   contact: { email: 'tck@example.com', phone: '+15550100' },
   idempotencyKey: 'tck-idemp-book-1',
 };
-
-const DECIMAL_PATTERN = /^-?\d+(\.\d+)?$/;
-const CURRENCY_PATTERN = /^[A-Z]{3}$/;
-
-function assert(condition: unknown, message: string): asserts condition {
-  if (!condition) throw new Error(message);
-}
-
-async function withVcrFetch<T>(
-  controller: VcrFetchController,
-  fn: () => Promise<T>,
-): Promise<T> {
-  const originalFetch = globalThis.fetch;
-  globalThis.fetch = controller.fetch;
-  try {
-    return await fn();
-  } finally {
-    globalThis.fetch = originalFetch;
-  }
-}
-
-async function runCheck(
-  name: TckCheckName,
-  fn: () => Promise<string | void>,
-): Promise<TckCheckResult> {
-  const start = Date.now();
-  try {
-    const details = await fn();
-    return {
-      name,
-      passed: true,
-      durationMs: Date.now() - start,
-      ...(details ? { details } : {}),
-    };
-  } catch (err) {
-    return {
-      name,
-      passed: false,
-      durationMs: Date.now() - start,
-      error: err instanceof Error ? err.message : String(err),
-    };
-  }
-}
-
-function skippedCheck(name: TckCheckName, details: string): TckCheckResult {
-  return { name, passed: true, skipped: true, durationMs: 0, details };
-}
 
 /**
  * Execute the full OTAIP adapter conformance suite against a supplier adapter
@@ -518,17 +479,5 @@ export async function runAdapterTck(config: AdapterTckConfig): Promise<TckReport
     checks.push(skippedCheck('order_operations', 'OrderOperations not configured'));
   }
 
-  const passed = checks.filter((c) => c.passed && !c.skipped).length;
-  const failed = checks.filter((c) => !c.passed).length;
-  const skipped = checks.filter((c) => c.skipped).length;
-
-  return {
-    supplierId: config.supplierId,
-    total: checks.length,
-    passed,
-    failed,
-    skipped,
-    allPassed: failed === 0,
-    checks,
-  };
+  return buildTckReport(config.supplierId, checks);
 }

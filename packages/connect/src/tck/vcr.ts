@@ -27,8 +27,199 @@ const SENSITIVE_HEADER_NAMES = new Set([
   'subscription-key',
 ]);
 
-const SENSITIVE_BODY_KEY =
-  /^(client_?secret|password|access_?token|refresh_?token|api_?key|subscription_?key|secret|token|x_?signature|pan|card_?number|cvv|cvc|passport_?number|document_?number)$/i;
+const SENSITIVE_NAME_PATTERN =
+  'client_?secret|password|access_?token|refresh_?token|api_?key|subscription_?key|binary_?security_?token|security_?token|session_?token|auth_?token|bearer_?token|private_?key|signing_?key|shared_?secret|secret|token|x_?signature|signature|pan|card_?number|card_?security_?code|cvv2?|cvc2?|security_?code|track_?1|track_?2|passport_?number|document_?number|dob|date_?of_?birth|birth_?date|expiry_?date|expiration_?date|ssn|account_?number|routing_?number|iban';
+
+const SENSITIVE_BODY_KEY = new RegExp(`^(?:${SENSITIVE_NAME_PATTERN})$`, 'i');
+
+const XML_SENSITIVE_LOCAL_NAME_RE = new RegExp(`^(?:${SENSITIVE_NAME_PATTERN})$`, 'i');
+
+const XML_SENSITIVE_ATTR_DQ_RE = new RegExp(
+  `(\\b(?:[a-zA-Z0-9_-]+:)?(?:${SENSITIVE_NAME_PATTERN})\\s*=\\s*")([^"]*)(")`,
+  'gi',
+);
+
+const XML_SENSITIVE_ATTR_SQ_RE = new RegExp(
+  `(\\b(?:[a-zA-Z0-9_-]+:)?(?:${SENSITIVE_NAME_PATTERN})\\s*=\\s*')([^']*)(')`,
+  'gi',
+);
+
+function localXmlName(tagName: string): string {
+  const colon = tagName.indexOf(':');
+  return colon >= 0 ? tagName.slice(colon + 1) : tagName;
+}
+
+function redactXmlAttributes(attrs: string): string {
+  return attrs
+    .replace(XML_SENSITIVE_ATTR_DQ_RE, `$1${VCR_REDACTED}$3`)
+    .replace(XML_SENSITIVE_ATTR_SQ_RE, `$1${VCR_REDACTED}$3`);
+}
+
+function findTagEnd(xml: string, start: number): number {
+  let quote: '"' | "'" | null = null;
+  for (let i = start; i < xml.length; i++) {
+    const ch = xml[i];
+    if (quote) {
+      if (ch === quote) quote = null;
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+    } else if (ch === '>') {
+      return i;
+    }
+  }
+  return -1;
+}
+
+function findMatchingCloseTag(xml: string, fromIndex: number, targetTagLower: string): {
+  contentEnd: number;
+  closeEnd: number;
+} {
+  let depth = 1;
+  let pos = fromIndex;
+  while (pos < xml.length) {
+    const lt = xml.indexOf('<', pos);
+    if (lt < 0) {
+      throw new Error(`Malformed XML: unclosed sensitive element <${targetTagLower}>`);
+    }
+    if (xml.startsWith('<![CDATA[', lt)) {
+      const cdataEnd = xml.indexOf(']]>', lt + 9);
+      if (cdataEnd < 0) {
+        throw new Error(`Malformed XML: unclosed CDATA inside <${targetTagLower}>`);
+      }
+      pos = cdataEnd + 3;
+      continue;
+    }
+    if (xml.startsWith('<!--', lt)) {
+      const commentEnd = xml.indexOf('-->', lt + 4);
+      if (commentEnd < 0) {
+        throw new Error(`Malformed XML: unclosed comment inside <${targetTagLower}>`);
+      }
+      pos = commentEnd + 3;
+      continue;
+    }
+    if (xml.startsWith('<?', lt)) {
+      const piEnd = xml.indexOf('?>', lt + 2);
+      if (piEnd < 0) {
+        throw new Error(`Malformed XML: unclosed processing instruction inside <${targetTagLower}>`);
+      }
+      pos = piEnd + 2;
+      continue;
+    }
+    const gt = findTagEnd(xml, lt + 1);
+    if (gt < 0) {
+      throw new Error(`Malformed XML: unclosed tag inside <${targetTagLower}>`);
+    }
+    const token = xml.slice(lt + 1, gt).trim();
+    if (token.startsWith('/')) {
+      const closeName = token.slice(1).trim().toLowerCase();
+      if (closeName === targetTagLower) {
+        depth -= 1;
+        if (depth === 0) {
+          return { contentEnd: lt, closeEnd: gt + 1 };
+        }
+      }
+    } else if (!token.endsWith('/') && !token.startsWith('!')) {
+      const openNameMatch = token.match(/^([a-zA-Z0-9_.:-]+)/);
+      if (openNameMatch && openNameMatch[1]!.toLowerCase() === targetTagLower) {
+        depth += 1;
+      }
+    }
+    pos = gt + 1;
+  }
+  throw new Error(`Malformed XML: unclosed sensitive element <${targetTagLower}>`);
+}
+
+function looksLikeXml(value: string): boolean {
+  const trimmed = value.trim();
+  return trimmed.startsWith('<') && trimmed.endsWith('>');
+}
+
+/**
+ * Redact sensitive element subtrees (including nested nodes, CDATA, and comments)
+ * and attribute values in XML payloads (SOAP / NDC / OTA XML fixtures) without
+ * external parser dependencies. Fails closed by throwing on malformed sensitive XML.
+ */
+export function sanitizeXml(xml: string): string {
+  const parts: string[] = [];
+  let pos = 0;
+
+  while (pos < xml.length) {
+    const lt = xml.indexOf('<', pos);
+    if (lt < 0) {
+      parts.push(xml.slice(pos));
+      break;
+    }
+    parts.push(xml.slice(pos, lt));
+
+    if (xml.startsWith('<![CDATA[', lt)) {
+      const cdataEnd = xml.indexOf(']]>', lt + 9);
+      if (cdataEnd < 0) {
+        throw new Error('Malformed XML: unclosed CDATA section');
+      }
+      parts.push(xml.slice(lt, cdataEnd + 3));
+      pos = cdataEnd + 3;
+      continue;
+    }
+    if (xml.startsWith('<!--', lt)) {
+      const commentEnd = xml.indexOf('-->', lt + 4);
+      if (commentEnd < 0) {
+        throw new Error('Malformed XML: unclosed comment');
+      }
+      parts.push(xml.slice(lt, commentEnd + 3));
+      pos = commentEnd + 3;
+      continue;
+    }
+    if (xml.startsWith('<?', lt)) {
+      const piEnd = xml.indexOf('?>', lt + 2);
+      if (piEnd < 0) {
+        throw new Error('Malformed XML: unclosed processing instruction');
+      }
+      parts.push(redactXmlAttributes(xml.slice(lt, piEnd + 2)));
+      pos = piEnd + 2;
+      continue;
+    }
+
+    const gt = findTagEnd(xml, lt + 1);
+    if (gt < 0) {
+      throw new Error('Malformed XML: unclosed tag');
+    }
+
+    const inner = xml.slice(lt + 1, gt);
+    const trimmed = inner.trim();
+    if (trimmed.startsWith('/') || trimmed.startsWith('!')) {
+      parts.push(xml.slice(lt, gt + 1));
+      pos = gt + 1;
+      continue;
+    }
+
+    const nameMatch = inner.match(/^([a-zA-Z0-9_.:-]+)/);
+    if (!nameMatch) {
+      parts.push(xml.slice(lt, gt + 1));
+      pos = gt + 1;
+      continue;
+    }
+
+    const fullTagName = nameMatch[1]!;
+    const isSelfClosing = trimmed.endsWith('/');
+    const redactedOpen = `<${redactXmlAttributes(inner)}>`;
+
+    if (!XML_SENSITIVE_LOCAL_NAME_RE.test(localXmlName(fullTagName)) || isSelfClosing) {
+      parts.push(redactedOpen);
+      pos = gt + 1;
+      continue;
+    }
+
+    const { contentEnd, closeEnd } = findMatchingCloseTag(
+      xml,
+      gt + 1,
+      fullTagName.toLowerCase(),
+    );
+    parts.push(redactedOpen, VCR_REDACTED, xml.slice(contentEnd, closeEnd));
+    pos = closeEnd;
+  }
+
+  return parts.join('');
+}
 
 /** Return a copy of HTTP headers with credential/session headers redacted. */
 export function sanitizeHeaders(
@@ -42,9 +233,10 @@ export function sanitizeHeaders(
   return clean;
 }
 
-/** Recursively redact credential and sensitive token/PII fields from JSON-like values. */
+/** Recursively redact credential and sensitive token/PII/PCI fields from JSON or XML values. */
 export function sanitizeBody(value: unknown): unknown {
   if (value === null || value === undefined) return value;
+  if (typeof value === 'string') return looksLikeXml(value) ? sanitizeXml(value) : value;
   if (Array.isArray(value)) return value.map(sanitizeBody);
   if (typeof value !== 'object') return value;
 

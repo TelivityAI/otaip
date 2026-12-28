@@ -19,24 +19,124 @@ export type AdapterOperationName =
   | 'searchHotels'
   | 'getPropertyDetails'
   | 'checkRate'
+  | 'getHotelBooking'
+  | 'listHotelBookings'
+  | 'simulateHotelCancel'
+  | 'bookHotel'
   | 'modifyBooking'
+  | 'modifyHotelBooking'
+  | 'cancelHotelBooking'
+  | 'searchRail'
+  | 'quoteRail'
+  | 'getRailBooking'
+  | 'bookRail'
+  | 'cancelRail'
+  | 'searchCars'
+  | 'quoteCar'
+  | 'getCarBooking'
+  | 'bookCar'
+  | 'modifyCarBooking'
+  | 'cancelCarBooking'
+  | 'searchTransfers'
+  | 'getTransferBooking'
+  | 'bookTransfer'
+  | 'cancelTransfer'
+  | 'searchActivities'
+  | 'getActivityBooking'
+  | 'bookActivity'
+  | 'cancelActivity'
+  | 'searchSailings'
+  | 'quoteSailing'
+  | 'getCruiseBooking'
+  | 'holdSailing'
+  | 'bookSailing'
+  | 'cancelCruiseBooking'
+  | 'quoteInsurance'
+  | 'getPolicyStatus'
+  | 'purchasePolicy'
+  | 'cancelPolicy'
+  | 'getPaymentStatus'
+  | 'verifyWebhook'
+  | 'authorizePayment'
+  | 'capturePayment'
+  | 'voidPayment'
+  | 'refundPayment'
   | string;
 
 const SAFE_OPS = new Set<string>([
+  // Air & shared
   'searchFlights',
   'priceItinerary',
   'getBookingStatus',
   'healthCheck',
+  // Lodging
   'searchHotels',
   'getPropertyDetails',
   'checkRate',
+  'getHotelBooking',
+  'listHotelBookings',
+  'simulateHotelCancel',
+  // Rail
+  'searchRail',
+  'quoteRail',
+  'getRailBooking',
+  // Car rental
+  'searchCars',
+  'quoteCar',
+  'getCarBooking',
+  // Transfers
+  'searchTransfers',
+  'getTransferBooking',
+  // Activities
+  'searchActivities',
+  'getActivityBooking',
+  // Cruise
+  'searchSailings',
+  'quoteSailing',
+  'getCruiseBooking',
+  // Insurance
+  'quoteInsurance',
+  'getPolicyStatus',
+  // Payments (read / verify only)
+  'getPaymentStatus',
+  'verifyWebhook',
 ]);
 
 const UNSAFE_OPS = new Set<string>([
+  // Air & shared
   'createBooking',
   'requestTicketing',
   'cancelBooking',
   'modifyBooking',
+  // Lodging
+  'bookHotel',
+  'modifyHotelBooking',
+  'cancelHotelBooking',
+  // Rail
+  'bookRail',
+  'cancelRail',
+  // Car rental
+  'bookCar',
+  'modifyCarBooking',
+  'cancelCarBooking',
+  // Transfers
+  'bookTransfer',
+  'cancelTransfer',
+  // Activities
+  'bookActivity',
+  'cancelActivity',
+  // Cruise
+  'holdSailing',
+  'bookSailing',
+  'cancelCruiseBooking',
+  // Insurance
+  'purchasePolicy',
+  'cancelPolicy',
+  // Payments
+  'authorizePayment',
+  'capturePayment',
+  'voidPayment',
+  'refundPayment',
 ]);
 
 /**

@@ -7,19 +7,15 @@
  * Domain source: OTAIP Lodging Knowledge Base §1 (Distribution Channels)
  */
 
+import type {
+  HotelSearchParams,
+  HotelSourceAdapter as CoreHotelSourceAdapter,
+} from '@otaip/core';
 import type { RawHotelResult } from '../../types/hotel-common.js';
 
-export interface HotelSearchParams {
-  destination: string;
-  checkIn: string;
-  checkOut: string;
-  rooms: number;
-  adults: number;
-  children?: number;
-  currency?: string;
-}
+export type { HotelSearchParams };
 
-export interface HotelSourceAdapter {
+export interface HotelSourceAdapter extends CoreHotelSourceAdapter<RawHotelResult> {
   /** Unique adapter identifier */
   readonly adapterId: string;
   /** Human-readable adapter name */

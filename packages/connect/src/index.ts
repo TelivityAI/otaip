@@ -39,6 +39,16 @@ export { MutationExecutor } from './mutation-executor.js';
 export type { MutationExecutorConfig, MutationOutcome } from './mutation-executor.js';
 export { GuardedConnectAdapter, guardAdapter } from './guarded-adapter.js';
 export type { GuardedConnectAdapterOptions } from './guarded-adapter.js';
+export {
+  BaseVerticalGuard,
+  guardVerticalMutation,
+  requireIdempotencyKey,
+  unwrapMutationOutcome,
+} from './vertical-guard.js';
+export type {
+  BaseVerticalGuardOptions,
+  GuardVerticalMutationParams,
+} from './vertical-guard.js';
 export { executeReversal, UnsupportedReversalError } from './reversal-saga.js';
 export type {
   ReversalKind,
@@ -230,16 +240,34 @@ export { haipCapabilities } from './suppliers/haip/capabilities.js';
 export {
   VCR_REDACTED,
   createVcrFetch,
+  runActivityAdapterTck,
   runAdapterTck,
+  runCarAdapterTck,
+  runCruiseAdapterTck,
+  runInsuranceAdapterTck,
+  runLodgingAdapterTck,
+  runPaymentProviderTck,
+  runRailAdapterTck,
+  runTransferAdapterTck,
   sanitizeBody,
   sanitizeHeaders,
   sanitizeVcrFixture,
+  sanitizeXml,
 } from './tck/index.js';
 export type {
+  ActivityAdapterTckConfig,
   AdapterTckConfig,
+  CarAdapterTckConfig,
+  CruiseAdapterTckConfig,
+  InsuranceAdapterTckConfig,
+  LodgingAdapterTckConfig,
+  PaymentProviderTckConfig,
+  PaymentWebhookTckFixture,
+  RailAdapterTckConfig,
   TckCheckName,
   TckCheckResult,
   TckReport,
+  TransferAdapterTckConfig,
   VcrFetchController,
   VcrFetchOptions,
   VcrFixture,
@@ -248,4 +276,5 @@ export type {
   VcrRecordedCall,
   VcrRequestMatcher,
   VcrResponse,
+  VerticalTckBaseConfig,
 } from './tck/index.js';

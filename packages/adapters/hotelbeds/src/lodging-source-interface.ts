@@ -13,19 +13,15 @@
  * this file should be deleted and the import switched over.
  */
 
+import type {
+  HotelSearchParams,
+  HotelSourceAdapter as CoreHotelSourceAdapter,
+} from '@otaip/core';
 import type { RawHotelResult } from '@otaip/agents-lodging';
 
-export interface HotelSearchParams {
-  destination: string;
-  checkIn: string;
-  checkOut: string;
-  rooms: number;
-  adults: number;
-  children?: number;
-  currency?: string;
-}
+export type { HotelSearchParams };
 
-export interface HotelSourceAdapter {
+export interface HotelSourceAdapter extends CoreHotelSourceAdapter<RawHotelResult> {
   readonly adapterId: string;
   readonly adapterName: string;
   searchHotels(params: HotelSearchParams): Promise<RawHotelResult[]>;
