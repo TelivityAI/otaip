@@ -1,0 +1,136 @@
+{
+  "version": "1",
+  "supplierId": "hostaway",
+  "sanitized": true,
+  "description": "Sanitized Hostaway REST API v1 fixture for TCK verification",
+  "interactions": [
+    {
+      "name": "oauth_token",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/accessTokens"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "token_type": "Bearer",
+          "expires_in": 15897600,
+          "access_token": "sanitized-hostaway-jwt"
+        }
+      }
+    },
+    {
+      "name": "list_listings",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/listings"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "success",
+          "result": [
+            {
+              "id": 40160,
+              "name": "Sunny Downtown Loft",
+              "price": 180.25,
+              "currencyCode": "USD",
+              "personCapacity": 4,
+              "lat": 40.7128,
+              "lng": -74.006,
+              "isBookingEngineActive": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "price_details",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/calendar/priceDetails"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "success",
+          "result": {
+            "totalPrice": 410.5,
+            "components": [
+              { "type": "price", "name": "Base rate", "total": 360.5 },
+              { "type": "fee", "name": "Cleaning fee", "total": 50.0 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "create_reservation",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/reservations"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "success",
+          "result": {
+            "id": 755143,
+            "listingMapId": 40160,
+            "channelId": 2000,
+            "status": "new",
+            "totalPrice": 360.5,
+            "currency": "USD",
+            "externalReservationId": "TCK-REF-1",
+            "isProcessed": 1,
+            "isManuallyChecked": 0,
+            "isInitial": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "get_reservation",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/reservations/"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "success",
+          "result": {
+            "id": 755143,
+            "listingMapId": 40160,
+            "channelId": 2000,
+            "status": "new",
+            "totalPrice": 360.5,
+            "currency": "USD",
+            "externalReservationId": "TCK-REF-1",
+            "isProcessed": 1,
+            "isManuallyChecked": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "cancel_reservation",
+      "request": {
+        "method": "PUT",
+        "urlIncludes": "/statuses/cancelled"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "success",
+          "result": {
+            "id": 755143,
+            "status": "cancelled",
+            "totalPrice": 360.5,
+            "currency": "USD"
+          }
+        }
+      }
+    }
+  ]
+}
