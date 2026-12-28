@@ -1,12 +1,26 @@
 /**
  * Agent 20.9 — Transfer Search
  *
- * Thin typed wrapper around Hotelbeds Transfers search for route→fill
- * orchestration.
+ * Accepts a canonical `@otaip/core` `TransferAdapter` (e.g.
+ * `HotelbedsTransferAdapter`) as well as the legacy `TransferSearchAdapter`
+ * shape for backward compatibility.
  */
-import type { Agent, AgentHealthStatus, AgentInput, AgentOutput } from '@otaip/core';
+import type {
+  Agent,
+  AgentHealthStatus,
+  AgentInput,
+  AgentOutput,
+  TransferAdapter,
+  TransferLocationType,
+  TransferOffer,
+  TransferSearchRequest,
+} from '@otaip/core';
 import { AgentNotInitializedError, AgentInputValidationError } from '@otaip/core';
-import type { TransferSearchAgentInput, TransferSearchAgentOutput } from './types.js';
+import type {
+  TransferSearchAgentInput,
+  TransferSearchAgentOffer,
+  TransferSearchAgentOutput,
+} from './types.js';
 
 export type {
   TransferSearchAgentInput,
@@ -25,15 +39,52 @@ export interface TransferSearchAdapter {
   >;
 }
 
+export type AnyTransferSearchAdapter = TransferSearchAdapter | TransferAdapter;
+
+function isCoreTransferAdapter(
+  adapter: AnyTransferSearchAdapter,
+): adapter is TransferAdapter {
+  return (
+    'supplierId' in adapter &&
+    typeof adapter.supplierId === 'string' &&
+    'healthCheck' in adapter &&
+    typeof adapter.healthCheck === 'function'
+  );
+}
+
+const LEGACY_LOCATION_TYPE_MAP: Readonly<Record<string, TransferLocationType>> = {
+  A: 'IATA',
+  H: 'ATLAS',
+  G: 'GPS',
+};
+
+function toCanonicalLocationType(raw: string): TransferLocationType {
+  return LEGACY_LOCATION_TYPE_MAP[raw] ?? raw;
+}
+
+function normalizeCoreTransferOffer(
+  offer: TransferOffer,
+  supplierId: string,
+): TransferSearchAgentOffer {
+  return {
+    transferCode: offer.transferCode,
+    transferType: offer.transferType,
+    vehicleType: offer.vehicleType,
+    price: offer.price.amount,
+    currency: offer.price.currency,
+    supplierId,
+  };
+}
+
 export class TransferSearchAgent
   implements Agent<TransferSearchAgentInput, TransferSearchAgentOutput>
 {
   readonly id = '20.9';
   readonly name = 'Transfer Search';
-  readonly version = '0.1.0';
+  readonly version = '0.2.0';
 
   private initialized = false;
-  constructor(private readonly adapter?: TransferSearchAdapter) {}
+  constructor(private readonly adapter?: AnyTransferSearchAdapter) {}
 
   async initialize(): Promise<void> {
     this.initialized = true;
@@ -57,6 +108,26 @@ export class TransferSearchAgent
         metadata: { note: 'No adapter injected — envelope validated only.' },
       };
     }
+
+    if (isCoreTransferAdapter(this.adapter)) {
+      const coreRequest: TransferSearchRequest = {
+        from: { type: toCanonicalLocationType(d.originType), code: d.originCode },
+        to: { type: toCanonicalLocationType(d.destinationType), code: d.destinationCode },
+        outboundDate: d.outboundDate,
+        outboundTime: d.outboundTime ?? '12:00:00',
+        adults: d.adults ?? 1,
+        children: d.children ?? 0,
+        language: 'en',
+      };
+      const raw = await this.adapter.searchTransfers(coreRequest);
+      return {
+        data: {
+          offers: raw.map((offer) => normalizeCoreTransferOffer(offer, this.adapter!.supplierId)),
+        },
+        metadata: { supplier_id: this.adapter.supplierId },
+      };
+    }
+
     const raw = await this.adapter.searchTransfers({
       language: 'en',
       fromType: d.originType,

@@ -9,9 +9,9 @@ import { z } from 'zod';
 import type { AgentContract, SemanticValidationResult } from '@otaip/core';
 
 export const transferSearchInputSchema = z.object({
-  originType: z.enum(['A', 'H', 'G']),
+  originType: z.enum(['A', 'H', 'G', 'IATA', 'ATLAS', 'GPS', 'PORT', 'STATION']),
   originCode: z.string().min(1),
-  destinationType: z.enum(['A', 'H', 'G']),
+  destinationType: z.enum(['A', 'H', 'G', 'IATA', 'ATLAS', 'GPS', 'PORT', 'STATION']),
   destinationCode: z.string().min(1),
   outboundDate: z.string().min(1),
   outboundTime: z.string().optional(),
@@ -27,6 +27,7 @@ export const transferSearchOutputSchema = z.object({
       vehicleType: z.string(),
       price: z.string(),
       currency: z.string(),
+      supplierId: z.string().optional(),
     }),
   ),
 });
