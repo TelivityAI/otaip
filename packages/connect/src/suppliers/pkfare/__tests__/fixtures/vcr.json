@@ -1,0 +1,241 @@
+{
+  "schemaVersion": "1",
+  "supplierId": "pkfare",
+  "recordedAt": "2026-12-27T00:00:00Z",
+  "sanitized": true,
+  "interactions": [
+    {
+      "name": "wallet-balance-health",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/json/walletBalance"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "errorCode": "0",
+          "errorMsg": "ok",
+          "data": {
+            "mainWallet": [
+              {
+                "buyerCode": "BUYER-DEMO",
+                "currency": "USD",
+                "accountStatus": "ACTIVE",
+                "balance": 10000
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "shopping-v10",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/json/shoppingV10"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "errorCode": "0",
+          "errorMsg": "ok",
+          "data": {
+            "searchKey": "pk-search-1",
+            "shoppingKey": "pk-shop-1",
+            "solutions": [
+              {
+                "solutionKey": "pk-sol-key-1",
+                "solutionId": "PK-SOL-1001",
+                "fareType": "PUBLIC",
+                "currency": "USD",
+                "adtFare": 340.5,
+                "adtTax": 84.25,
+                "platingCarrier": "BA",
+                "journeys": {
+                  "journey_0": ["FL-1"]
+                }
+              }
+            ],
+            "flights": [
+              {
+                "flightId": "FL-1",
+                "journeyTime": 420,
+                "transferCount": 0,
+                "segmengtIds": ["SEG-1"]
+              }
+            ],
+            "segments": [
+              {
+                "segmentId": "SEG-1",
+                "airline": "BA",
+                "flightNum": "117",
+                "equipment": "777",
+                "cabinClass": "Economy",
+                "bookingCode": "Q",
+                "availabilityCount": 9,
+                "departure": "JFK",
+                "arrival": "LHR",
+                "departureTerminal": "8",
+                "arrivalTerminal": "5",
+                "flightTime": 420,
+                "codeShare": "N",
+                "fareBasis": "QEEUS1",
+                "strDepartureDate": "2026-09-15",
+                "strDepartureTime": "20:30",
+                "strArrivalDate": "2026-09-16",
+                "strArrivalTime": "08:30"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "precise-pricing-v12",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/json/precisePricing_V12"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "errorCode": "0",
+          "errorMsg": "ok",
+          "data": {
+            "solution": {
+              "solutionKey": "pk-sol-key-1",
+              "solutionId": "PK-SOL-1001",
+              "fareType": "PUBLIC",
+              "currency": "USD",
+              "adtFare": 340.5,
+              "adtTax": 84.25,
+              "platingCarrier": "BA",
+              "journeys": {
+                "journey_0": ["FL-1"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "precise-booking-v8",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/json/preciseBooking_V8"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "errorCode": "0",
+          "errorMsg": "ok",
+          "data": {
+            "orderNum": "917133223962851001",
+            "pnr": "PK7X2Q",
+            "solution": {
+              "solutionId": "PK-SOL-1001",
+              "currency": "USD",
+              "adtFare": 340.5,
+              "adtTax": 84.25,
+              "journeys": { "journey_0": ["FL-1"] }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "order-detail-v14",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/json/orderDetail/V14"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "errorCode": "0",
+          "errorMsg": "ok",
+          "data": {
+            "curOrderNum": "917133223962851001",
+            "originOrder": {
+              "orderStatus": "ISSED",
+              "orderNum": "917133223962851001",
+              "orderType": "O",
+              "pnr": "PK7X2Q",
+              "airlinePnr": "BA9K1L",
+              "payAmount": 424.75,
+              "currency": "USD",
+              "passengers": [
+                {
+                  "firstName": "Alex",
+                  "lastName": "Tester",
+                  "birthday": "1990-01-15",
+                  "psgType": "ADT",
+                  "sex": "M",
+                  "ticketNum": "125-1234567890"
+                }
+              ],
+              "journeys": {
+                "journey_0": [
+                  {
+                    "airline": "BA",
+                    "flightNum": "117",
+                    "departure": "JFK",
+                    "arrival": "LHR",
+                    "departureDate": "2026-09-15",
+                    "departureTime": "20:30",
+                    "arrivalDate": "2026-09-16",
+                    "arrivalTime": "08:30",
+                    "cabinClass": "Economy",
+                    "bookingCode": "Q",
+                    "equipment": "777"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "ticketing",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/json/ticketing"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "errorCode": "0",
+          "errorMsg": "ok",
+          "data": {
+            "orderNum": "917133223962851001",
+            "orderAmount": 424,
+            "transactionExpense": 0.75,
+            "payAmount": 424.75
+          }
+        }
+      }
+    },
+    {
+      "name": "cancel-order",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/json/cancel"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "errorCode": "0",
+          "errorMsg": "OK"
+        }
+      }
+    }
+  ]
+}

@@ -14,6 +14,7 @@ import { AirGatewayAdapter } from './airgateway/index.js';
 import { AmadeusAdapter } from './amadeus/index.js';
 import { MystiflyAdapter } from './mystifly/index.js';
 import { NavitaireAdapter } from './navitaire/index.js';
+import { PkfareAdapter } from './pkfare/index.js';
 import { SabreAdapter } from './sabre/index.js';
 import { TravelportAdapter } from './travelport/index.js';
 import { TripProAdapter } from './trippro/index.js';
@@ -104,6 +105,9 @@ registerSupplier('airgateway', (config) => new AirGatewayAdapter(config));
 
 // Auto-register Mystifly OnePoint REST v1
 registerSupplier('mystifly', (config) => new MystiflyAdapter(config));
+
+// Auto-register PKFARE Flight Buyer API (Signature V2)
+registerSupplier('pkfare', (config) => new PkfareAdapter(config));
 
 // Auto-register HAIP (self-guarded via HaipAdapter MoneyPathExecutor)
 registerSupplier('haip', (config, options) => {
