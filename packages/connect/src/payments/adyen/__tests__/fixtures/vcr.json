@@ -1,0 +1,151 @@
+{
+  "version": "1",
+  "supplierId": "adyen",
+  "sanitized": true,
+  "description": "Sanitized Adyen Checkout API v72 VCR fixture for OTAIP PaymentProvider TCK",
+  "interactions": [
+    {
+      "name": "capture_payment",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/payments/[^/]+/captures$",
+        "headers": {
+          "X-API-Key": "[REDACTED]",
+          "Idempotency-Key": "tck-cap-1"
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "merchantAccount": "OTAIPTestMerchant",
+          "paymentPspReference": "9912345678901234",
+          "pspReference": "9912345678901235",
+          "reference": "tck-cap-1",
+          "amount": {
+            "currency": "USD",
+            "value": 12500
+          },
+          "status": "received"
+        }
+      }
+    },
+    {
+      "name": "cancel_payment",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/payments/[^/]+/cancels$",
+        "headers": {
+          "X-API-Key": "[REDACTED]",
+          "Idempotency-Key": "tck-void-1"
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "merchantAccount": "OTAIPTestMerchant",
+          "paymentPspReference": "9912345678901234",
+          "pspReference": "9912345678901236",
+          "reference": "tck-void-1",
+          "status": "received"
+        }
+      }
+    },
+    {
+      "name": "refund_payment",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/payments/[^/]+/refunds$",
+        "headers": {
+          "X-API-Key": "[REDACTED]",
+          "Idempotency-Key": "tck-ref-1"
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "merchantAccount": "OTAIPTestMerchant",
+          "paymentPspReference": "9912345678901234",
+          "pspReference": "9912345678901237",
+          "reference": "tck-ref-1",
+          "amount": {
+            "currency": "USD",
+            "value": 12500
+          },
+          "status": "received"
+        }
+      }
+    },
+    {
+      "name": "authorize_payment",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/payments$",
+        "headers": {
+          "X-API-Key": "[REDACTED]",
+          "Idempotency-Key": "tck-auth-cap"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "pspReference": "9912345678901234",
+          "resultCode": "Authorised",
+          "amount": {
+            "currency": "USD",
+            "value": 12500
+          }
+        }
+      }
+    },
+    {
+      "name": "create_payment_link",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/paymentLinks$",
+        "headers": {
+          "X-API-Key": "[REDACTED]"
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "id": "PL50C2345678",
+          "url": "https://test.adyen.link/PL50C2345678",
+          "merchantAccount": "OTAIPTestMerchant",
+          "reference": "BK-TCK-1",
+          "amount": {
+            "currency": "USD",
+            "value": 12500
+          },
+          "status": "active",
+          "expiresAt": "2026-12-30T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "get_payment_link",
+      "request": {
+        "method": "GET",
+        "urlPattern": "/paymentLinks/[^/]+$",
+        "headers": {
+          "X-API-Key": "[REDACTED]"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "PL50C2345678",
+          "url": "https://test.adyen.link/PL50C2345678",
+          "merchantAccount": "OTAIPTestMerchant",
+          "reference": "BK-TCK-1",
+          "amount": {
+            "currency": "USD",
+            "value": 12500
+          },
+          "status": "completed",
+          "expiresAt": "2026-12-30T00:00:00Z"
+        }
+      }
+    }
+  ]
+}
