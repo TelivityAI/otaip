@@ -1,15 +1,14 @@
 /**
- * Hotelbeds Transfers — sandbox integration test.
+ * Hotelbeds Transfers 1.0 — sandbox integration test.
  *
- * Hits the REAL sandbox. Auto-skips without credentials. Counts toward
- * the daily quota:
- *   1. searchTransfers (BCN airport → ATLAS hotel id)
- *   2. bookTransfer (when a candidate is returned)
- *   3. cancelTransfer (cleanup)
+ * Hits the REAL sandbox. Auto-skips without HOTELBEDS_API_KEY / HOTELBEDS_SECRET.
  *
- * The `to` ATLAS code below is documented in Hotelbeds' Transfers
- * sample — the live sandbox may reject it; if so, the test surfaces the
- * raw error rather than masking it.
+ * Flow:
+ *   1. searchTransfers (GET Availability Simple: BCN airport → ATLAS hotel id)
+ *   2. bookTransfer (POST /bookings with rateKey + transferDetails)
+ *   3. getTransferBooking (GET /bookings/{language}/reference/{ref})
+ *   4. cancelTransfer simulation (?simulation=true)
+ *   5. cancelTransfer hard cancel cleanup
  */
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -22,9 +21,7 @@ const HAS_CREDENTIALS = Boolean(
 );
 
 const FROM_IATA = 'BCN';
-// ATLAS code for a Barcelona hotel — placeholder; real ATLAS codes are
-// supplier-specific. Override via HOTELBEDS_TRANSFER_ATLAS_TO if needed.
-const TO_ATLAS = process.env['HOTELBEDS_TRANSFER_ATLAS_TO'] ?? '1234';
+const TO_ATLAS = process.env['HOTELBEDS_TRANSFER_ATLAS_TO'] ?? '57';
 
 function isoDateOffsetDays(days: number): string {
   const d = new Date();
@@ -33,7 +30,7 @@ function isoDateOffsetDays(days: number): string {
 }
 
 const OUTBOUND_DATE = isoDateOffsetDays(56);
-const OUTBOUND_TIME = '14:30';
+const OUTBOUND_TIME = '14:30:00';
 
 describe.skipIf(!HAS_CREDENTIALS)('Hotelbeds Transfers — sandbox integration', () => {
   let adapter: HotelbedsAdapter;
@@ -49,6 +46,7 @@ describe.skipIf(!HAS_CREDENTIALS)('Hotelbeds Transfers — sandbox integration',
     if (bookingRef && !cancelled) {
       try {
         await adapter.cancelTransfer(bookingRef, {
+          simulation: false,
           idempotencyKey: `cleanup:${bookingRef}`,
         });
         cancelled = true;
@@ -58,13 +56,16 @@ describe.skipIf(!HAS_CREDENTIALS)('Hotelbeds Transfers — sandbox integration',
     }
   });
 
-  it('searchTransfers returns at least one option for an airport→hotel route', async () => {
+  it('searchTransfers (GET Availability Simple) returns at least one option', async () => {
     const offers = await adapter.searchTransfers({
       from: { type: 'IATA', code: FROM_IATA },
       to: { type: 'ATLAS', code: TO_ATLAS },
       outboundDate: OUTBOUND_DATE,
       outboundTime: OUTBOUND_TIME,
       adults: 2,
+      children: 0,
+      infants: 0,
+      language: 'en',
     });
     if (offers.length === 0) {
       console.warn(
@@ -76,25 +77,56 @@ describe.skipIf(!HAS_CREDENTIALS)('Hotelbeds Transfers — sandbox integration',
     pickedOffer = offers[0]!;
   });
 
-  it('bookTransfer creates a sandbox booking', async () => {
+  it('bookTransfer POSTs rateKey + transferDetails and creates a sandbox booking', async () => {
     if (!pickedOffer) {
       console.warn('Skipping book: no candidate transfer from search step');
       return;
     }
+    const clientRef = `OTAIP-TRF-${Date.now()}`.slice(0, 20);
     const result = await adapter.bookTransfer({
       transferCode: pickedOffer.transferCode,
+      language: 'en',
       holder: { name: 'OTAIP', surname: 'Sandbox' },
       passengers: [{ type: 'ADULT', name: 'OTAIP', surname: 'Sandbox' }],
-      clientReference: `OTAIP-INT-TRF-${Date.now()}`,
+      transferDetails: [
+        { type: 'FLIGHT', direction: 'ARRIVAL', code: 'IB3160', companyName: 'Iberia' },
+      ],
+      clientReference: clientRef,
+      idempotencyKey: `int-trf-book:${clientRef}`,
     });
     expect(result.bookingReference.length).toBeGreaterThan(0);
     expect(['CONFIRMED', 'CANCELLED', 'MODIFIED', 'ON_REQUEST']).toContain(result.status);
     bookingRef = result.bookingReference;
   });
 
+  it('getTransferBooking retrieves the created booking', async () => {
+    if (!bookingRef) {
+      console.warn('Skipping getTransferBooking: no booking created');
+      return;
+    }
+    const result = await adapter.getTransferBooking(bookingRef, { language: 'en' });
+    expect(result.bookingReference).toBe(bookingRef);
+  });
+
   it('cancelTransfer simulation against sandbox', async () => {
-    const result = await adapter.cancelTransfer(bookingRef ?? 'NOREF', { simulation: true });
+    if (!bookingRef) {
+      console.warn('Skipping cancel simulation: no booking created');
+      return;
+    }
+    const result = await adapter.cancelTransfer(bookingRef, { simulation: true });
     expect(result.status).toBe('CANCELLED');
     expect(result.cancellationReference.length).toBeGreaterThan(0);
+  });
+
+  it('cancelTransfer hard cancel cleanup against sandbox', async () => {
+    if (!bookingRef || cancelled) {
+      return;
+    }
+    const result = await adapter.cancelTransfer(bookingRef, {
+      simulation: false,
+      idempotencyKey: `int-trf-cancel:${bookingRef}`,
+    });
+    expect(result.status).toBe('CANCELLED');
+    cancelled = true;
   });
 });
