@@ -56,6 +56,7 @@ export default defineConfig([
                 "./packages/adapters/channex/tsconfig.json",
                 "./packages/adapters/octo/tsconfig.json",
                 "./packages/adapters/viator/tsconfig.json",
+                "./packages/adapters/getyourguide/tsconfig.json",
                 "./packages/persistence-postgres/tsconfig.json",
                 "./packages/persistence-redis/tsconfig.json",
                 "./packages/aidm-xml/tsconfig.json",
