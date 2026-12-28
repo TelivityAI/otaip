@@ -2,7 +2,7 @@
 
 The full airline and hotel booking lifecycle — search, pricing, booking, ticketing, exchange, refund, and BSP/ARC settlement — modeled as typed, testable agents with a pipeline contract system that prevents LLM hallucinations at every step.
 
-**77 agents. 14 distribution adapters. 77 pipeline-contracted agents. TypeScript strict.** See [PRODUCTION_DOD.md](docs/engineering/PRODUCTION_DOD.md) for money-path readiness criteria.
+**77 agents. 21 distribution adapters. 77 pipeline-contracted agents. TypeScript strict.** See [PRODUCTION_DOD.md](docs/engineering/PRODUCTION_DOD.md) for money-path readiness criteria.
 
 ```bash
 pnpm add @otaip/core @otaip/agents-booking @otaip/connect
@@ -72,7 +72,7 @@ npx @otaip/cli search --from JFK --to LHR --date 2026-05-01
 
 ## Distribution Adapters
 
-Fourteen distribution adapters spanning GDS, NDC, LCC, aggregator, bedbank, and hospitality channels. Real supplier HTTP integrations with auth, shared `BaseAdapter` or `MoneyPathExecutor` resilience (rate limiting, circuit breaker, safe-vs-unsafe retry), error normalization, and the shared **OTAIP TCK** (`runAdapterTck` + sanitized VCR fixture helpers in `@otaip/connect`).
+Twenty-one distribution adapters spanning GDS, NDC, LCC, aggregator, bedbank, PMS, and hospitality channels. Real supplier HTTP integrations with auth, shared `BaseAdapter`, `BaseVerticalGuard`, or `MoneyPathExecutor` resilience (rate limiting, circuit breaker, safe-vs-unsafe retry), error normalization, and the shared **OTAIP TCK** (`runAdapterTck` / `runLodgingAdapterTck` + sanitized VCR fixture helpers in `@otaip/connect`).
 
 | Adapter | Type | Channel | Auth | Capabilities | Tests |
 |---------|------|---------|------|-------------|-------|
@@ -90,8 +90,15 @@ Fourteen distribution adapters spanning GDS, NDC, LCC, aggregator, bedbank, and 
 | **Duffel** | NDC | REST | API token | Search, Price, Book, getOrder (tickets via documents), Cancel (air + car), Cars | 69 |
 | **HAIP** | Hospitality | REST | Bearer | Search, Book, Modify, Cancel, Status | 65 |
 | **Hotelbeds** | Bedbank | REST (APItude) | Api-key + SHA256 | Hotels (Search, CheckRate, Book, Cancel, Retrieve), Activities, Transfers | 114 |
+| **Expedia Rapid** | Hospitality | REST (v3 OAS 3.0.1) | `EAN` SHA-512 | Search, Price-Check, Book, Retrieve, Cancel (TCK verified) | 5 (6 TCK) |
+| **Booking.com Demand** | Hospitality | REST (v3.3 OAS 3.1.0) | `Bearer` + `X-Affiliate-Id` | Search, Preview, Create, Retrieve, Cancel (TCK verified) | 3 (6 TCK) |
+| **RateHawk / ETG** | Bedbank | REST (v3.0.0 Swagger 2.0) | HTTP Basic | SERP, Prebook, Book, Retrieve, Cancel (TCK verified) | 3 (6 TCK) |
+| **Oracle OPERA Cloud** | PMS/CRS | REST (OHIP v26.4 Swagger 2.0) | OAuth2 + `x-app-key` | Shop, Offer Check, Reserve, Retrieve, Cancel (TCK verified) | 3 (6 TCK) |
+| **Cloudbeds** | PMS | REST (v1.3 OAS 3.0.1) | `x-api-key` or OAuth2 | Search, Rate Check, Book, Retrieve, Cancel (TCK verified) | 3 (6 TCK) |
+| **Nuitee / LiteAPI** | Hospitality | REST (v3.0 OAS 3.0.0) | `X-API-Key` | Search, Prebook, Book, Retrieve, Cancel (TCK verified) | 3 (6 TCK) |
+| **Channex.io** | Channel Manager | REST (v1 OAS 3.1.0) | `user-api-key` | Search, Book, Retrieve, Cancel (TCK verified) | 3 (6 TCK) |
 
-**673 adapter tests passing (17 skipped: 3 Duffel, 14 Hotelbeds).** Each Connect adapter implements the `ConnectAdapter` interface and declares a static `ChannelCapability` manifest; standalone adapters (`@otaip/adapter-duffel`, `@otaip/adapter-hotelbeds`) ship their own capability manifests and money-path guards.
+**696 adapter tests passing (17 skipped: 3 Duffel, 14 Hotelbeds).** Each Connect adapter implements the `ConnectAdapter` interface and declares a static `ChannelCapability` manifest; standalone adapters (`@otaip/adapter-*`) ship their own capability manifests and money-path guards.
 
 See [docs/architecture/ADAPTER_STATUS.md](docs/architecture/ADAPTER_STATUS.md) and [docs/adapters/](docs/adapters/) for per-adapter documentation.
 

@@ -17,9 +17,9 @@ pnpm gen:domain-questions
 | [BSP](#bsp) | 7 | BSP HOT / ARC IAR reconciliation, settlement, commission recall, ADM/ACM, and remittance rules. |
 | [NDC](#ndc) | 23 | IATA NDC / ONE Order / AIDM XML & JSON flows, Offer/Order servicing, and carrier schema profiles. |
 | [GDS](#gds) | 19 | GDS commands, PNR structure, queue workflows, TTL policies, married segments, and passive status codes. |
-| [Lodging](#lodging) | 6 | Hotel, activity, and transfer mapping, cancellation rules, rates, and bedbank integrations. |
+| [Lodging](#lodging) | 23 | Hotel, activity, and transfer mapping, cancellation rules, rates, and bedbank integrations. |
 | [Other](#other) | 31 | Cross-cutting domain questions (e.g. MCT, IRROPS/EU261, US DOT, or payment finality). |
-| **Total** | **95** | All `TODO: DOMAIN_QUESTION` markers under `packages/` |
+| **Total** | **112** | All `TODO: DOMAIN_QUESTION` markers under `packages/` |
 
 ## ATPCO
 
@@ -113,9 +113,26 @@ Hotel, activity, and transfer mapping, cancellation rules, rates, and bedbank in
 
 | Location | Question |
 |---|---|
+| [`packages/adapters/booking-demand/src/index.ts:198`](../packages/adapters/booking-demand/src/index.ts#L198) | Confirm cancellation penalty calculation base and free_cancellation_until timezone rules for Booking.com Demand v3.3 orders. |
+| [`packages/adapters/booking-demand/src/mapper.ts:69`](../packages/adapters/booking-demand/src/mapper.ts#L69) | Confirm destination resolution for Booking.com Demand /accommodations/search (city ID vs coordinates vs accommodation ID list). |
+| [`packages/adapters/booking-demand/src/mapper.ts:93`](../packages/adapters/booking-demand/src/mapper.ts#L93) | Confirm whether Booking.com Demand should surface price.total vs price.display (tax/charge breakdown treatment). |
+| [`packages/adapters/channex/src/index.ts:169`](../packages/adapters/channex/src/index.ts#L169) | Confirm Channex.io cancellation policy evaluation and penalty handling (status=cancelled update omits explicit penalty calculation). |
+| [`packages/adapters/channex/src/mapper.ts:136`](../packages/adapters/channex/src/mapper.ts#L136) | Confirm whether Channex.io rate-plan prices are tax-inclusive or net before applying markup or cancellation penalties. |
+| [`packages/adapters/cloudbeds/src/index.ts:198`](../packages/adapters/cloudbeds/src/index.ts#L198) | Confirm Cloudbeds cancellation penalty policy and smart-policies v2 reservation policy lookup requirements. |
+| [`packages/adapters/cloudbeds/src/mapper.ts:78`](../packages/adapters/cloudbeds/src/mapper.ts#L78) | Confirm whether Cloudbeds roomRate is tax-inclusive or pre-tax and how mandatory fees from /getRoomsFeesAndTaxes should be added. |
+| [`packages/adapters/expedia-rapid/src/index.ts:116`](../packages/adapters/expedia-rapid/src/index.ts#L116) | Confirm how destination strings map to Expedia Rapid property_id lists (/regions + /properties/geography vs caller-supplied IDs). |
+| [`packages/adapters/expedia-rapid/src/index.ts:202`](../packages/adapters/expedia-rapid/src/index.ts#L202) | Confirm cancellation penalty calculation base and nonrefundable_date_ranges semantics when canceling multi-room Expedia Rapid itineraries. |
+| [`packages/adapters/expedia-rapid/src/mapper.ts:94`](../packages/adapters/expedia-rapid/src/mapper.ts#L94) | Confirm whether Expedia Rapid total price should use totals.inclusive or totals.property_inclusive (which includes property-collected resort fees and mandatory local taxes). |
 | [`packages/adapters/hotelbeds/src/field-mapper.ts:9`](../packages/adapters/hotelbeds/src/field-mapper.ts#L9) | ` rather than |
 | [`packages/adapters/hotelbeds/src/field-mapper.ts:63`](../packages/adapters/hotelbeds/src/field-mapper.ts#L63) | do we keep the suffix tier (EST/LUJ/LUX) anywhere? |
 | [`packages/adapters/hotelbeds/src/field-mapper.ts:102`](../packages/adapters/hotelbeds/src/field-mapper.ts#L102) | confirm whether downstream agents normalize this or |
+| [`packages/adapters/nuitee-liteapi/src/index.ts:181`](../packages/adapters/nuitee-liteapi/src/index.ts#L181) | Confirm Nuitee LiteAPI cancellation_fee vs refund_amount reconciliation rules and mandatory fee treatment. |
+| [`packages/adapters/nuitee-liteapi/src/mapper.ts:45`](../packages/adapters/nuitee-liteapi/src/mapper.ts#L45) | Confirm destination resolution strategy for Nuitee LiteAPI /hotels/rates (hotelIds vs cityName/countryCode vs placeId lookup via /data/places). |
+| [`packages/adapters/nuitee-liteapi/src/mapper.ts:65`](../packages/adapters/nuitee-liteapi/src/mapper.ts#L65) | Confirm whether Nuitee LiteAPI offers should surface retailRate.total vs suggestedSellingPrice and how mandatoryFees affect refundability. |
+| [`packages/adapters/opera-cloud/src/index.ts:186`](../packages/adapters/opera-cloud/src/index.ts#L186) | Confirm OPERA Cloud OHIP cancellation reason code and penalty calculation policy (deposit forfeit vs rate-plan rules). |
+| [`packages/adapters/opera-cloud/src/mapper.ts:72`](../packages/adapters/opera-cloud/src/mapper.ts#L72) | Confirm whether OPERA Cloud OHIP offers should display amountAfterTax vs amountBeforeTax for tax-inclusive quoting and cancellation penalty base. |
+| [`packages/adapters/ratehawk/src/index.ts:203`](../packages/adapters/ratehawk/src/index.ts#L203) | Confirm RateHawk cancellation penalty reporting (amount_payable vs amount_refunded vs amount_sell) and commission adjustment handling. |
+| [`packages/adapters/ratehawk/src/mapper.ts:93`](../packages/adapters/ratehawk/src/mapper.ts#L93) | Confirm whether RateHawk offers should surface payment_types[].amount (net payable) vs show_amount (display) and how cancellation_penalties.policies map to refundable status. |
 | [`packages/core/src/types/verticals.ts:304`](../packages/core/src/types/verticals.ts#L304) | Confirm canonical nightly rate source for cancellation penalty calculation (rate at booking vs cancellation, CRS vs PMS rate, tax-inclusive vs exclusive) and mandatory/resort fee refundability rules before standardizing penalty structures across LodgingAdapter implementations. |
 | [`packages/core/src/types/verticals.ts:398`](../packages/core/src/types/verticals.ts#L398) | Confirm voucher access semantics, ON_REQUEST confirm handling, and cancellation penalty timezone rules for non-bedbank activity suppliers. |
 | [`packages/core/src/types/verticals.ts:490`](../packages/core/src/types/verticals.ts#L490) | Confirm pickup/dropoff timezone conventions, round-trip modeling, and ON_REQUEST confirmation semantics across transfer aggregators. |

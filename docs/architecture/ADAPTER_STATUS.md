@@ -6,6 +6,13 @@
 |---------|---------|--------|-------|------|--------|--------|--------|
 | Duffel | `@otaip/adapter-duffel` (`packages/adapters/duffel/`) | Yes (Flights, Cars) | Yes | Yes | Via order `documents` / `getOrder` (no separate ticket API) | Flights (`order_cancellations` quote + confirm) & Cars | library (requires credentials) |
 | Hotelbeds | `@otaip/adapter-hotelbeds` (`packages/adapters/hotelbeds/`) | Yes (Hotels, Activities, Transfers) | `checkRate` (Hotels) | Yes (Hotels, Activities, Transfers) | N/A | Yes (Hotels simulate/cancel, Activities cancel, Transfers cancel) | library (requires credentials) |
+| Expedia Rapid | `@otaip/adapter-expedia-rapid` (`packages/adapters/expedia-rapid/`) | Yes (Hotels) | `checkRate` (price-check link) | Yes (`POST /itineraries`) | N/A | Yes (`DELETE /itineraries/{id}`) | library (`EAN` SHA-512; TCK verified) |
+| Booking.com Demand | `@otaip/adapter-booking-demand` (`packages/adapters/booking-demand/`) | Yes (Hotels) | `checkRate` (`/orders/preview`) | Yes (`/orders/create`) | N/A | Yes (`/orders/cancel`) | library (`Bearer` + `X-Affiliate-Id`; TCK verified) |
+| RateHawk / ETG | `@otaip/adapter-ratehawk` (`packages/adapters/ratehawk/`) | Yes (Hotels, SERP) | `checkRate` (`prebook`) | Yes (`booking/form` + `finish`) | N/A | Yes (`order/cancel`) | library (HTTP Basic; TCK verified) |
+| Oracle OPERA Cloud | `@otaip/adapter-opera-cloud` (`packages/adapters/opera-cloud/`) | Yes (Hotels) | `checkRate` (`offers`) | Yes (`POST /reservations`) | N/A | Yes (`POST /cancellations`) | library (OAuth2 + `x-app-key`; TCK verified) |
+| Cloudbeds | `@otaip/adapter-cloudbeds` (`packages/adapters/cloudbeds/`) | Yes (Hotels) | `checkRate` (`getRate`) | Yes (`POST /postReservation`) | N/A | Yes (`PUT /putReservation` `canceled`) | library (`x-api-key` or OAuth2; TCK verified) |
+| Nuitee / LiteAPI | `@otaip/adapter-nuitee-liteapi` (`packages/adapters/nuitee-liteapi/`) | Yes (Hotels) | `checkRate` (`prebook`) | Yes (`rates/book`) | N/A | Yes (`PUT /bookings/{id}`) | library (`X-API-Key`; TCK verified) |
+| Channex.io | `@otaip/adapter-channex` (`packages/adapters/channex/`) | Yes (Hotels) | N/A | Yes (`POST /bookings`) | N/A | Yes (`GET` + `PUT /bookings/{id}` `cancelled`) | library (`user-api-key`; TCK verified) |
 
 ## Connect Framework Adapters
 
@@ -41,13 +48,22 @@ The **OTAIP TCK** (`runAdapterTck` + sanitized VCR fixture helpers in `packages/
 
 ## Notes
 
-- All Connect and standalone adapters are tested against mock/sandbox or sanitized VCR fixtures (673 passing tests, 17 skipped across 14 adapters). Production validation requires your own credentials.
+- All Connect and standalone adapters are tested against mock/sandbox or sanitized VCR fixtures (696 passing tests, 17 skipped across 21 adapters). Production validation requires your own credentials.
 - Travelport+, Verteil NDC, Accelya (FLX) NDC, AirGateway NDC v1.2, Mystifly OnePoint REST v1, PKFARE Buyer API, and Kyte API v3 pass the shared OTAIP TCK conformance suite against sanitized VCR fixtures (`packages/connect/src/suppliers/{travelport,verteil,accelya,airgateway,mystifly,pkfare,kyte}/__tests__/fixtures/vcr.json`). Verteil, Accelya, and AirGateway intentionally leave `ndcVersion` and `supportsNdcLevel` unset unless explicitly configured per carrier.
+- The 7 Wave A3 standalone lodging adapters (`@otaip/adapter-{expedia-rapid,booking-demand,ratehawk,opera-cloud,cloudbeds,nuitee-liteapi,channex}`) implement `LodgingAdapter` with `BaseVerticalGuard` and pass `runLodgingAdapterTck` against sanitized VCR fixtures (`packages/adapters/*/src/__tests__/fixtures/vcr.json`).
 - Verified public specification sources for the Wave A2 air aggregator adapters:
   - **AirGateway v1.2**: Swagger 2.0 `https://api.airgateway.net/v1.2/swagger.json` (34 paths; v2 OAS 3.0.1 also published at `https://docs.airgateway.net/`).
   - **Mystifly v1**: OpenAPI 3.0.1 `https://restapidemo.myfarebox.com/api/docs/v1/swagger.json` (62 paths; response complexTypes cross-verified from OnePoint WSDL `https://onepointdemo.myfarebox.com/V2/OnePoint.svc?singleWsdl`).
   - **PKFARE**: OpenAPI 3.0.1 YAML docs via `https://apifox.pkfare.com/apidoc/docs-site/345083/llms.txt` with Signature V2 (`PK2-HMAC-SHA256`) verified against the published test vector.
   - **Kyte v3 (`v3.1.28`)**: OpenAPI 3.0.3 embedded in `https://docs.gokyte.com/v3/index.html` (25 paths; integer minor-unit currency handling via `decimal.js`).
+- Verified public specification sources for the Wave A3 lodging adapters:
+  - **Expedia Rapid v3**: OpenAPI 3.0.1 `https://raw.githubusercontent.com/ExpediaGroup/rapid-java-sdk/main/specs.yaml` (`EAN` SHA-512 signature; `DELETE /itineraries/{id}` returns `204`).
+  - **Booking.com Demand v3.3**: OpenAPI 3.1.0 `https://developers.booking.com/_bundle/demand/docs/open-api/3.3/demand-api.yaml` (`Bearer` + `X-Affiliate-Id`).
+  - **RateHawk / ETG v3.0.0**: Swagger 2.0 `https://api.ratehawk.com/openapi.json` (HTTP Basic; binds only typed core endpoints and omits untyped `proxy.JSONBody` paths).
+  - **Oracle OPERA Cloud OHIP**: Swagger 2.0 `oracle/hospitality-api-docs` `distribution/v1/{shop,book}.json` (`26.4.0.0`) and `security/v1/publishedoauth.json` (`26.2.0.0`).
+  - **Cloudbeds PMS v1.3**: OpenAPI 3.0.1 `cloudbeds/openapi-specs` `src/pms-v1.3-openapi.yaml` (`x-api-key` or OAuth2 `Bearer`; form-encoded reservation mutations).
+  - **Nuitee Connect / LiteAPI v3.0**: OpenAPI 3.0.0 `https://docs.liteapi.travel/openapi/api-{search,booking,hotel-data}.json` (`X-API-Key`; dual `api.liteapi.travel` and `book.liteapi.travel` hosts; non-PAN payment methods only).
+  - **Channex.io v1**: OpenAPI 3.1.0 `https://openapi.channex.io/public/openapi.json` (`user-api-key`; `GET` before `PUT /bookings/{id}` cancellation update).
 - `@otaip/aidm-xml` provides XXE-safe bidirectional mapping between OTAIP JSON `Offer`/`Order` schemas and IATA AIDM 24.1 / NDC 21.3 XML envelopes (`OrderCreateRQ/RS`, `OrderViewRS`, `OrderChangeRQ`, `OrderCancelRQ`).
 - Both `@otaip/adapter-duffel` (`MockDuffelAdapter`) and `@otaip/adapter-hotelbeds` (`MockHotelbedsAdapter`) ship mock adapters for zero-key development and testing, and power `npx @otaip/cli demo` and the interactive Playground (`examples/ota` + `examples/platform-ui`).
 - Hotelbeds uses per-request `Api-key` + `X-Signature` (`SHA256(apiKey + secret + unixTimestamp)`) auth across Hotels, Activities, and Transfers APIs. The sandbox environment is capped at 50 requests/day.
