@@ -24,6 +24,7 @@ export const activitySearchOutputSchema = z.object({
       name: z.string(),
       fromPrice: z.string(),
       currency: z.string(),
+      supplierId: z.string().optional(),
     }),
   ),
 });

@@ -14,6 +14,7 @@ export interface ActivitySearchAgentOffer {
   name: string;
   fromPrice: string;
   currency: string;
+  supplierId?: string;
 }
 
 export interface ActivitySearchAgentOutput {
