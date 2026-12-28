@@ -18,8 +18,8 @@ pnpm gen:domain-questions
 | [NDC](#ndc) | 23 | IATA NDC / ONE Order / AIDM XML & JSON flows, Offer/Order servicing, and carrier schema profiles. |
 | [GDS](#gds) | 19 | GDS commands, PNR structure, queue workflows, TTL policies, married segments, and passive status codes. |
 | [Lodging](#lodging) | 24 | Hotel, activity, and transfer mapping, cancellation rules, rates, and bedbank integrations. |
-| [Other](#other) | 36 | Cross-cutting domain questions (e.g. MCT, IRROPS/EU261, US DOT, or payment finality). |
-| **Total** | **118** | All `TODO: DOMAIN_QUESTION` markers under `packages/` |
+| [Other](#other) | 37 | Cross-cutting domain questions (e.g. MCT, IRROPS/EU261, US DOT, or payment finality). |
+| **Total** | **119** | All `TODO: DOMAIN_QUESTION` markers under `packages/` |
 
 ## ATPCO
 
@@ -134,9 +134,9 @@ Hotel, activity, and transfer mapping, cancellation rules, rates, and bedbank in
 | [`packages/adapters/opera-cloud/src/mapper.ts:72`](../packages/adapters/opera-cloud/src/mapper.ts#L72) | Confirm whether OPERA Cloud OHIP offers should display amountAfterTax vs amountBeforeTax for tax-inclusive quoting and cancellation penalty base. |
 | [`packages/adapters/ratehawk/src/index.ts:203`](../packages/adapters/ratehawk/src/index.ts#L203) | Confirm RateHawk cancellation penalty reporting (amount_payable vs amount_refunded vs amount_sell) and commission adjustment handling. |
 | [`packages/adapters/ratehawk/src/mapper.ts:93`](../packages/adapters/ratehawk/src/mapper.ts#L93) | Confirm whether RateHawk offers should surface payment_types[].amount (net payable) vs show_amount (display) and how cancellation_penalties.policies map to refundable status. |
-| [`packages/core/src/types/verticals.ts:304`](../packages/core/src/types/verticals.ts#L304) | Confirm canonical nightly rate source for cancellation penalty calculation (rate at booking vs cancellation, CRS vs PMS rate, tax-inclusive vs exclusive) and mandatory/resort fee refundability rules before standardizing penalty structures across LodgingAdapter implementations. |
-| [`packages/core/src/types/verticals.ts:398`](../packages/core/src/types/verticals.ts#L398) | Confirm voucher access semantics, ON_REQUEST confirm handling, and cancellation penalty timezone rules for non-bedbank activity suppliers. |
-| [`packages/core/src/types/verticals.ts:490`](../packages/core/src/types/verticals.ts#L490) | Confirm pickup/dropoff timezone conventions, round-trip modeling, and ON_REQUEST confirmation semantics across transfer aggregators. |
+| [`packages/core/src/types/verticals.ts:324`](../packages/core/src/types/verticals.ts#L324) | Confirm canonical nightly rate source for cancellation penalty calculation (rate at booking vs cancellation, CRS vs PMS rate, tax-inclusive vs exclusive) and mandatory/resort fee refundability rules before standardizing penalty structures across LodgingAdapter implementations. |
+| [`packages/core/src/types/verticals.ts:428`](../packages/core/src/types/verticals.ts#L428) | Confirm voucher access semantics, ON_REQUEST confirm handling, and cancellation penalty timezone rules for non-bedbank activity suppliers. |
+| [`packages/core/src/types/verticals.ts:534`](../packages/core/src/types/verticals.ts#L534) | Confirm pickup/dropoff timezone conventions, round-trip modeling, and ON_REQUEST confirmation semantics across transfer aggregators. |
 
 ## Other
 
@@ -176,10 +176,11 @@ Cross-cutting domain questions (e.g. MCT, IRROPS/EU261, US DOT, or payment final
 | [`packages/connect/src/suppliers/pkfare/index.ts:130`](../packages/connect/src/suppliers/pkfare/index.ts#L130) | [AGGREGATOR] Confirm PKFARE ticketing settlement method (prepay wallet balance vs Alipay) and ticket-number polling vs TicketIssuanceNotify webhook handling. |
 | [`packages/connect/src/suppliers/pkfare/index.ts:159`](../packages/connect/src/suppliers/pkfare/index.ts#L159) | [AGGREGATOR] PKFARE /json/cancel applies only before ticketing (status TO_BE_PAID); confirm void (/json/voidRequest) vs refund (/json/refundRequest) routing for issued tickets. |
 | [`packages/connect/src/suppliers/pkfare/mapper.ts:174`](../packages/connect/src/suppliers/pkfare/mapper.ts#L174) | [AGGREGATOR] PKFARE PrecisePricing V12 accepts segment-level `journeys` alongside `solutionId`; confirm whether live pricing requires full journey arrays or accepts solutionId-only lookup. |
-| [`packages/core/src/types/verticals.ts:669`](../packages/core/src/types/verticals.ts#L669) | Confirm pickup/dropoff timezone rules, maximum search radius bounds, driver-age surcharge handling, and deposit/no-show terms across car rental suppliers. |
-| [`packages/core/src/types/verticals.ts:773`](../packages/core/src/types/verticals.ts#L773) | Confirm rail domain rules before implementing policy logic: EU Rail Passenger Rights (EC 2021/782) delay compensation, seat reservation separation, open-return validity, and carrier-specific exchange/refund quote semantics. |
-| [`packages/core/src/types/verticals.ts:852`](../packages/core/src/types/verticals.ts#L852) | Confirm cruise domain rules before implementing policy logic: deposit schedules, final-payment deadlines, port taxes/gratuities inclusion, option-hold expiry, and stepped cancellation penalty tiers. |
-| [`packages/core/src/types/verticals.ts:920`](../packages/core/src/types/verticals.ts#L920) | Confirm travel insurance domain rules before implementing policy logic: underwriting eligibility/age limits, cooling-off free-look periods by jurisdiction, mandatory disclosures, and partial trip-cancellation refund rules. |
+| [`packages/core/src/types/verticals.ts:713`](../packages/core/src/types/verticals.ts#L713) | Confirm pickup/dropoff timezone rules, maximum search radius bounds, driver-age surcharge handling, and deposit/no-show terms across car rental suppliers. |
+| [`packages/core/src/types/verticals.ts:817`](../packages/core/src/types/verticals.ts#L817) | Confirm rail domain rules before implementing policy logic: EU Rail Passenger Rights (EC 2021/782) delay compensation, seat reservation separation, open-return validity, and carrier-specific exchange/refund quote semantics. |
+| [`packages/core/src/types/verticals.ts:896`](../packages/core/src/types/verticals.ts#L896) | Confirm cruise domain rules before implementing policy logic: deposit schedules, final-payment deadlines, port taxes/gratuities inclusion, option-hold expiry, and stepped cancellation penalty tiers. |
+| [`packages/core/src/types/verticals.ts:964`](../packages/core/src/types/verticals.ts#L964) | Confirm travel insurance domain rules before implementing policy logic: underwriting eligibility/age limits, cooling-off free-look periods by jurisdiction, mandatory disclosures, and partial trip-cancellation refund rules. |
+| [`packages/core/src/types/verticals.ts:1069`](../packages/core/src/types/verticals.ts#L1069) | Confirm secondary-market event ticketing policy rules before implementing commercial logic: all-in fee and markup disclosure requirements by jurisdiction, substitution acceptance/rejection rules for pending_substitution orders, and tax/shipping calculation responsibility. |
 
 ## Contributing Resolutions
 
