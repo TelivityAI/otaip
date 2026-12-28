@@ -1,0 +1,36 @@
+{
+  "name": "@otaip/adapter-opera-cloud",
+  "version": "0.7.4",
+  "description": "OTAIP lodging adapter for Oracle OPERA Cloud OHIP Distribution v1 APIs (Swagger 2.0 v26.4)",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@otaip/connect": "workspace:*",
+    "@otaip/core": "workspace:*",
+    "decimal.js": "^10.6.0"
+  },
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TelivityAI/otaip.git",
+    "directory": "packages/adapters/opera-cloud"
+  }
+}
