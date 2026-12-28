@@ -46,6 +46,7 @@ export default defineConfig([
                 "./packages/agents-platform/tsconfig.json",
                 "./packages/adapters/duffel/tsconfig.json",
                 "./packages/adapters/hotelbeds/tsconfig.json",
+                "./packages/adapters/expedia-rapid/tsconfig.json",
                 "./packages/persistence-postgres/tsconfig.json",
                 "./packages/persistence-redis/tsconfig.json",
                 "./packages/aidm-xml/tsconfig.json",

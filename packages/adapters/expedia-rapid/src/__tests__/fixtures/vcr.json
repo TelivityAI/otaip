@@ -1,0 +1,164 @@
+{
+  "version": "1",
+  "supplierId": "expedia-rapid",
+  "sanitized": true,
+  "description": "Sanitized Expedia Rapid v3 OpenAPI 3.0.1 fixture for TCK verification",
+  "interactions": [
+    {
+      "name": "availability",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/properties/availability"
+      },
+      "response": {
+        "status": 200,
+        "body": [
+          {
+            "property_id": "123456",
+            "status": "available",
+            "score": 9.4,
+            "rooms": [
+              {
+                "id": "2001",
+                "room_name": "Standard King Room",
+                "rates": [
+                  {
+                    "id": "rate-101",
+                    "status": "available",
+                    "available_rooms": 3,
+                    "refundable": true,
+                    "occupancy_pricing": {
+                      "2": {
+                        "totals": {
+                          "inclusive": {
+                            "request_currency": { "value": "420.50", "currency": "USD" },
+                            "billable_currency": { "value": "420.50", "currency": "USD" }
+                          },
+                          "exclusive": {
+                            "request_currency": { "value": "360.00", "currency": "USD" }
+                          }
+                        }
+                      }
+                    },
+                    "links": {
+                      "price_check": {
+                        "method": "GET",
+                        "href": "/v3/properties/123456/rooms/2001/rates/rate-101?token=tok-abc-123"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "price_check",
+      "request": {
+        "method": "GET",
+        "urlPattern": "/properties/[^/]+/rooms/[^/]+/rates/[^?]+"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "available",
+          "holdable": true,
+          "occupancy_pricing": {
+            "2": {
+              "totals": {
+                "inclusive": {
+                  "request_currency": { "value": "420.50", "currency": "USD" }
+                }
+              }
+            }
+          },
+          "links": {
+            "book": {
+              "method": "POST",
+              "href": "/v3/itineraries?token=tok-book-999"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "create_itinerary",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/itineraries"
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "itinerary_id": "9001234567",
+          "links": {
+            "retrieve": {
+              "method": "GET",
+              "href": "/v3/itineraries/9001234567"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "get_itinerary",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/itineraries/"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "itinerary_id": "9001234567",
+          "property_id": "123456",
+          "affiliate_reference_id": "TCK-REF-1",
+          "rooms": [
+            {
+              "id": "rm-1",
+              "confirmation_id": {
+                "expedia": "EXP-CONF-1",
+                "property": "PROP-CONF-1"
+              },
+              "status": "booked",
+              "rate": {
+                "pricing": {
+                  "totals": {
+                    "inclusive": {
+                      "request_currency": { "value": "420.50", "currency": "USD" }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "cancel_itinerary",
+      "request": {
+        "method": "DELETE",
+        "urlIncludes": "/itineraries/"
+      },
+      "response": {
+        "status": 204,
+        "body": null
+      }
+    },
+    {
+      "name": "health",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/references/spoken-languages"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "en-US": { "name": "English (United States)" }
+        }
+      }
+    }
+  ]
+}
