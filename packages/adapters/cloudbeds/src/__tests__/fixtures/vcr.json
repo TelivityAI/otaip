@@ -1,0 +1,119 @@
+{
+  "version": "1",
+  "supplierId": "cloudbeds",
+  "sanitized": true,
+  "description": "Sanitized Cloudbeds PMS API v1.3 OpenAPI 3.0.1 fixture for TCK verification",
+  "interactions": [
+    {
+      "name": "available_room_types",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/getAvailableRoomTypes"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "data": [
+            {
+              "propertyID": "10042",
+              "propertyCurrency": [{ "currencyCode": "USD", "currencySymbol": "$" }],
+              "propertyRooms": [
+                {
+                  "roomTypeID": "RT-KING",
+                  "roomTypeName": "King Suite",
+                  "roomRate": 389.0,
+                  "roomRateID": "RP-BAR",
+                  "roomsAvailable": 4
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "get_rate",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/getRate"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "data": {
+            "rateID": "RP-BAR",
+            "roomRate": 194.5,
+            "totalRate": 389.0,
+            "roomsAvailable": 4
+          }
+        }
+      }
+    },
+    {
+      "name": "post_reservation",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/postReservation"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "reservationID": "CB-RES-888",
+          "status": "confirmed",
+          "grandTotal": 389.0
+        }
+      }
+    },
+    {
+      "name": "get_reservation",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/getReservation"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "data": {
+            "propertyID": "10042",
+            "reservationID": "CB-RES-888",
+            "thirdPartyIdentifier": "TCK-REF-1",
+            "status": "confirmed",
+            "total": 389.0
+          }
+        }
+      }
+    },
+    {
+      "name": "put_reservation_cancel",
+      "request": {
+        "method": "PUT",
+        "urlIncludes": "/putReservation"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "data": {}
+        }
+      }
+    },
+    {
+      "name": "get_hotels_health",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/getHotels"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "data": []
+        }
+      }
+    }
+  ]
+}
