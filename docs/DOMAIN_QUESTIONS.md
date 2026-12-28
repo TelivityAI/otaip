@@ -17,9 +17,9 @@ pnpm gen:domain-questions
 | [BSP](#bsp) | 7 | BSP HOT / ARC IAR reconciliation, settlement, commission recall, ADM/ACM, and remittance rules. |
 | [NDC](#ndc) | 23 | IATA NDC / ONE Order / AIDM XML & JSON flows, Offer/Order servicing, and carrier schema profiles. |
 | [GDS](#gds) | 19 | GDS commands, PNR structure, queue workflows, TTL policies, married segments, and passive status codes. |
-| [Lodging](#lodging) | 6 | Hotel, activity, and transfer mapping, cancellation rules, rates, and bedbank integrations. |
-| [Other](#other) | 31 | Cross-cutting domain questions (e.g. MCT, IRROPS/EU261, US DOT, or payment finality). |
-| **Total** | **95** | All `TODO: DOMAIN_QUESTION` markers under `packages/` |
+| [Lodging](#lodging) | 7 | Hotel, activity, and transfer mapping, cancellation rules, rates, and bedbank integrations. |
+| [Other](#other) | 36 | Cross-cutting domain questions (e.g. MCT, IRROPS/EU261, US DOT, or payment finality). |
+| **Total** | **101** | All `TODO: DOMAIN_QUESTION` markers under `packages/` |
 
 ## ATPCO
 
@@ -116,6 +116,7 @@ Hotel, activity, and transfer mapping, cancellation rules, rates, and bedbank in
 | [`packages/adapters/hotelbeds/src/field-mapper.ts:9`](../packages/adapters/hotelbeds/src/field-mapper.ts#L9) | ` rather than |
 | [`packages/adapters/hotelbeds/src/field-mapper.ts:63`](../packages/adapters/hotelbeds/src/field-mapper.ts#L63) | do we keep the suffix tier (EST/LUJ/LUX) anywhere? |
 | [`packages/adapters/hotelbeds/src/field-mapper.ts:102`](../packages/adapters/hotelbeds/src/field-mapper.ts#L102) | confirm whether downstream agents normalize this or |
+| [`packages/adapters/mews/src/index.ts:5`](../packages/adapters/mews/src/index.ts#L5) | Confirm Mews stay-service time-unit boundary rules (property local timezone vs UTC midnight `FirstTimeUnitStartUtc`/`LastTimeUnitStartUtc`, `AgeCategoryId` adult/child mapping, and city tax inclusion in `TotalAmount`) before certifying multi-timezone live bookings. |
 | [`packages/core/src/types/verticals.ts:304`](../packages/core/src/types/verticals.ts#L304) | Confirm canonical nightly rate source for cancellation penalty calculation (rate at booking vs cancellation, CRS vs PMS rate, tax-inclusive vs exclusive) and mandatory/resort fee refundability rules before standardizing penalty structures across LodgingAdapter implementations. |
 | [`packages/core/src/types/verticals.ts:398`](../packages/core/src/types/verticals.ts#L398) | Confirm voucher access semantics, ON_REQUEST confirm handling, and cancellation penalty timezone rules for non-bedbank activity suppliers. |
 | [`packages/core/src/types/verticals.ts:490`](../packages/core/src/types/verticals.ts#L490) | Confirm pickup/dropoff timezone conventions, round-trip modeling, and ON_REQUEST confirmation semantics across transfer aggregators. |
@@ -141,6 +142,11 @@ Cross-cutting domain questions (e.g. MCT, IRROPS/EU261, US DOT, or payment final
 | [`packages/agents/search/src/connection-builder/mct-data.ts:180`](../packages/agents/search/src/connection-builder/mct-data.ts#L180) | DQ-MCT-3 — when override lists arrival/departure |
 | [`packages/agents/search/src/connection-builder/mct-data.ts:190`](../packages/agents/search/src/connection-builder/mct-data.ts#L190) | DQ-MCT-1 — unpublished interline / concurrence exceptions |
 | [`packages/agents/search/src/connection-builder/mct-data.ts:282`](../packages/agents/search/src/connection-builder/mct-data.ts#L282) | Real interline agreement database (distinct from MCT filings). |
+| [`packages/connect/src/payments/adyen/mapper.ts:197`](../packages/connect/src/payments/adyen/mapper.ts#L197) | Confirm Adyen asynchronous modification finality semantics (CheckoutService-v72 returns status 'received' before CAPTURE/CANCELLATION/REFUND webhook) for PaymentTransactionStatus reconciliation. |
+| [`packages/connect/src/payments/checkout-com/mapper.ts:142`](../packages/connect/src/payments/checkout-com/mapper.ts#L142) | Confirm Checkout.com asynchronous HTTP 202 action finality semantics (captures/voids/refunds return action_id before webhook confirmation) for PaymentTransactionStatus reconciliation. |
+| [`packages/connect/src/payments/shared.ts:25`](../packages/connect/src/payments/shared.ts#L25) | Confirm per-PSP minor-unit exceptions (e.g. Stripe special handling for HUF/ISK/TWD/UGX vs Adyen/Checkout.com ISO 4217 currency tables) before enabling multi-currency settlement outside standard 0/2/3-decimal currencies. |
+| [`packages/connect/src/payments/wex-vcc/mapper.ts:86`](../packages/connect/src/payments/wex-vcc/mapper.ts#L86) | Confirm WEX EnCompass B2B VCC capture/settlement and refund lifecycle semantics (merchant-initiated settlement vs purchase-log status updates, partial credit handling) from partner documentation. |
+| [`packages/connect/src/payments/wex-vcc/mapper.ts:145`](../packages/connect/src/payments/wex-vcc/mapper.ts#L145) | Confirm WEX EnCompass webhook signature header name and canonical signing algorithm from partner documentation. |
 | [`packages/connect/src/suppliers/kyte/capabilities.ts:7`](../packages/connect/src/suppliers/kyte/capabilities.ts#L7) | [LCC] Confirm per-carrier Kyte v3 cancellation/reshop availability (6E, U2, LS, FR, HV, V7, W6) and refundTo options (`originalFoP` vs `voucher` vs `retainTicket`) via `possibleActions` before populating carrier_restrictions. |
 | [`packages/connect/src/suppliers/kyte/index.ts:127`](../packages/connect/src/suppliers/kyte/index.ts#L127) | [LCC] Kyte cancellation is a two-step estimate+confirm flow requiring `refundTo` after ticketing; confirm per-carrier `possibleActions` gating and refundTo selection before live cancellations. |
 | [`packages/connect/src/suppliers/kyte/mapper.ts:272`](../packages/connect/src/suppliers/kyte/mapper.ts#L272) | [LCC] Kyte shop offers carry fare rules in free-form `disclosures` on OfferDetails; confirm carrier-specific rules before setting refundable/changeable true. |
