@@ -212,6 +212,18 @@ importers:
         specifier: ^8.1.7
         version: 8.4.6(@types/node@25.5.0)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.21.0)
 
+  packages/adapters/booking-demand:
+    dependencies:
+      '@otaip/connect':
+        specifier: workspace:*
+        version: link:../../connect
+      '@otaip/core':
+        specifier: workspace:*
+        version: link:../../core
+      decimal.js:
+        specifier: ^10.6.0
+        version: 10.6.0
+
   packages/adapters/duffel:
     dependencies:
       '@otaip/core':
