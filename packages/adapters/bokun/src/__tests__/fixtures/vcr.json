@@ -1,0 +1,86 @@
+{
+  "version": "1",
+  "supplierId": "bokun",
+  "sanitized": true,
+  "description": "Sanitized Bókun REST API v1 (OpenAPI 3.0.1) fixture for TCK verification",
+  "interactions": [
+    {
+      "name": "search_activities",
+      "request": { "method": "POST", "urlIncludes": "/activity.json/search" },
+      "response": {
+        "status": 200,
+        "body": {
+          "totalHits": 1,
+          "items": [
+            {
+              "id": "55100",
+              "title": "Golden Circle Day Tour",
+              "excerpt": "Full-day sightseeing tour from Reykjavik.",
+              "price": 119.0,
+              "keyPhoto": { "originalUrl": "https://cdn.example.com/bokun-gc.jpg" },
+              "location": { "latitude": 64.1466, "longitude": -21.9426 }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "activity_availabilities",
+      "request": { "method": "GET", "urlIncludes": "/availabilities" },
+      "response": {
+        "status": 200,
+        "body": [
+          {
+            "id": "101_20260915",
+            "activityId": 55100,
+            "startTime": "09:00",
+            "startTimeId": 101,
+            "defaultRateId": 201,
+            "defaultPrice": 119.0,
+            "availabilityCount": 14,
+            "soldOut": false,
+            "unavailable": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "reserve_and_confirm",
+      "request": { "method": "POST", "urlIncludes": "/booking.json/activity-booking/reserve-and-confirm" },
+      "response": {
+        "status": 200,
+        "body": {
+          "bookingId": 8801,
+          "confirmationCode": "BOK-123456",
+          "externalBookingReference": "TCK-ACT-1",
+          "status": "CONFIRMED",
+          "currency": "USD",
+          "totalPrice": 119.0
+        }
+      }
+    },
+    {
+      "name": "get_booking",
+      "request": { "method": "GET", "urlIncludes": "/booking.json/booking/" },
+      "response": {
+        "status": 200,
+        "body": {
+          "bookingId": 8801,
+          "confirmationCode": "BOK-123456",
+          "externalBookingReference": "TCK-ACT-1",
+          "status": "CONFIRMED",
+          "currency": "USD",
+          "totalPrice": 119.0
+        }
+      }
+    },
+    {
+      "name": "cancel_booking",
+      "request": { "method": "POST", "urlIncludes": "/booking.json/cancel-booking/" },
+      "response": {
+        "status": 200,
+        "body": { "message": "Booking cancelled" }
+      }
+    }
+  ]
+}
