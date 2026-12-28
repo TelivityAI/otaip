@@ -31,6 +31,18 @@ export interface VerticalHealthStatus {
   readonly latencyMs: number;
 }
 
+/** Named options for vertical cancel operations (avoids positional arg mismatches). */
+export interface VerticalCancelOptions {
+  readonly idempotencyKey?: string;
+  readonly signal?: AbortSignal;
+}
+
+/** Named options for car quote operations. */
+export interface CarQuoteOptions {
+  readonly searchId?: string;
+  readonly signal?: AbortSignal;
+}
+
 // ---------------------------------------------------------------------------
 // Vertical channel capability manifests
 // ---------------------------------------------------------------------------
@@ -391,9 +403,14 @@ export interface ActivityAdapter {
   searchActivities(request: ActivitySearchRequest): Promise<ActivityOffer[]>;
   bookActivity(request: ActivityBookRequest): Promise<ActivityBookResponse>;
   getActivityBooking?(bookingReference: string): Promise<ActivityBookResponse>;
+  /**
+   * Cancel an activity booking. Legacy adapters whose second argument is a
+   * supplier flag (e.g. `HotelbedsAdapter.cancelActivity(ref, 'CANCELLATION', opts)`)
+   * should wrap this contract instead of delegating positionally.
+   */
   cancelActivity?(
     bookingReference: string,
-    idempotencyKey?: string,
+    options?: VerticalCancelOptions,
   ): Promise<ActivityCancelResponse>;
   healthCheck(): Promise<VerticalHealthStatus>;
 }
@@ -480,7 +497,7 @@ export interface TransferAdapter {
   getTransferBooking?(bookingReference: string): Promise<TransferBookResponse>;
   cancelTransfer?(
     bookingReference: string,
-    idempotencyKey?: string,
+    options?: VerticalCancelOptions,
   ): Promise<TransferCancelResponse>;
   healthCheck(): Promise<VerticalHealthStatus>;
 }
@@ -655,7 +672,12 @@ export interface CarRentalAdapter {
   readonly supplierId: string;
   readonly supplierName: string;
   searchCars(request: CarSearchRequest): Promise<CarSearchResult>;
-  quoteCar?(rateId: string, searchId?: string): Promise<CarQuote>;
+  /**
+   * Fetch a binding quote for a car rate. Legacy adapters taking a positional
+   * `AbortSignal` (e.g. `DuffelAdapter.quoteCar(rateId, signal)`) should wrap
+   * this contract rather than passing options directly.
+   */
+  quoteCar?(rateId: string, options?: CarQuoteOptions): Promise<CarQuote>;
   bookCar(request: CarBookRequest): Promise<CarBookResponse>;
   getCarBooking?(bookingId: string): Promise<CarBookResponse>;
   modifyCarBooking?(
@@ -663,7 +685,14 @@ export interface CarRentalAdapter {
     changes: Readonly<Record<string, unknown>>,
     idempotencyKey?: string,
   ): Promise<CarBookResponse>;
-  cancelCarBooking?(bookingId: string, idempotencyKey?: string): Promise<CarCancelResponse>;
+  /**
+   * Cancel a car booking. Legacy adapters taking a positional `AbortSignal`
+   * (e.g. `DuffelAdapter.cancelCarBooking(id, signal)`) should wrap this contract.
+   */
+  cancelCarBooking?(
+    bookingId: string,
+    options?: VerticalCancelOptions,
+  ): Promise<CarCancelResponse>;
   healthCheck(): Promise<VerticalHealthStatus>;
 }
 

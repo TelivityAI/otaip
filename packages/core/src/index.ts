@@ -318,6 +318,7 @@ export type {
   CarPayment,
   CarPaymentType,
   CarQuote,
+  CarQuoteOptions,
   CarRate,
   CarRentalAdapter,
   CarSearchLocation,
@@ -394,6 +395,7 @@ export type {
   TransfersChannelKind,
   TransferSearchRequest,
   TransferType,
+  VerticalCancelOptions,
   VerticalChannelCapability,
   VerticalHealthStatus,
 } from './types/verticals.js';

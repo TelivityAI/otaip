@@ -113,7 +113,10 @@ export class MoneyPathExecutor {
   private readonly liveMode: boolean;
   private readonly idFactory: () => string;
   private readonly reconcileHint: 'getBookingStatus' | 'getOrder';
-  private readonly inFlight = new Map<string, Promise<MoneyPathOutcome<unknown>>>();
+  private readonly inFlight = new Map<
+    string,
+    { readonly hash: string; readonly promise: Promise<MoneyPathOutcome<unknown>> }
+  >();
 
   constructor(config?: MoneyPathExecutorConfig) {
     this.ledger = config?.ledger ?? new InMemoryEffectLedger();
@@ -174,15 +177,37 @@ export class MoneyPathExecutor {
       );
     }
 
+    const hash = requestHash({
+      supplierId: params.supplierId,
+      operation: params.operation,
+      request: params.request,
+    });
     const existing = this.inFlight.get(params.idempotencyKey);
     if (existing) {
-      return existing as Promise<MoneyPathOutcome<T>>;
+      if (existing.hash !== hash) {
+        this.ops.recordFailure({
+          stage: effectTypeToStage(mapEffectType(params.operation)),
+          code: 'IDEMPOTENCY_CONFLICT',
+          supplierId: params.supplierId,
+        });
+        return {
+          kind: 'failed',
+          error: new MoneyPathError(
+            'idempotency key reused in-flight with different supplier, operation, or payload',
+          ),
+          replayed: false,
+        };
+      }
+      return existing.promise as Promise<MoneyPathOutcome<T>>;
     }
 
-    const run = this.runUnsafe<T>(params).finally(() => {
+    const run = this.runUnsafe<T>(params, hash).finally(() => {
       this.inFlight.delete(params.idempotencyKey);
     });
-    this.inFlight.set(params.idempotencyKey, run as Promise<MoneyPathOutcome<unknown>>);
+    this.inFlight.set(params.idempotencyKey, {
+      hash,
+      promise: run as Promise<MoneyPathOutcome<unknown>>,
+    });
     return run;
   }
 
@@ -216,19 +241,21 @@ export class MoneyPathExecutor {
       : new MoneyPathError(String(outcome.error));
   }
 
-  private async runUnsafe<T>(params: {
-    operation: string;
-    idempotencyKey: string;
-    request: unknown;
-    supplierId: string;
-    agentId?: string;
-    sessionId?: string;
-    fn: () => Promise<T>;
-  }): Promise<MoneyPathOutcome<T>> {
+  private async runUnsafe<T>(
+    params: {
+      operation: string;
+      idempotencyKey: string;
+      request: unknown;
+      supplierId: string;
+      agentId?: string;
+      sessionId?: string;
+      fn: () => Promise<T>;
+    },
+    hash: string,
+  ): Promise<MoneyPathOutcome<T>> {
     this.killSwitch.assertMutationsAllowed();
     assertIrreversibleAllowed(this.safetyConfig);
 
-    const hash = requestHash(params.request);
     const effectType = mapEffectType(params.operation);
     const stage = effectTypeToStage(effectType);
 

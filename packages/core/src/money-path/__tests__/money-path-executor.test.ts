@@ -145,4 +145,74 @@ describe('MoneyPathExecutor', () => {
     expect(unresolved.some((r) => r.idempotencyKey === 'crash-pending')).toBe(true);
     expect(unresolved[0]?.outcome).toBe('pending');
   });
+
+  it('rejects reusing an idempotency key across different operations or suppliers with same payload', async () => {
+    const exec = new MoneyPathExecutor({ liveMode: false });
+    const sharedPayload = { quoteId: 'q-1' };
+
+    const hold = await exec.executeUnsafe({
+      operation: 'holdSailing',
+      idempotencyKey: 'same-key-diff-op',
+      request: sharedPayload,
+      supplierId: 'cruise-a',
+      fn: async () => ({ status: 'held' }),
+    });
+    expect(hold.kind).toBe('succeeded');
+
+    const book = await exec.executeUnsafe({
+      operation: 'bookSailing',
+      idempotencyKey: 'same-key-diff-op',
+      request: sharedPayload,
+      supplierId: 'cruise-a',
+      fn: async () => ({ status: 'confirmed' }),
+    });
+    expect(book.kind).toBe('failed');
+    if (book.kind === 'failed') {
+      expect(String(book.error)).toMatch(/different request hash/i);
+    }
+
+    const otherSupplier = await exec.executeUnsafe({
+      operation: 'holdSailing',
+      idempotencyKey: 'same-key-diff-op',
+      request: sharedPayload,
+      supplierId: 'cruise-b',
+      fn: async () => ({ status: 'held' }),
+    });
+    expect(otherSupplier.kind).toBe('failed');
+  });
+
+  it('rejects concurrent in-flight calls with the same idempotency key but conflicting payloads', async () => {
+    const exec = new MoneyPathExecutor({ liveMode: false });
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+
+    const firstPromise = exec.executeUnsafe({
+      operation: 'bookRail',
+      idempotencyKey: 'inflight-key',
+      request: { offerId: 'offer-1' },
+      supplierId: 'rail-a',
+      fn: async () => {
+        await gate;
+        return { bookingId: 'BK-1' };
+      },
+    });
+
+    const conflicting = await exec.executeUnsafe({
+      operation: 'bookRail',
+      idempotencyKey: 'inflight-key',
+      request: { offerId: 'offer-2' },
+      supplierId: 'rail-a',
+      fn: async () => ({ bookingId: 'BK-2' }),
+    });
+    expect(conflicting.kind).toBe('failed');
+    if (conflicting.kind === 'failed') {
+      expect(String(conflicting.error)).toMatch(/in-flight/i);
+    }
+
+    release();
+    const first = await firstPromise;
+    expect(first.kind).toBe('succeeded');
+  });
 });

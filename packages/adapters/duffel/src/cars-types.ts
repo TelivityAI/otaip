@@ -12,7 +12,6 @@ import type {
   CarBaggage,
   CarBookingStatus,
   CarBookRequest,
-  CarBookResponse,
   CarCancelResponse,
   CarCategory,
   CarCharge,
@@ -23,11 +22,12 @@ import type {
   CarMileage,
   CarPayment,
   CarPaymentType,
-  CarQuote,
-  CarRate,
+  CarQuote as CoreCarQuote,
+  CarRate as CoreCarRate,
+  CarBookResponse as CoreCarBookResponse,
   CarSearchLocation,
   CarSearchRequest,
-  CarSearchResult,
+  CarSearchResult as CoreCarSearchResult,
   CarSupplier,
   CarTransmission,
   GeoCoordinates as CoreGeoCoordinates,
@@ -50,11 +50,31 @@ export interface GeoCoordinates extends CoreGeoCoordinates {
   longitude: number;
 }
 
+/** Duffel-facing CarRate preserving mutable Money fields for backward compatibility. */
+export interface CarRate extends Omit<CoreCarRate, 'baseAmount' | 'totalAmount'> {
+  baseAmount: Money;
+  totalAmount: Money;
+}
+
+/** Duffel-facing CarSearchResult using mutable CarRate entries. */
+export interface CarSearchResult extends Omit<CoreCarSearchResult, 'rates'> {
+  rates: CarRate[];
+}
+
+/** Duffel-facing CarQuote preserving mutable Money fields for backward compatibility. */
+export interface CarQuote extends Omit<CoreCarQuote, 'totalAmount'> {
+  totalAmount: Money;
+}
+
+/** Duffel-facing CarBookResponse preserving mutable Money fields for backward compatibility. */
+export interface CarBookResponse extends Omit<CoreCarBookResponse, 'totalAmount'> {
+  totalAmount: Money;
+}
+
 export type {
   CarBaggage,
   CarBookingStatus,
   CarBookRequest,
-  CarBookResponse,
   CarCancelResponse,
   CarCategory,
   CarCharge,
@@ -65,11 +85,8 @@ export type {
   CarMileage,
   CarPayment,
   CarPaymentType,
-  CarQuote,
-  CarRate,
   CarSearchLocation,
   CarSearchRequest,
-  CarSearchResult,
   CarSupplier,
   CarTransmission,
 };
