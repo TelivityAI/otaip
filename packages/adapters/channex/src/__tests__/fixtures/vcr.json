@@ -1,0 +1,146 @@
+{
+  "version": "1",
+  "supplierId": "channex",
+  "sanitized": true,
+  "description": "Sanitized Channex.io Public API v1 OpenAPI 3.1.0 fixture for TCK verification",
+  "interactions": [
+    {
+      "name": "rate_plans",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/rate_plans"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "type": "rate_plan",
+              "id": "rp-uuid-1",
+              "attributes": {
+                "title": "Standard Flexible",
+                "currency": "USD",
+                "property_id": "prop-uuid-1"
+              },
+              "relationships": {
+                "room_type": {
+                  "data": { "id": "rt-uuid-1", "type": "room_type" }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "restrictions",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/restrictions"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "rp-uuid-1": {
+              "2026-09-15": { "rate": "150.00", "availability": 3, "stop_sell": false },
+              "2026-09-16": { "rate": "175.50", "availability": 2, "stop_sell": false }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "create_booking",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/bookings"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "type": "booking",
+            "id": "chx-bk-uuid-1",
+            "attributes": {
+              "id": "chx-bk-uuid-1",
+              "status": "new",
+              "booking_id": "chx-bk-uuid-1",
+              "unique_id": "CHX-UNIQ-1",
+              "revision_id": "rev-1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "get_booking",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/bookings/"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "type": "booking",
+            "id": "chx-bk-uuid-1",
+            "attributes": {
+              "status": "new",
+              "property_id": "prop-uuid-1",
+              "arrival_date": "2026-09-15",
+              "departure_date": "2026-09-17",
+              "ota_name": "OTAIP",
+              "ota_reservation_code": "TCK-REF-1",
+              "currency": "USD",
+              "amount": "325.50",
+              "customer": { "name": "Alex", "surname": "Tester", "mail": "tck@example.com" },
+              "rooms": [
+                {
+                  "room_type_id": "rt-uuid-1",
+                  "rate_plan_id": "rp-uuid-1",
+                  "days": { "2026-09-15": "150.00", "2026-09-16": "175.50" },
+                  "occupancy": { "adults": 2, "children": 0, "infants": 0 }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "cancel_booking",
+      "request": {
+        "method": "PUT",
+        "urlIncludes": "/bookings/"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "type": "booking",
+            "id": "chx-bk-uuid-1",
+            "attributes": {
+              "id": "chx-bk-uuid-1",
+              "status": "cancelled",
+              "booking_id": "chx-bk-uuid-1",
+              "unique_id": "CHX-UNIQ-1",
+              "revision_id": "rev-2"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "ping_health",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/ping"
+      },
+      "response": {
+        "status": 200,
+        "body": {}
+      }
+    }
+  ]
+}

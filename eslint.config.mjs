@@ -52,6 +52,7 @@ export default defineConfig([
                 "./packages/adapters/opera-cloud/tsconfig.json",
                 "./packages/adapters/cloudbeds/tsconfig.json",
                 "./packages/adapters/nuitee-liteapi/tsconfig.json",
+                "./packages/adapters/channex/tsconfig.json",
                 "./packages/persistence-postgres/tsconfig.json",
                 "./packages/persistence-redis/tsconfig.json",
                 "./packages/aidm-xml/tsconfig.json",
