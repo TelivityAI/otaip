@@ -1,0 +1,244 @@
+{
+  "version": "1",
+  "supplierId": "mews",
+  "sanitized": true,
+  "description": "Sanitized Mews Connector API (OpenAPI 3.0.4) VCR fixture for runLodgingAdapterTck",
+  "interactions": [
+    {
+      "name": "configuration_get",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/api/connector/v1/configuration/get$"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "NowUtc": "2026-12-27T00:00:00Z",
+          "Enterprise": {
+            "Id": "ent-tck-0001",
+            "Name": "Mews Demo Hotel Prague",
+            "TimeZoneIdentifier": "Europe/Prague",
+            "Currencies": [{ "Code": "EUR", "Precision": 2 }]
+          },
+          "Service": {
+            "Id": "svc-tck-0001",
+            "Name": "Stay"
+          }
+        }
+      }
+    },
+    {
+      "name": "resource_categories_get_all",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/api/connector/v1/resourceCategories/getAll$"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ResourceCategories": [
+            {
+              "Id": "cat-tck-0001",
+              "EnterpriseId": "ent-tck-0001",
+              "ServiceId": "svc-tck-0001",
+              "IsActive": true,
+              "Type": "Room",
+              "Names": { "en-US": "Superior Double Room" },
+              "ShortNames": { "en-US": "SUP" },
+              "Capacity": 2,
+              "ExtraCapacity": 1
+            }
+          ],
+          "Cursor": null
+        }
+      }
+    },
+    {
+      "name": "services_get_availability",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/api/connector/v1/services/getAvailability/2024-01-22$"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "TimeUnitStartsUtc": ["2026-09-15T00:00:00Z", "2026-09-16T00:00:00Z"],
+          "ResourceCategoryAvailabilities": [
+            {
+              "ResourceCategoryId": "cat-tck-0001",
+              "Metrics": {
+                "UsableResources": [4, 3],
+                "ConfirmedReservations": [2, 3]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "rates_get_all",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/api/connector/v1/rates/getAll$"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "Rates": [
+            {
+              "Id": "rate-tck-0001",
+              "GroupId": "grp-tck-0001",
+              "ServiceId": "svc-tck-0001",
+              "IsActive": true,
+              "IsEnabled": true,
+              "IsPublic": true,
+              "IsDefault": true,
+              "Names": { "en-US": "Flexible Rate" }
+            }
+          ],
+          "Cursor": null
+        }
+      }
+    },
+    {
+      "name": "rates_get_pricing",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/api/connector/v1/rates/getPricing$"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "Currency": "EUR",
+          "TimeUnitStartsUtc": ["2026-09-15T00:00:00Z", "2026-09-16T00:00:00Z"],
+          "BaseAmountPrices": [
+            { "Currency": "EUR", "NetValue": 100.0, "GrossValue": 112.0 },
+            { "Currency": "EUR", "NetValue": 110.0, "GrossValue": 123.2 }
+          ],
+          "CategoryPrices": [
+            {
+              "CategoryId": "cat-tck-0001",
+              "AmountPrices": [
+                { "Currency": "EUR", "NetValue": 120.0, "GrossValue": 134.4 },
+                { "Currency": "EUR", "NetValue": 130.0, "GrossValue": 145.6 }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "reservations_price",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/api/connector/v1/reservations/price$"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ReservationPrices": [
+            {
+              "Identifier": "TCK-QUOTE-1",
+              "TotalAmount": { "Currency": "EUR", "NetValue": 250.0, "GrossValue": 280.0 }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "customers_add",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/api/connector/v1/customers/add$"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "Id": "cust-tck-0001",
+          "FirstName": "Alex",
+          "LastName": "Tester",
+          "Email": "tck@example.com"
+        }
+      }
+    },
+    {
+      "name": "reservations_add",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/api/connector/v1/reservations/add$"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "Reservations": [
+            {
+              "Identifier": "TCK-REF-1",
+              "Reservation": {
+                "Id": "rsv-tck-0001",
+                "Number": "10042",
+                "State": "Confirmed",
+                "StartUtc": "2026-09-15T00:00:00Z",
+                "EndUtc": "2026-09-17T00:00:00Z"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "reservations_get_all",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/api/connector/v1/reservations/getAll/2023-06-06$"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "Reservations": [
+            {
+              "Id": "rsv-tck-0001",
+              "Number": "10042",
+              "State": "Confirmed",
+              "ChannelNumber": "TCK-REF-1"
+            }
+          ],
+          "Cursor": null
+        }
+      }
+    },
+    {
+      "name": "reservations_update",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/api/connector/v1/reservations/update$"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "Reservations": [
+            {
+              "Id": "rsv-tck-0001",
+              "Number": "10042",
+              "State": "Confirmed",
+              "ChannelNumber": "TCK-REF-1"
+            }
+          ],
+          "Cursor": null
+        }
+      }
+    },
+    {
+      "name": "reservations_cancel",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/api/connector/v1/reservations/cancel$"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ReservationIds": ["rsv-tck-0001"]
+        }
+      }
+    }
+  ]
+}
