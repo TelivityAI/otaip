@@ -9,6 +9,7 @@ import Decimal from 'decimal.js';
 
 import type {
   HotelbedsTransfer,
+  HotelbedsTransferBookingRecord,
   HotelbedsTransferCancellationPolicy,
   HotelbedsTransfersAvailabilityResponse,
   HotelbedsTransfersBookingResponse,
@@ -59,7 +60,7 @@ function mapPenalties(
   return out.length > 0 ? out : undefined;
 }
 
-function pickupLocation(raw: HotelbedsTransfer): string {
+function pickupLocation(raw: Pick<HotelbedsTransfer, 'pickupInformation'>): string {
   const pickup = raw.pickupInformation?.pickup;
   if (pickup?.location) return pickup.location;
   if (pickup?.description) return pickup.description;
@@ -69,7 +70,7 @@ function pickupLocation(raw: HotelbedsTransfer): string {
   return '';
 }
 
-function pickupTime(raw: HotelbedsTransfer): string {
+function pickupTime(raw: Pick<HotelbedsTransfer, 'pickupInformation'>): string {
   return raw.pickupInformation?.pickup?.time ?? raw.pickupInformation?.time ?? '';
 }
 
@@ -149,26 +150,49 @@ function normalizeTransferBookingStatus(raw: string | undefined): TransferBookin
   return 'CONFIRMED';
 }
 
+function extractPickupDetails(
+  booking: HotelbedsTransferBookingRecord,
+): TransferBookResponse['pickupDetails'] {
+  if (booking.pickup) {
+    const details: TransferBookResponse['pickupDetails'] = {
+      location: booking.pickup.location ?? '',
+      time: booking.pickup.time ?? '',
+    };
+    if (booking.pickup.instructions) details.instructions = booking.pickup.instructions;
+    return details;
+  }
+  const firstTransfer = booking.transfers?.[0];
+  if (firstTransfer?.pickupInformation) {
+    const pi = firstTransfer.pickupInformation;
+    const from = pi.from;
+    const location =
+      pi.pickup?.location ?? from?.description ?? from?.code ?? pi.pickup?.description ?? '';
+    const details: TransferBookResponse['pickupDetails'] = {
+      location,
+      time: pickupTime(firstTransfer),
+    };
+    const instructions = pi.pickup?.instructions ?? pi.pickup?.description;
+    if (instructions) details.instructions = instructions;
+    return details;
+  }
+  return { location: '', time: '' };
+}
+
 export function mapTransferBookingResponse(
   response: HotelbedsTransfersBookingResponse,
 ): TransferBookResponse {
-  const booking = response.booking;
+  // Tolerate both official `bookings[]` envelope and legacy `booking` wrapper.
+  const booking = response.bookings?.[0] ?? response.booking;
   if (!booking) {
     throw new Error('Hotelbeds Transfers booking returned no booking object');
   }
   const status = normalizeTransferBookingStatus(booking.status);
-  const pickup = booking.pickup ?? {};
-  const result: TransferBookResponse = {
+  return {
     bookingReference: booking.reference,
     status,
     clientReference: booking.clientReference ?? '',
-    pickupDetails: {
-      location: pickup.location ?? '',
-      time: pickup.time ?? '',
-    },
+    pickupDetails: extractPickupDetails(booking),
   };
-  if (pickup.instructions) result.pickupDetails.instructions = pickup.instructions;
-  return result;
 }
 
 export function mapTransferCancellation(

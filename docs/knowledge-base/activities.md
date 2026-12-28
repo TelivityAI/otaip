@@ -7,12 +7,16 @@ captured as an open `DOMAIN_QUESTION` at the bottom — never invent.
 
 ## Endpoints
 
-| Operation     | Method | Path |
-| ------------- | ------ | ---- |
-| Availability  | POST   | `/activity-api/3.0/activities/availability` |
-| Booking confirm | POST | `/activity-api/3.0/bookings` *(confirm; see Booking Confirm docs)* |
-| Booking detail | GET  | `/activity-api/3.0/bookings/{language}/{reference}` |
-| Cancellation  | DELETE | `/activity-api/3.0/bookings/{language}/{reference}?cancellationFlag=SIMULATION\|CANCELLATION` |
+| Operation       | Method | Path |
+| --------------- | ------ | ---- |
+| Availability    | POST   | `/activity-api/3.0/activities/availability` |
+| Detail (simple) | POST   | `/activity-api/3.0/activities/details` |
+| Detail (full)   | POST   | `/activity-api/3.0/activities/details/full` |
+| Booking confirm | PUT    | `/activity-api/3.0/bookings` |
+| Preconfirm      | PUT    | `/activity-api/3.0/bookings/preconfirm` |
+| Reconfirm       | PUT    | `/activity-api/3.0/bookings/reconfirm` |
+| Booking detail  | GET    | `/activity-api/3.0/bookings/{language}/{reference}` |
+| Cancellation    | DELETE | `/activity-api/3.0/bookings/{language}/{reference}?cancellationFlag=SIMULATION\|CANCELLATION` |
 
 Base URL is the same Hotelbeds host as Hotels (`api.test.hotelbeds.com` for
 sandbox, `api.hotelbeds.com` for production). Path prefix is `/activity-api/3.0`.
@@ -23,6 +27,8 @@ Identical to Hotels API — `Api-key` + `X-Signature: SHA256(apiKey + secret + u
 Reuse `buildAuthHeaders()` from `auth.ts`.
 
 ## Availability — request
+
+Cited: https://developer.hotelbeds.com/documentation/activities/booking-api/availability/availability-/
 
 ```json
 {
@@ -36,13 +42,13 @@ Reuse `buildAuthHeaders()` from `auth.ts`.
 }
 ```
 
-Official Availability docs also document filter types beyond destination
-(GPS, service, hotel, segment, priceFrom/priceTo, text). GPS filter value
-format: `"lat, lon"` (example: `"41.40529898888071, 2.181130939007672"`).
-
-The vendor brief used `{ adults, children: ages[] }` for paxes; official
-docs use `paxes: [{ age }]`. Adapter request body follows the brief shape
-already shipped — wire alignment of pax encoding is not reopened here.
+- `filters` is an **array** of `{ searchFilterItems: [{ type, value }] }`.
+- `paxes` is an **array** of `{ age }`.
+- Optional `language`, `pagination` (`{ itemsPerPage, page }`, max 100 per page),
+  and `order` (`PRICE | NAME | DEFAULT`).
+- Filter types beyond `destination`: `GPS`, `service`, `hotel`, `segment`,
+  `priceFrom`/`priceTo`, `text` (requires destination/hotel/GPS filter). GPS
+  value format: `"lat, lon"` (example: `"41.40529898888071, 2.181130939007672"`).
 
 ## Availability — response shape (official)
 
@@ -66,25 +72,83 @@ https://developer.hotelbeds.com/documentation/activities/knowledge-base/cancella
 - `NOR` → read `cancellationPolicies`; if array absent/null, cancel until the
   last moment without charges.
 
+## Detail (CheckRate) — simple & full
+
+Cited: https://developer.hotelbeds.com/documentation/activities/booking-api/details-checkrate/detail-simple-and-full-request/
+
+- `POST /activity-api/3.0/activities/details` (lighter content)
+- `POST /activity-api/3.0/activities/details/full` (full content factsheet)
+
+Request body:
+
+```json
+{
+  "code": "E-E10-PF2SHOW",
+  "modalityCode": "COPA_SHOW",
+  "from": "2026-06-01",
+  "to": "2026-06-03",
+  "language": "en",
+  "paxes": [{ "age": 30 }, { "age": 8 }]
+}
+```
+
+- `modalityCode` and `language` are optional.
+- Returns `activity.modalities[].rates[].rateDetails[].rateKey` (valid for
+  **30 minutes** and single-use for confirmation).
+- May return booking `questions[]` on modalities (`code`, `text`, `required`)
+  that must be answered in the confirm/preconfirm request `answers[]`.
+
 ## Booking — confirm
 
 Cited: https://developer.hotelbeds.com/documentation/activities/booking-api/booking-and-post-booking/booking-confirm/
 
-Confirm response `booking/@status` restricted values: **`"CONFIRMED"` |
-`"CANCELLED"`**. Always present.
+`PUT /activity-api/3.0/bookings` (money-path / once-only).
 
-Hotelbeds Activities product marketing (developer portal): *"100% of our
-product guaranteed on confirmation: No OnRequest or pending stages."*
+Request body:
 
-**`ON_REQUEST` is not a Hotelbeds Activities confirm status.**
+```json
+{
+  "language": "en",
+  "clientReference": "REF-12345",
+  "holder": {
+    "name": "Alex",
+    "surname": "Traveler",
+    "title": "Mr",
+    "email": "[REDACTED]",
+    "country": "ES",
+    "telephones": ["[REDACTED]"]
+  },
+  "activities": [{
+    "rateKey": "3ajeb1pcqslb8r850t2atsqk4d",
+    "from": "2026-06-01",
+    "to": "2026-06-01",
+    "paxes": [{ "age": 30 }],
+    "answers": [{ "question": { "code": "Q1" }, "answer": "Sample" }]
+  }]
+}
+```
 
-### PRECONFIRMED ≠ ON_REQUEST
+- `activities[].rateKey`: rate key returned by Detail (single-use, 30-min TTL).
+- `activities[].from` and `to`: `YYYY-MM-DD`; equal for 1-day activities.
+- `activities[].answers`: required when Detail returned booking questions.
+- Confirm response `booking/@status` restricted values: **`"CONFIRMED"` |
+  `"CANCELLED"`**. Always present.
+- **`ON_REQUEST` is not a Hotelbeds Activities confirm status.**
+
+### Preconfirm & Reconfirm (two-step hold)
 
 Cited: https://developer.hotelbeds.com/documentation/activities/booking-api/booking-and-post-booking/preconfirm-and-reconfirm/
 
-Optional two-step hold: **preconfirm** returns `status: "PRECONFIRMED"` (allotment
-held pending payment), then **reconfirm** → `CONFIRMED`. This is a payment-hold
-flow, not supplier on-request confirmation.
+Optional two-step hold for payment capture flows:
+
+1. `PUT /activity-api/3.0/bookings/preconfirm` — same body as confirm; locks
+   allotment for **30 minutes** and returns `status: "PRECONFIRMED"` with a
+   booking `reference`.
+2. `PUT /activity-api/3.0/bookings/reconfirm` — body `{ "language": "en", "reference": "<booking_reference>" }`;
+   confirms the held booking and returns `status: "CONFIRMED"`.
+
+Both mutations are money-path / once-only. **PRECONFIRMED ≠ ON_REQUEST**: it is
+a payment-hold lock, not supplier on-request confirmation.
 
 ### Booking detail (retrieval)
 
@@ -110,8 +174,8 @@ Official Hotelbeds Activities Booking API cancel:
 
 Source: https://developer.hotelbeds.com/documentation/activities/booking-api/booking-and-post-booking/cancel/
 
-Two-step: **SIMULATION** previews fees; **CANCELLATION** is the hard cancel
-(money-path / once-only).
+Two-step: **SIMULATION** previews fees (retryable); **CANCELLATION** is the
+hard cancel (money-path / once-only).
 
 OTAIP method: `cancelActivity(bookingReference, flag?, options?)` →
 `{ status: 'CANCELLED', cancellationReference }`.
@@ -153,6 +217,10 @@ OTAIP method: `cancelActivity(bookingReference, flag?, options?)` →
 
 ```ts
 searchActivities(request: ActivitySearchRequest): Promise<ActivityOffer[]>;
+getActivityDetails(request: ActivityDetailRequest): Promise<ActivityDetailResult>;
 bookActivity(request: ActivityBookRequest): Promise<ActivityBookResponse>;
+preconfirmActivity(request: ActivityBookRequest): Promise<ActivityBookResponse>;
+reconfirmActivity(bookingReference: string, options?: ActivityReconfirmOptions): Promise<ActivityBookResponse>;
+getActivityBooking(bookingReference: string, options?: { language?: string; signal?: AbortSignal }): Promise<ActivityBookResponse>;
 cancelActivity(bookingReference: string, flag?: 'SIMULATION' | 'CANCELLATION', options?): Promise<{ status: 'CANCELLED'; cancellationReference: string }>;
 ```

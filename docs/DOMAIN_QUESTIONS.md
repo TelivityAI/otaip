@@ -17,9 +17,9 @@ pnpm gen:domain-questions
 | [BSP](#bsp) | 7 | BSP HOT / ARC IAR reconciliation, settlement, commission recall, ADM/ACM, and remittance rules. |
 | [NDC](#ndc) | 23 | IATA NDC / ONE Order / AIDM XML & JSON flows, Offer/Order servicing, and carrier schema profiles. |
 | [GDS](#gds) | 19 | GDS commands, PNR structure, queue workflows, TTL policies, married segments, and passive status codes. |
-| [Lodging](#lodging) | 24 | Hotel, activity, and transfer mapping, cancellation rules, rates, and bedbank integrations. |
+| [Lodging](#lodging) | 25 | Hotel, activity, and transfer mapping, cancellation rules, rates, and bedbank integrations. |
 | [Other](#other) | 37 | Cross-cutting domain questions (e.g. MCT, IRROPS/EU261, US DOT, or payment finality). |
-| **Total** | **119** | All `TODO: DOMAIN_QUESTION` markers under `packages/` |
+| **Total** | **120** | All `TODO: DOMAIN_QUESTION` markers under `packages/` |
 
 ## ATPCO
 
@@ -126,6 +126,7 @@ Hotel, activity, and transfer mapping, cancellation rules, rates, and bedbank in
 | [`packages/adapters/hotelbeds/src/field-mapper.ts:9`](../packages/adapters/hotelbeds/src/field-mapper.ts#L9) | ` rather than |
 | [`packages/adapters/hotelbeds/src/field-mapper.ts:63`](../packages/adapters/hotelbeds/src/field-mapper.ts#L63) | do we keep the suffix tier (EST/LUJ/LUX) anywhere? |
 | [`packages/adapters/hotelbeds/src/field-mapper.ts:102`](../packages/adapters/hotelbeds/src/field-mapper.ts#L102) | confirm whether downstream agents normalize this or |
+| [`packages/adapters/hotelbeds/src/hotelbeds-adapter.ts:636`](../packages/adapters/hotelbeds/src/hotelbeds-adapter.ts#L636) | [Transfers] DQ-T3 — outbound request clock timezone (local at `from` vs UTC) is unresolved; pass YYYY-MM-DDTHH:mm:ss through verbatim without conversion. |
 | [`packages/adapters/mews/src/index.ts:5`](../packages/adapters/mews/src/index.ts#L5) | Confirm Mews stay-service time-unit boundary rules (property local timezone vs UTC midnight `FirstTimeUnitStartUtc`/`LastTimeUnitStartUtc`, `AgeCategoryId` adult/child mapping, and city tax inclusion in `TotalAmount`) before certifying multi-timezone live bookings. |
 | [`packages/adapters/nuitee-liteapi/src/index.ts:181`](../packages/adapters/nuitee-liteapi/src/index.ts#L181) | Confirm Nuitee LiteAPI cancellation_fee vs refund_amount reconciliation rules and mandatory fee treatment. |
 | [`packages/adapters/nuitee-liteapi/src/mapper.ts:45`](../packages/adapters/nuitee-liteapi/src/mapper.ts#L45) | Confirm destination resolution strategy for Nuitee LiteAPI /hotels/rates (hotelIds vs cityName/countryCode vs placeId lookup via /data/places). |
