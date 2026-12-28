@@ -58,6 +58,7 @@ export default defineConfig([
                 "./packages/adapters/beds24/tsconfig.json",
                 "./packages/adapters/hostaway/tsconfig.json",
                 "./packages/adapters/siteminder/tsconfig.json",
+                "./packages/adapters/priceline/tsconfig.json",
                 "./packages/persistence-postgres/tsconfig.json",
                 "./packages/persistence-redis/tsconfig.json",
                 "./packages/aidm-xml/tsconfig.json",

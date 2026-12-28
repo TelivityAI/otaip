@@ -1,0 +1,246 @@
+{
+  "version": "1",
+  "supplierId": "priceline",
+  "sanitized": true,
+  "description": "Sanitized Priceline Partner Network 5x OAS 3.1.0 fixture (no api_key/refid secrets) for TCK verification",
+  "interactions": [
+    {
+      "name": "hotel_availability",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/api/hotel/getExpress.Availability"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "getHotelExpress.Availability": {
+            "results": {
+              "status": "Success",
+              "status_code": 100,
+              "hotel_data": [
+                {
+                  "id": "700171582",
+                  "name": "Sanitized Plaza Hotel",
+                  "geo": { "latitude": 40.758, "longitude": -73.9855 },
+                  "room_data": [
+                    {
+                      "id": "rm-1",
+                      "title": "Standard King",
+                      "rate_data": [
+                        {
+                          "ppn_bundle": "sanitized-hotel-bundle-1",
+                          "rate_plan_code": "BAR",
+                          "available_rooms": 3,
+                          "refund_type": "FULL_REFUND",
+                          "price_details": {
+                            "display_currency": "USD",
+                            "display_total": 310.25,
+                            "display_all_in_total": 310.25
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "hotel_contract",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/api/hotel/getExpress.Contract"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "getHotelExpress.Contract": {
+            "results": {
+              "status": "Success",
+              "status_code": 100,
+              "hotel_data": [
+                {
+                  "id": "700171582",
+                  "name": "Sanitized Plaza Hotel",
+                  "room_data": [
+                    {
+                      "id": "rm-1",
+                      "title": "Standard King",
+                      "rate_data": [
+                        {
+                          "ppn_bundle": "sanitized-hotel-bundle-2",
+                          "available_rooms": 2,
+                          "refund_type": "FULL_REFUND",
+                          "price_details": {
+                            "display_currency": "USD",
+                            "display_all_in_total": 310.25
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "hotel_book",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/api/hotel/getExpress.Book"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "getHotelExpress.Book": {
+            "results": {
+              "status": "Success",
+              "status_code": 100,
+              "book_data": {
+                "request_id": "PPN-REQ-1",
+                "itinerary": {
+                  "id": "10003062152",
+                  "confirmation_number": "CONF-PPN-1",
+                  "status": "Confirmed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "hotel_lookup",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/api/hotel/getExpress.LookUp"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "getHotelExpress.LookUp": {
+            "results": {
+              "status": "Success",
+              "status_code": 100,
+              "result": {
+                "itinerary": {
+                  "id": "10003062152",
+                  "status": "Confirmed",
+                  "partner_tripid": "TCK-REF-1"
+                },
+                "price_details": {
+                  "display_currency": "USD",
+                  "display_all_in_total": 310.25
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "hotel_cancel",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/api/hotel/getExpress.Cancel"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "getHotelExpress.Cancel": {
+            "results": {
+              "status": "Success",
+              "status_code": 100,
+              "status_desc": "Cancelled"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "air_roundtrip",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/api/air/getFlightRoundTrip"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "getAirFlightRoundTrip": {
+            "results": {
+              "status": "Success",
+              "result": { "sid": "sid-air-1", "itinerary_count": 1, "itinerary_data": [] }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "car_results",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/api/car/getResultsRequest"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "getCarResultsRequest": {
+            "results": {
+              "status": "Success",
+              "rc_inventory_count": 1,
+              "car_companies": [{ "code": "AV", "name": "Avis" }]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "insurance_quote",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/api/insurance/getQuote"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "getInsuranceQuote": {
+            "results": {
+              "status": "Success",
+              "quotes": [
+                {
+                  "provider": "PROTECTION",
+                  "product": "HOTEL",
+                  "ppn_bundle": "sanitized-ins-bundle-1"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "shared_countries_health",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/api/shared/getBOF2.Downloads.Hotel.Countries"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "getSharedBOF2.Downloads.Hotel.Countries": {
+            "results": {
+              "status": "Success",
+              "countries": [{ "country_code_ppn": "US", "country": "United States" }]
+            }
+          }
+        }
+      }
+    }
+  ]
+}
