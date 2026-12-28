@@ -1,0 +1,139 @@
+{
+  "version": "1",
+  "supplierId": "nuitee-liteapi",
+  "sanitized": true,
+  "description": "Sanitized Nuitee Connect / LiteAPI v3.0 OpenAPI 3.0.0 fixture for TCK verification",
+  "interactions": [
+    {
+      "name": "search_rates",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/hotels/rates"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "sandbox": true,
+          "data": [
+            {
+              "hotelId": "lp12345",
+              "roomTypes": [
+                {
+                  "roomTypeId": "rt-01",
+                  "name": "Superior Queen",
+                  "offerId": "off-nuitee-1",
+                  "rates": [
+                    {
+                      "rateId": "r-01",
+                      "name": "Superior Queen Room",
+                      "boardType": "BB",
+                      "retailRate": {
+                        "total": [{ "amount": 199.75, "currency": "USD" }]
+                      },
+                      "cancellationPolicies": {
+                        "refundableTag": "RFN"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "prebook",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/rates/prebook"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "prebookId": "pb-nuitee-777",
+            "offerId": "off-nuitee-1",
+            "currency": "USD",
+            "price": 199.75,
+            "priceDifferencePercent": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "book",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/rates/book"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "sandbox": true,
+          "data": {
+            "bookingId": "BK-NUITEE-501",
+            "clientReference": "TCK-REF-1",
+            "status": "CONFIRMED",
+            "hotelConfirmationCode": "HCONF-99",
+            "price": 199.75,
+            "currency": "USD"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_booking",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/bookings/"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "bookingId": "BK-NUITEE-501",
+            "clientReference": "TCK-REF-1",
+            "status": "CONFIRMED",
+            "hotelConfirmationCode": "HCONF-99",
+            "price": 199.75,
+            "currency": "USD"
+          }
+        }
+      }
+    },
+    {
+      "name": "cancel_booking",
+      "request": {
+        "method": "PUT",
+        "urlIncludes": "/bookings/"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "sandbox": true,
+          "data": {
+            "bookingId": "BK-NUITEE-501",
+            "status": "CANCELLED",
+            "cancellation_fee": 0,
+            "refund_amount": 199.75,
+            "currency": "USD"
+          }
+        }
+      }
+    },
+    {
+      "name": "currencies_health",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/data/currencies"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [{ "code": "USD", "currency": "US Dollar", "countries": ["US"] }]
+        }
+      }
+    }
+  ]
+}
