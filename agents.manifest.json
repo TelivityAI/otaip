@@ -15236,7 +15236,7 @@
       "id": "20.8",
       "name": "Activity Search",
       "stage": "lodging",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "contract_status": "active",
       "has_contract": true,
       "source_path": "packages/agents/lodging/src/activity-search/index.ts",
@@ -15302,6 +15302,9 @@
                 },
                 "currency": {
                   "type": "string"
+                },
+                "supplierId": {
+                  "type": "string"
                 }
               },
               "required": [
@@ -15324,7 +15327,7 @@
       "id": "20.9",
       "name": "Transfer Search",
       "stage": "lodging",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "contract_status": "active",
       "has_contract": true,
       "source_path": "packages/agents/lodging/src/transfer-search/index.ts",
@@ -15339,7 +15342,12 @@
             "enum": [
               "A",
               "H",
-              "G"
+              "G",
+              "IATA",
+              "ATLAS",
+              "GPS",
+              "PORT",
+              "STATION"
             ]
           },
           "originCode": {
@@ -15351,7 +15359,12 @@
             "enum": [
               "A",
               "H",
-              "G"
+              "G",
+              "IATA",
+              "ATLAS",
+              "GPS",
+              "PORT",
+              "STATION"
             ]
           },
           "destinationCode": {
@@ -15407,6 +15420,9 @@
                   "type": "string"
                 },
                 "currency": {
+                  "type": "string"
+                },
+                "supplierId": {
                   "type": "string"
                 }
               },
