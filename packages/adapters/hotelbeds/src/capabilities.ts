@@ -88,7 +88,7 @@ export interface TransfersChannelCapability extends CoreTransfersChannelCapabili
   channelId: string;
   channelKind: TransfersChannelKind;
   supportedMarkets: string[];
-  supportedFunctions: Array<'availability' | 'book' | 'cancel'>;
+  supportedFunctions: Array<'availability' | 'book' | 'cancel' | 'get_booking'>;
   setsRetailPrice: false;
   /**
    * Whether this surface may return `'ON_REQUEST'` (vendor brief).
@@ -117,10 +117,10 @@ export const hotelbedsTransfersCapabilities: TransfersChannelCapability = {
   channelId: 'hotelbeds-transfers',
   channelKind: 'transfers-bedbank',
   supportedMarkets: ['*'],
-  supportedFunctions: ['availability', 'book', 'cancel'],
+  supportedFunctions: ['availability', 'book', 'cancel', 'get_booking'],
   setsRetailPrice: false,
   supportsOnRequest: true,
   supportsRoundTrip: false,
   testEnvDailyRequestLimit: 50,
-  updatedAt: '2026-08-24',
+  updatedAt: '2026-12-28',
 };

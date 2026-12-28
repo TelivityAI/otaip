@@ -71,7 +71,6 @@ import type {
   HotelbedsActivitiesReconfirmRequest,
 } from './activities-types.js';
 import type {
-  HotelbedsTransfersAvailabilityRequest,
   HotelbedsTransfersAvailabilityResponse,
   HotelbedsTransfersBookingRequest,
   HotelbedsTransfersBookingResponse,
@@ -79,6 +78,7 @@ import type {
   TransferBookRequest,
   TransferBookResponse,
   TransferCancelResponse,
+  TransferGetBookingOptions,
   TransferOffer,
   TransferSearchRequest,
 } from './transfers-types.js';
@@ -625,22 +625,28 @@ export class HotelbedsAdapter implements HotelSourceAdapter {
   }
 
   // -------------------------------------------------------------------------
-  // Transfers API — search / book / cancel
+  // Transfers API 1.0 — search (GET Availability Simple) / book / get / cancel
   // -------------------------------------------------------------------------
 
   async searchTransfers(request: TransferSearchRequest): Promise<TransferOffer[]> {
-    const body: HotelbedsTransfersAvailabilityRequest = {
-      language: 'en',
-      from: { type: request.from.type, code: request.from.code },
-      to: { type: request.to.type, code: request.to.code },
-      outbound: { date: request.outboundDate, time: request.outboundTime },
-      adults: request.adults,
-      ...(request.children !== undefined ? { children: request.children } : {}),
-    };
+    const language = request.language?.trim() || 'en';
+    const time = /^\d{2}:\d{2}$/.test(request.outboundTime)
+      ? `${request.outboundTime}:00`
+      : request.outboundTime;
+    // TODO: DOMAIN_QUESTION: [Transfers] DQ-T3 — outbound request clock timezone (local at `from` vs UTC) is unresolved; pass YYYY-MM-DDTHH:mm:ss through verbatim without conversion.
+    const outboundDateTime = `${request.outboundDate}T${time}`;
+    const children = request.children ?? 0;
+    const infants = request.infants ?? 0;
+    const path =
+      `${TRANSFERS_BASE_PATH}/availability/${encodeURIComponent(language)}` +
+      `/from/${encodeURIComponent(request.from.type)}/${encodeURIComponent(request.from.code)}` +
+      `/to/${encodeURIComponent(request.to.type)}/${encodeURIComponent(request.to.code)}` +
+      `/${encodeURIComponent(outboundDateTime)}/${request.adults}/${children}/${infants}`;
+
     const response = (await this.request(
-      'POST',
-      `${TRANSFERS_BASE_PATH}/availability`,
-      body,
+      'GET',
+      path,
+      undefined,
       request.signal ? { signal: request.signal } : {},
     )) as HotelbedsTransfersAvailabilityResponse;
     return mapTransferAvailability(response);
@@ -656,9 +662,16 @@ export class HotelbedsAdapter implements HotelSourceAdapter {
     const idempotencyKey = key ?? `hotelbeds-transfer-book:${request.clientReference}`;
 
     const body: HotelbedsTransfersBookingRequest = {
-      transferCode: request.transferCode,
+      language: request.language ?? 'en',
       holder: request.holder,
-      passengers: request.passengers,
+      transfers: [
+        {
+          rateKey: request.transferCode,
+          ...(request.transferDetails && request.transferDetails.length > 0
+            ? { transferDetails: [...request.transferDetails] }
+            : {}),
+        },
+      ],
       clientReference: request.clientReference,
     };
 
@@ -680,6 +693,27 @@ export class HotelbedsAdapter implements HotelSourceAdapter {
         return mapTransferBookingResponse(response);
       },
     });
+  }
+
+  /**
+   * Retrieve a transfer booking by reference.
+   * Official: GET /transfer-api/1.0/bookings/{language}/reference/{booking_reference}.
+   */
+  async getTransferBooking(
+    bookingReference: string,
+    options?: TransferGetBookingOptions,
+  ): Promise<TransferBookResponse> {
+    const language = options?.language?.trim() || 'en';
+    const path =
+      `${TRANSFERS_BASE_PATH}/bookings/${encodeURIComponent(language)}/reference/` +
+      `${encodeURIComponent(bookingReference)}`;
+    const response = (await this.request(
+      'GET',
+      path,
+      undefined,
+      options?.signal ? { signal: options.signal } : {},
+    )) as HotelbedsTransfersBookingResponse;
+    return mapTransferBookingResponse(response);
   }
 
   /**

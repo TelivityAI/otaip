@@ -1,14 +1,20 @@
 /**
- * HotelbedsAdapter — Transfers API unit tests with mocked fetch.
+ * HotelbedsAdapter — Transfers API 1.0 unit tests with mocked fetch.
  *
- * No real network. Validates path routing to /transfer-api/1.0, body shape
- * (IATA/ATLAS/GPS location encoding, outbound date/time), mapper output,
- * and abort-signal handling.
+ * No real network. Validates:
+ *   - GET Availability Simple path routing with proper URL encoding (GPS coords, dateTime).
+ *   - Support for IATA | ATLAS | GPS | PORT | STATION location types.
+ *   - POST /bookings official body (`language`, `holder`, `transfers: [{ rateKey, transferDetails }]`, `clientReference`).
+ *   - Response tolerance for both `bookings[]` and legacy `booking` envelopes.
+ *   - GET booking detail, cancel simulation vs hard cancel, 503 -> OutcomeUnknownError.
+ *   - `@otaip/core` `HotelbedsTransferAdapter` wrapper contract.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { OutcomeUnknownError } from '@otaip/core';
 
 import { HotelbedsAdapter } from '../hotelbeds-adapter.js';
+import { HotelbedsTransferAdapter } from '../transfer-adapter.js';
 import type {
   HotelbedsTransfersAvailabilityResponse,
   HotelbedsTransfersBookingResponse,
@@ -73,10 +79,10 @@ const AVAIL_RESPONSE: HotelbedsTransfersAvailabilityResponse = {
   ],
 };
 
-const BOOKING_RESPONSE: HotelbedsTransfersBookingResponse = {
+const BOOKING_RESPONSE_BRIEF: HotelbedsTransfersBookingResponse = {
   booking: {
     reference: 'HB-TRF-3001',
-    clientReference: 'AVR-TRF-001',
+    clientReference: 'OTAIP-TRF-001',
     status: 'CONFIRMED',
     pickup: {
       location: 'BCN T1 Arrivals',
@@ -84,6 +90,28 @@ const BOOKING_RESPONSE: HotelbedsTransfersBookingResponse = {
       instructions: 'Driver will hold a sign with passenger surname.',
     },
   },
+};
+
+const BOOKING_RESPONSE_OFFICIAL: HotelbedsTransfersBookingResponse = {
+  bookings: [
+    {
+      reference: 'HB-TRF-3002',
+      clientReference: 'OTAIP-TRF-002',
+      status: 'CONFIRMED',
+      transfers: [
+        {
+          status: 'CONFIRMED',
+          pickupInformation: {
+            from: { code: 'BCN', description: 'Barcelona Airport', type: 'IATA' },
+            to: { code: '57', description: 'Example Hotel', type: 'ATLAS' },
+            date: '2026-06-01',
+            time: '14:30:00',
+            pickup: { description: 'Meet at arrivals hall.' },
+          },
+        },
+      ],
+    },
+  ],
 };
 
 const CANCELLATION_RESPONSE: HotelbedsTransfersCancellationResponse = {
@@ -104,7 +132,7 @@ describe('HotelbedsAdapter.searchTransfers', () => {
     adapter = new HotelbedsAdapter({ apiKey: 'test-key', secret: 'test-secret' });
   });
 
-  it('hits /transfer-api/1.0/availability with the brief-shape body', async () => {
+  it('calls GET Availability Simple path with encoded segments and defaults infants=0', async () => {
     const { calls } = captureFetch([{ status: 200, body: AVAIL_RESPONSE }]);
 
     await adapter.searchTransfers({
@@ -113,29 +141,38 @@ describe('HotelbedsAdapter.searchTransfers', () => {
       outboundDate: '2026-06-01',
       outboundTime: '14:30',
       adults: 2,
-      children: 0,
+      children: 1,
     });
 
     expect(calls).toHaveLength(1);
+    expect(calls[0]!.init.method).toBe('GET');
+    expect(calls[0]!.init.body).toBeUndefined();
     expect(calls[0]!.url).toBe(
-      'https://api.test.hotelbeds.com/transfer-api/1.0/availability',
+      'https://api.test.hotelbeds.com/transfer-api/1.0/availability/en/from/IATA/BCN/to/ATLAS/1234/2026-06-01T14%3A30%3A00/2/1/0',
     );
-    expect(calls[0]!.init.method).toBe('POST');
-    const body = JSON.parse(calls[0]!.init.body as string);
-    expect(body).toEqual({
-      language: 'en',
-      from: { type: 'IATA', code: 'BCN' },
-      to: { type: 'ATLAS', code: '1234' },
-      outbound: { date: '2026-06-01', time: '14:30' },
+  });
+
+  it('URL-encodes GPS coordinates and supports PORT/STATION + infants + custom language', async () => {
+    const { calls } = captureFetch([{ status: 200, body: AVAIL_RESPONSE }]);
+    await adapter.searchTransfers({
+      from: { type: 'GPS', code: '41.4036, 2.1744' },
+      to: { type: 'PORT', code: 'BCNP' },
+      outboundDate: '2026-06-01',
+      outboundTime: '09:15:30',
       adults: 2,
       children: 0,
+      infants: 1,
+      language: 'es',
     });
+    expect(calls[0]!.url).toBe(
+      'https://api.test.hotelbeds.com/transfer-api/1.0/availability/es/from/GPS/41.4036%2C%202.1744/to/PORT/BCNP/2026-06-01T09%3A15%3A30/2/0/1',
+    );
   });
 
   it('attaches Hotelbeds auth headers', async () => {
     const { calls } = captureFetch([{ status: 200, body: AVAIL_RESPONSE }]);
     await adapter.searchTransfers({
-      from: { type: 'IATA', code: 'BCN' },
+      from: { type: 'STATION', code: 'BCNS' },
       to: { type: 'ATLAS', code: '1234' },
       outboundDate: '2026-06-01',
       outboundTime: '14:30',
@@ -144,19 +181,6 @@ describe('HotelbedsAdapter.searchTransfers', () => {
     const headers = calls[0]!.init.headers as Record<string, string>;
     expect(headers['Api-key']).toBe('test-key');
     expect(headers['X-Signature']).toMatch(/^[a-f0-9]{64}$/);
-  });
-
-  it('omits children when undefined', async () => {
-    const { calls } = captureFetch([{ status: 200, body: AVAIL_RESPONSE }]);
-    await adapter.searchTransfers({
-      from: { type: 'IATA', code: 'BCN' },
-      to: { type: 'ATLAS', code: '1234' },
-      outboundDate: '2026-06-01',
-      outboundTime: '14:30',
-      adults: 2,
-    });
-    const body = JSON.parse(calls[0]!.init.body as string);
-    expect(body.children).toBeUndefined();
   });
 
   it('maps the response to the canonical TransferOffer shape', async () => {
@@ -169,7 +193,6 @@ describe('HotelbedsAdapter.searchTransfers', () => {
       adults: 2,
     });
     expect(offers).toHaveLength(2);
-
     const first = offers[0]!;
     expect(first.transferCode).toBe('trf-bcn-priv-sedan');
     expect(first.transferType).toBe('PRIVATE');
@@ -181,7 +204,6 @@ describe('HotelbedsAdapter.searchTransfers', () => {
       location: 'Hotel Avenida Palace',
       estimatedTime: '15:30',
     });
-    expect(first.cancellationPolicy).toBe('Free cancellation up to 48h before pickup.');
   });
 
   it('passes through unknown transferType strings rather than coercing', async () => {
@@ -231,7 +253,7 @@ describe('HotelbedsAdapter.searchTransfers', () => {
   });
 
   it('returns empty array when no transfers found', async () => {
-    captureFetch([{ status: 200, body: { transfers: [] } }]);
+    captureFetch([{ status: 200, body: { services: [] } }]);
     const offers = await adapter.searchTransfers({
       from: { type: 'IATA', code: 'XYZ' },
       to: { type: 'ATLAS', code: '0' },
@@ -240,19 +262,6 @@ describe('HotelbedsAdapter.searchTransfers', () => {
       adults: 1,
     });
     expect(offers).toEqual([]);
-  });
-
-  it('passes GPS lat,lon codes through verbatim (DQ-T2 CLOSED — ≥3 decimals)', async () => {
-    const { calls } = captureFetch([{ status: 200, body: AVAIL_RESPONSE }]);
-    await adapter.searchTransfers({
-      from: { type: 'GPS', code: '41.4036, 2.1744' },
-      to: { type: 'ATLAS', code: '1234' },
-      outboundDate: '2026-06-01',
-      outboundTime: '14:30',
-      adults: 1,
-    });
-    const body = JSON.parse(calls[0]!.init.body as string);
-    expect(body.from).toEqual({ type: 'GPS', code: '41.4036, 2.1744' });
   });
 
   it('maps official services[] price.netAmount / cancellationPolicies when present', async () => {
@@ -299,49 +308,101 @@ describe('HotelbedsAdapter.searchTransfers', () => {
   });
 });
 
-describe('HotelbedsAdapter.bookTransfer', () => {
+describe('HotelbedsAdapter.bookTransfer & getTransferBooking', () => {
   let adapter: HotelbedsAdapter;
   beforeEach(() => {
     adapter = new HotelbedsAdapter({ apiKey: 'test-key', secret: 'test-secret' });
   });
 
-  it('posts /bookings with the brief-shape body', async () => {
-    const { calls } = captureFetch([{ status: 200, body: BOOKING_RESPONSE }]);
-    await adapter.bookTransfer({
-      transferCode: 'trf-bcn-priv-sedan',
-      holder: { name: 'John', surname: 'Smith' },
-      passengers: [{ type: 'ADULT', name: 'John', surname: 'Smith' }],
-      clientReference: 'AVR-TRF-001',
+  it('POSTs /bookings with official transfers: [{ rateKey, transferDetails }] envelope', async () => {
+    const { calls } = captureFetch([{ status: 200, body: BOOKING_RESPONSE_OFFICIAL }]);
+    const result = await adapter.bookTransfer({
+      transferCode: 'rk-trf-1',
+      language: 'en',
+      holder: { name: 'Alex', surname: 'Tester', email: 'test@example.invalid', phone: '+15550100' },
+      passengers: [{ type: 'ADULT', name: 'Alex', surname: 'Tester' }],
+      transferDetails: [
+        { type: 'FLIGHT', direction: 'ARRIVAL', code: 'XX1234', companyName: 'Example Air' },
+      ],
+      clientReference: 'OTAIP-TRF-002',
     });
+
     expect(calls[0]!.url).toBe('https://api.test.hotelbeds.com/transfer-api/1.0/bookings');
     expect(calls[0]!.init.method).toBe('POST');
-    const body = JSON.parse(calls[0]!.init.body as string);
-    expect(body).toEqual({
-      transferCode: 'trf-bcn-priv-sedan',
-      holder: { name: 'John', surname: 'Smith' },
-      passengers: [{ type: 'ADULT', name: 'John', surname: 'Smith' }],
-      clientReference: 'AVR-TRF-001',
+    expect(JSON.parse(calls[0]!.init.body as string)).toEqual({
+      language: 'en',
+      holder: { name: 'Alex', surname: 'Tester', email: 'test@example.invalid', phone: '+15550100' },
+      transfers: [
+        {
+          rateKey: 'rk-trf-1',
+          transferDetails: [
+            { type: 'FLIGHT', direction: 'ARRIVAL', code: 'XX1234', companyName: 'Example Air' },
+          ],
+        },
+      ],
+      clientReference: 'OTAIP-TRF-002',
+    });
+    expect(result).toEqual({
+      bookingReference: 'HB-TRF-3002',
+      status: 'CONFIRMED',
+      clientReference: 'OTAIP-TRF-002',
+      pickupDetails: {
+        location: 'Barcelona Airport',
+        time: '14:30:00',
+        instructions: 'Meet at arrivals hall.',
+      },
     });
   });
 
-  it('returns the canonical CONFIRMED response with pickup details', async () => {
-    captureFetch([{ status: 200, body: BOOKING_RESPONSE }]);
+  it('tolerates legacy brief booking wrapper response', async () => {
+    captureFetch([{ status: 200, body: BOOKING_RESPONSE_BRIEF }]);
     const result = await adapter.bookTransfer({
       transferCode: 'trf-bcn-priv-sedan',
-      holder: { name: 'John', surname: 'Smith' },
-      passengers: [{ type: 'ADULT', name: 'John', surname: 'Smith' }],
-      clientReference: 'AVR-TRF-001',
+      holder: { name: 'Alex', surname: 'Tester' },
+      passengers: [{ type: 'ADULT', name: 'Alex', surname: 'Tester' }],
+      clientReference: 'OTAIP-TRF-001',
     });
     expect(result).toEqual({
       bookingReference: 'HB-TRF-3001',
       status: 'CONFIRMED',
-      clientReference: 'AVR-TRF-001',
+      clientReference: 'OTAIP-TRF-001',
       pickupDetails: {
         location: 'BCN T1 Arrivals',
         time: '14:30',
         instructions: 'Driver will hold a sign with passenger surname.',
       },
     });
+  });
+
+  it('503 on POST /bookings is once-only and throws OutcomeUnknownError', async () => {
+    let posts = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        posts += 1;
+        return new Response('', { status: 503, statusText: 'Service Unavailable' });
+      }),
+    );
+    const req = {
+      transferCode: 'rk-503',
+      holder: { name: 'Alex', surname: 'Tester' },
+      passengers: [{ type: 'ADULT' as const, name: 'Alex', surname: 'Tester' }],
+      clientReference: 'OTAIP-TRF-503',
+      idempotencyKey: 'trf-book-503',
+    };
+    await expect(adapter.bookTransfer(req)).rejects.toBeInstanceOf(OutcomeUnknownError);
+    await expect(adapter.bookTransfer(req)).rejects.toBeInstanceOf(OutcomeUnknownError);
+    expect(posts).toBe(1);
+  });
+
+  it('getTransferBooking GETs /bookings/{language}/reference/{ref}', async () => {
+    const { calls } = captureFetch([{ status: 200, body: BOOKING_RESPONSE_OFFICIAL }]);
+    const res = await adapter.getTransferBooking('HB-TRF-3002', { language: 'en' });
+    expect(calls[0]!.url).toBe(
+      'https://api.test.hotelbeds.com/transfer-api/1.0/bookings/en/reference/HB-TRF-3002',
+    );
+    expect(calls[0]!.init.method).toBe('GET');
+    expect(res.bookingReference).toBe('HB-TRF-3002');
   });
 
   it('preserves ON_REQUEST when present (DQ-T6 OPEN — Transfers-specific)', async () => {
@@ -351,7 +412,7 @@ describe('HotelbedsAdapter.bookTransfer', () => {
         body: {
           booking: {
             reference: 'HB-TRF-3002',
-            clientReference: 'AVR-TRF-002',
+            clientReference: 'OTAIP-TRF-002',
             status: 'ON_REQUEST',
             pickup: { location: 'TBD', time: 'TBD' },
           },
@@ -362,7 +423,7 @@ describe('HotelbedsAdapter.bookTransfer', () => {
       transferCode: 'trf-onreq',
       holder: { name: 'Jane', surname: 'Doe' },
       passengers: [{ type: 'ADULT', name: 'Jane', surname: 'Doe' }],
-      clientReference: 'AVR-TRF-002',
+      clientReference: 'OTAIP-TRF-002',
     });
     expect(result.status).toBe('ON_REQUEST');
   });
@@ -374,7 +435,7 @@ describe('HotelbedsAdapter.bookTransfer', () => {
         body: {
           booking: {
             reference: 'HB-TRF-3003',
-            clientReference: 'AVR-TRF-003',
+            clientReference: 'OTAIP-TRF-003',
             status: 'MODIFIED',
             pickup: { location: 'BCN T1', time: '11:00:00' },
           },
@@ -385,7 +446,7 @@ describe('HotelbedsAdapter.bookTransfer', () => {
       transferCode: 'trf-mod',
       holder: { name: 'Jane', surname: 'Doe' },
       passengers: [{ type: 'ADULT', name: 'Jane', surname: 'Doe' }],
-      clientReference: 'AVR-TRF-003',
+      clientReference: 'OTAIP-TRF-003',
     });
     expect(result.status).toBe('MODIFIED');
   });
@@ -416,20 +477,36 @@ describe('HotelbedsAdapter.cancelTransfer', () => {
       'fetch',
       vi.fn(async () => {
         deletes += 1;
-        return {
-          ok: false,
-          status: 503,
-          statusText: 'Service Unavailable',
-          json: async () => ({}),
-        };
+        return new Response('', { status: 503, statusText: 'Service Unavailable' });
       }),
     );
     await expect(
       adapter.cancelTransfer('HB-TRF-3001', { idempotencyKey: 'trf-cxl-1' }),
-    ).rejects.toThrow(/503|unknown|reconcil/i);
+    ).rejects.toBeInstanceOf(OutcomeUnknownError);
     await expect(
       adapter.cancelTransfer('HB-TRF-3001', { idempotencyKey: 'trf-cxl-1' }),
-    ).rejects.toThrow(/503|unknown|reconcil/i);
+    ).rejects.toBeInstanceOf(OutcomeUnknownError);
     expect(deletes).toBe(1);
+  });
+});
+
+describe('HotelbedsTransferAdapter (@otaip/core TransferAdapter)', () => {
+  it('exposes supplierId, performs hard cancel without simulation=true, and probes healthCheck', async () => {
+    const { calls } = captureFetch([
+      { status: 200, body: CANCELLATION_RESPONSE },
+      { status: 200, body: { status: 'OK' } },
+    ]);
+    const wrapper = new HotelbedsTransferAdapter({ apiKey: 'k', secret: 's' });
+    expect(wrapper.supplierId).toBe('hotelbeds-transfers');
+
+    const cancelled = await wrapper.cancelTransfer('HB-TRF-3001', {
+      idempotencyKey: 'wrap-trf-cxl-1',
+    });
+    expect(cancelled.status).toBe('CANCELLED');
+    expect(calls[0]!.url).not.toContain('simulation=true');
+
+    const health = await wrapper.healthCheck();
+    expect(health.healthy).toBe(true);
+    expect(health.latencyMs).toBeGreaterThanOrEqual(0);
   });
 });

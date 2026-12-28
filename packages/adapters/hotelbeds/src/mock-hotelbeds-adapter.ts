@@ -477,6 +477,15 @@ export class MockHotelbedsAdapter implements HotelSourceAdapter {
     return result;
   }
 
+  async getTransferBooking(bookingReference: string): Promise<TransferBookResponse> {
+    this.assertAvailable();
+    const booking = this.transferBookings.get(bookingReference);
+    if (!booking) {
+      throw new Error(`Hotelbeds (mock) getTransferBooking: unknown reference ${bookingReference}`);
+    }
+    return booking;
+  }
+
   async cancelTransfer(bookingReference: string): Promise<TransferCancelResponse> {
     this.assertAvailable();
     const booking = this.transferBookings.get(bookingReference);

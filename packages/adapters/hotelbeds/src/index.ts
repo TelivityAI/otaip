@@ -1,5 +1,6 @@
 export { HotelbedsAdapter } from './hotelbeds-adapter.js';
 export { HotelbedsActivityAdapter } from './activity-adapter.js';
+export { HotelbedsTransferAdapter } from './transfer-adapter.js';
 export { MockHotelbedsAdapter } from './mock-hotelbeds-adapter.js';
 export {
   hotelbedsCapabilities,
@@ -91,14 +92,18 @@ export type {
   TransferOffer,
   TransferType,
   TransferCancellationPenalty,
+  TransferDetailItem,
+  TransferBookHolder,
   TransferBookRequest,
   TransferBookResponse,
   TransferBookingStatus,
   TransferCancelResponse,
+  TransferGetBookingOptions,
   HotelbedsTransfer,
   HotelbedsTransfersAvailabilityRequest,
   HotelbedsTransfersAvailabilityResponse,
   HotelbedsTransfersBookingRequest,
+  HotelbedsTransferBookingRecord,
   HotelbedsTransfersBookingResponse,
   HotelbedsTransfersCancellationResponse,
 } from './transfers-types.js';
