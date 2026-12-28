@@ -2,7 +2,7 @@
 
 The full airline and hotel booking lifecycle — search, pricing, booking, ticketing, exchange, refund, and BSP/ARC settlement — modeled as typed, testable agents with a pipeline contract system that prevents LLM hallucinations at every step.
 
-**77 agents. 10 distribution adapters. 77 pipeline-contracted agents. TypeScript strict.** See [PRODUCTION_DOD.md](docs/engineering/PRODUCTION_DOD.md) for money-path readiness criteria.
+**77 agents. 14 distribution adapters. 77 pipeline-contracted agents. TypeScript strict.** See [PRODUCTION_DOD.md](docs/engineering/PRODUCTION_DOD.md) for money-path readiness criteria.
 
 ```bash
 pnpm add @otaip/core @otaip/agents-booking @otaip/connect
@@ -72,7 +72,7 @@ npx @otaip/cli search --from JFK --to LHR --date 2026-05-01
 
 ## Distribution Adapters
 
-Ten distribution adapters spanning GDS, NDC, LCC, aggregator, bedbank, and hospitality channels. Real supplier HTTP integrations with auth, shared `BaseAdapter` or `MoneyPathExecutor` resilience (rate limiting, circuit breaker, safe-vs-unsafe retry), error normalization, and the shared **OTAIP TCK** (`runAdapterTck` + sanitized VCR fixture helpers in `@otaip/connect`).
+Fourteen distribution adapters spanning GDS, NDC, LCC, aggregator, bedbank, and hospitality channels. Real supplier HTTP integrations with auth, shared `BaseAdapter` or `MoneyPathExecutor` resilience (rate limiting, circuit breaker, safe-vs-unsafe retry), error normalization, and the shared **OTAIP TCK** (`runAdapterTck` + sanitized VCR fixture helpers in `@otaip/connect`).
 
 | Adapter | Type | Channel | Auth | Capabilities | Tests |
 |---------|------|---------|------|-------------|-------|
@@ -83,11 +83,15 @@ Ten distribution adapters spanning GDS, NDC, LCC, aggregator, bedbank, and hospi
 | **TripPro/Mondee** | Aggregator | REST+SOAP | Dual token | Search, Price, Book, Ticket, Cancel, Status | 76 |
 | **Verteil** | NDC | REST (Offers/Orders) | OAuth2 | Search, Price, OrderCreate/Retrieve/Change/Cancel (TCK verified) | 2 (10 TCK) |
 | **Accelya (FLX)** | NDC | REST (Offers/Orders) | Sub + API key | Search, Price, OrderCreate/Retrieve/Change/Cancel (TCK verified) | 2 (10 TCK) |
+| **AirGateway** | NDC | REST (v1.2 Swagger 2.0) | Token + `Ag-Agency` | Search, Price, OrderCreate/Retrieve/Change/Cancel, AirDocIssue (TCK verified) | 8 (10 TCK) |
+| **Mystifly** | Aggregator | REST (OnePoint v1 OAS 3.0.1) | Session Bearer | Search, Price, Book, OrderTicket, Cancel, TripDetails (TCK verified) | 6 (9 TCK) |
+| **PKFARE** | Aggregator | REST (OAS 3.0.1) | Signature V2 (`PK2-HMAC-SHA256`) | Search, Price, Book, Ticketing, Cancel, OrderDetail (TCK verified) | 6 (9 TCK) |
+| **Kyte** | Aggregator | REST (v3 OAS 3.0.3) | `x-api-key` + UUIDs | Search, Price, OrderCreate/Retrieve/Change/Cancel (TCK verified) | 6 (10 TCK) |
 | **Duffel** | NDC | REST | API token | Search, Price, Book, getOrder (tickets via documents), Cancel (air + car), Cars | 69 |
 | **HAIP** | Hospitality | REST | Bearer | Search, Book, Modify, Cancel, Status | 65 |
 | **Hotelbeds** | Bedbank | REST (APItude) | Api-key + SHA256 | Hotels (Search, CheckRate, Book, Cancel, Retrieve), Activities, Transfers | 114 |
 
-**647 adapter tests passing (17 skipped: 3 Duffel, 14 Hotelbeds).** Each Connect adapter implements the `ConnectAdapter` interface and declares a static `ChannelCapability` manifest; standalone adapters (`@otaip/adapter-duffel`, `@otaip/adapter-hotelbeds`) ship their own capability manifests and money-path guards.
+**673 adapter tests passing (17 skipped: 3 Duffel, 14 Hotelbeds).** Each Connect adapter implements the `ConnectAdapter` interface and declares a static `ChannelCapability` manifest; standalone adapters (`@otaip/adapter-duffel`, `@otaip/adapter-hotelbeds`) ship their own capability manifests and money-path guards.
 
 See [docs/architecture/ADAPTER_STATUS.md](docs/architecture/ADAPTER_STATUS.md) and [docs/adapters/](docs/adapters/) for per-adapter documentation.
 
@@ -179,7 +183,7 @@ OTAIP agents encode real industry logic: ATPCO fare rules (Categories 1-33), NUC
 ```
 packages/
   core/                     Base types, pipeline validator, event store, tool bridge, PNR-Order reconciliation
-  connect/                  Adapter framework, OTAIP TCK + Amadeus, Sabre, Travelport+, Navitaire, TripPro, Verteil, Accelya, HAIP
+  connect/                  Adapter framework, OTAIP TCK + Amadeus, Sabre, Travelport+, Navitaire, TripPro, Verteil, Accelya, AirGateway, Mystifly, PKFARE, Kyte, HAIP
   aidm-xml/                 XXE-safe IATA AIDM 24.1 / NDC 21.3 XML ↔ JSON Offers & Orders interop (@otaip/aidm-xml)
   adapters/
     duffel/                 Standalone Duffel NDC adapter (flights + cars)
