@@ -1,0 +1,104 @@
+{
+  "version": "1",
+  "supplierId": "wex-vcc",
+  "sanitized": true,
+  "description": "Sanitized WEX EnCompass REST API v1 VCR fixture for OTAIP PaymentProvider TCK",
+  "interactions": [
+    {
+      "name": "okta_oauth_token",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/v1/token$"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "access_token": "[REDACTED]",
+          "token_type": "Bearer",
+          "expires_in": 3600
+        }
+      }
+    },
+    {
+      "name": "create_purchase_log",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/purchase-logs/v1$",
+        "headers": {
+          "Authorization": "[REDACTED]"
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "id": "plog_tck_0001",
+          "payment_status": "open",
+          "amount": 125.0,
+          "currency": "USD",
+          "created_date": "2026-12-27T00:00:00Z",
+          "idempotency_key": "tck-auth-cap"
+        }
+      }
+    },
+    {
+      "name": "reconcile_purchase_log",
+      "request": {
+        "method": "PUT",
+        "urlPattern": "/purchase-logs/v1/[^/]+$",
+        "headers": {
+          "Authorization": "[REDACTED]"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "plog_tck_0001",
+          "payment_status": "reconciled",
+          "amount": 125.0,
+          "currency": "USD",
+          "modified_date": "2026-12-27T00:05:00Z"
+        }
+      }
+    },
+    {
+      "name": "close_purchase_log",
+      "request": {
+        "method": "PATCH",
+        "urlPattern": "/purchase-logs/v1/[^/]+$",
+        "headers": {
+          "Authorization": "[REDACTED]"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "plog_tck_0001",
+          "payment_status": "closed",
+          "amount": 125.0,
+          "currency": "USD",
+          "modified_date": "2026-12-27T00:06:00Z"
+        }
+      }
+    },
+    {
+      "name": "get_purchase_log",
+      "request": {
+        "method": "GET",
+        "urlPattern": "/purchase-logs/v1/[^/]+$",
+        "headers": {
+          "Authorization": "[REDACTED]"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "plog_tck_0001",
+          "payment_status": "reconciled",
+          "amount": 125.0,
+          "currency": "USD",
+          "modified_date": "2026-12-27T00:05:00Z"
+        }
+      }
+    }
+  ]
+}
