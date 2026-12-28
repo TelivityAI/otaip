@@ -53,6 +53,12 @@ export function validatePkfareConfig(config: unknown): PkfareConfig {
   return validateConfig(pkfareConfigSchema, config, 'PKFARE');
 }
 
+function stripTrailingSlashes(url: string): string {
+  let end = url.length;
+  while (end > 0 && url[end - 1] === '/') end--;
+  return url.slice(0, end);
+}
+
 export function getPkfareBaseUrl(config: PkfareConfig): string {
-  return config.baseUrl.replace(/\/+$/, '');
+  return stripTrailingSlashes(config.baseUrl);
 }

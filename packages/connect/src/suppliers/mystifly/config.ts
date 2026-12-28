@@ -56,7 +56,13 @@ export function validateMystiflyConfig(config: unknown): MystiflyConfig {
   return validateConfig(mystiflyConfigSchema, config, 'Mystifly');
 }
 
+function stripTrailingSlashes(url: string): string {
+  let end = url.length;
+  while (end > 0 && url[end - 1] === '/') end--;
+  return url.slice(0, end);
+}
+
 export function getMystiflyBaseUrl(config: MystiflyConfig): string {
-  if (config.baseUrl) return config.baseUrl.replace(/\/+$/, '');
+  if (config.baseUrl) return stripTrailingSlashes(config.baseUrl);
   return config.environment === 'prod' ? MYSTIFLY_PROD_BASE_URL : MYSTIFLY_DEMO_BASE_URL;
 }

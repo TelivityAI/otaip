@@ -49,7 +49,13 @@ export function validateKyteConfig(config: unknown): KyteConfig {
   return validateConfig(kyteConfigSchema, config, 'Kyte');
 }
 
+function stripTrailingSlashes(url: string): string {
+  let end = url.length;
+  while (end > 0 && url[end - 1] === '/') end--;
+  return url.slice(0, end);
+}
+
 export function getKyteBaseUrl(config: KyteConfig): string {
-  if (config.baseUrl) return config.baseUrl.replace(/\/+$/, '');
+  if (config.baseUrl) return stripTrailingSlashes(config.baseUrl);
   return KYTE_SANDBOX_BASE_URL;
 }

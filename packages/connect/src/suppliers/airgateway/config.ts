@@ -56,8 +56,14 @@ export function validateAirGatewayConfig(config: unknown): AirGatewayConfig {
   return validateConfig(airGatewayConfigSchema, config, 'AirGateway');
 }
 
+function stripTrailingSlashes(url: string): string {
+  let end = url.length;
+  while (end > 0 && url[end - 1] === '/') end--;
+  return url.slice(0, end);
+}
+
 export function getAirGatewayBaseUrl(config: AirGatewayConfig): string {
-  if (config.baseUrl) return config.baseUrl.replace(/\/+$/, '');
+  if (config.baseUrl) return stripTrailingSlashes(config.baseUrl);
   return config.environment === 'prod'
     ? AIRGATEWAY_PROD_BASE_URL
     : AIRGATEWAY_SANDBOX_BASE_URL;
