@@ -30,10 +30,7 @@ export { BaseAdapter, ConnectError } from './base-adapter.js';
 export type { RetryConfig, BaseAdapterResilienceConfig } from './base-adapter.js';
 
 // Operation classification + ledger-backed mutations (DoD 1/2)
-export {
-  classifyAdapterOperation,
-  isUnsafeAdapterOperation,
-} from './operation-class.js';
+export { classifyAdapterOperation, isUnsafeAdapterOperation } from './operation-class.js';
 export type { AdapterOperationClass, AdapterOperationName } from './operation-class.js';
 export { MutationExecutor } from './mutation-executor.js';
 export type { MutationExecutorConfig, MutationOutcome } from './mutation-executor.js';
@@ -45,10 +42,7 @@ export {
   requireIdempotencyKey,
   unwrapMutationOutcome,
 } from './vertical-guard.js';
-export type {
-  BaseVerticalGuardOptions,
-  GuardVerticalMutationParams,
-} from './vertical-guard.js';
+export type { BaseVerticalGuardOptions, GuardVerticalMutationParams } from './vertical-guard.js';
 export { executeReversal, UnsupportedReversalError } from './reversal-saga.js';
 export type {
   ReversalKind,
@@ -188,10 +182,7 @@ export type {
   CompensationActionRecord,
 } from './pipeline/booking-flow.js';
 export { PaymentHandoff } from './pipeline/payment-handoff.js';
-export type {
-  PaymentHandoffConfig,
-  PaymentHandoffResult,
-} from './pipeline/payment-handoff.js';
+export type { PaymentHandoffConfig, PaymentHandoffResult } from './pipeline/payment-handoff.js';
 export {
   MockPaymentProviderAdapter,
   PciPayloadViolationError,
@@ -213,6 +204,39 @@ export type {
   PaymentWebhookVerificationInput,
   PaymentWebhookVerificationResult,
 } from './pipeline/payment-provider.js';
+export {
+  ADYEN_CHECKOUT_VERSION,
+  ADYEN_TEST_BASE_URL,
+  AdyenPaymentProvider,
+  CHECKOUT_SPEC_VERSION,
+  CheckoutComPaymentProvider,
+  STRIPE_API_BASE_URL,
+  STRIPE_SPEC_VERSION,
+  StripePaymentProvider,
+  WEX_DEFAULT_BASE_URL,
+  WEX_DEFAULT_OKTA_TOKEN_URL,
+  WEX_SPEC_VERSION,
+  WexTokenManager,
+  WexVccPaymentProvider,
+  buildAdyenSigningString,
+  computeAdyenHmacSignature,
+  fromMinorUnits,
+  getCurrencyExponent,
+  signCheckoutWebhook,
+  signStripeWebhook,
+  stripTrailingSlashes,
+  toMinorUnits,
+  verifyAdyenWebhookSignature,
+  verifyCheckoutWebhookSignature,
+  verifyStripeWebhookSignature,
+  verifyWexWebhookSignature,
+} from './payments/index.js';
+export type {
+  AdyenConfig,
+  CheckoutComConfig,
+  StripeConfig,
+  WexVccConfig,
+} from './payments/index.js';
 
 // Channel capability registry (Step 3a).
 // Type definitions live in @otaip/core — re-export for convenience.

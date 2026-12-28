@@ -1,0 +1,147 @@
+{
+  "version": "1",
+  "supplierId": "checkout-com",
+  "sanitized": true,
+  "description": "Sanitized Checkout.com API v1 VCR fixture for OTAIP PaymentProvider TCK",
+  "interactions": [
+    {
+      "name": "capture_payment",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/payments/[^/]+/captures$",
+        "headers": {
+          "Authorization": "[REDACTED]",
+          "Cko-Idempotency-Key": "tck-cap-1"
+        }
+      },
+      "response": {
+        "status": 202,
+        "body": {
+          "action_id": "act_tck_cap_1",
+          "reference": "tck-cap-1",
+          "_links": {
+            "payment": {
+              "href": "https://tck.api.sandbox.checkout.com/payments/pay_tck_0001"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "void_payment",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/payments/[^/]+/voids$",
+        "headers": {
+          "Authorization": "[REDACTED]",
+          "Cko-Idempotency-Key": "tck-void-1"
+        }
+      },
+      "response": {
+        "status": 202,
+        "body": {
+          "action_id": "act_tck_void_1",
+          "reference": "tck-void-1",
+          "_links": {
+            "payment": {
+              "href": "https://tck.api.sandbox.checkout.com/payments/pay_tck_0001"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "refund_payment",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/payments/[^/]+/refunds$",
+        "headers": {
+          "Authorization": "[REDACTED]",
+          "Cko-Idempotency-Key": "tck-ref-1"
+        }
+      },
+      "response": {
+        "status": 202,
+        "body": {
+          "action_id": "act_tck_ref_1",
+          "reference": "tck-ref-1",
+          "_links": {
+            "payment": {
+              "href": "https://tck.api.sandbox.checkout.com/payments/pay_tck_0001"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "authorize_payment",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/payments$",
+        "headers": {
+          "Authorization": "[REDACTED]",
+          "Cko-Idempotency-Key": "tck-auth-cap"
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "id": "pay_tck_0001",
+          "action_id": "act_tck_auth_1",
+          "amount": 12500,
+          "currency": "USD",
+          "approved": true,
+          "status": "Authorized",
+          "response_code": "10000",
+          "response_summary": "Approved",
+          "processed_on": "2026-12-27T00:00:00Z",
+          "reference": "tck-auth-cap"
+        }
+      }
+    },
+    {
+      "name": "get_payment",
+      "request": {
+        "method": "GET",
+        "urlPattern": "/payments/[^/]+$",
+        "headers": {
+          "Authorization": "[REDACTED]"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "pay_tck_0001",
+          "status": "Captured",
+          "amount": 12500,
+          "currency": "USD",
+          "approved": true,
+          "requested_on": "2026-12-27T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "create_payment_link",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/payment-links$",
+        "headers": {
+          "Authorization": "[REDACTED]"
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "id": "pl_tck_0001",
+          "reference": "BK-TCK-1",
+          "expires_on": "2026-12-30T00:00:00Z",
+          "_links": {
+            "redirect": {
+              "href": "https://pay.sandbox.checkout.com/link/pl_tck_0001"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -6,6 +6,7 @@
 |---------|---------|--------|-------|------|--------|--------|--------|
 | Duffel | `@otaip/adapter-duffel` (`packages/adapters/duffel/`) | Yes (Flights, Cars) | Yes | Yes | Via order `documents` / `getOrder` (no separate ticket API) | Flights (`order_cancellations` quote + confirm) & Cars | library (requires credentials) |
 | Hotelbeds | `@otaip/adapter-hotelbeds` (`packages/adapters/hotelbeds/`) | Yes (Hotels, Activities, Transfers) | `checkRate` (Hotels) | Yes (Hotels, Activities, Transfers) | N/A | Yes (Hotels simulate/cancel, Activities cancel, Transfers cancel) | library (requires credentials) |
+| Mews | `@otaip/adapter-mews` (`packages/adapters/mews/`) | Yes (Hotels / PMS) | `checkRate` (`reservations/price`) | Yes (`reservations/add`) | N/A | Yes (`reservations/cancel`) | library (public demo available) |
 | Expedia Rapid | `@otaip/adapter-expedia-rapid` (`packages/adapters/expedia-rapid/`) | Yes (Hotels) | `checkRate` (price-check link) | Yes (`POST /itineraries`) | N/A | Yes (`DELETE /itineraries/{id}`) | library (`EAN` SHA-512; TCK verified) |
 | Booking.com Demand | `@otaip/adapter-booking-demand` (`packages/adapters/booking-demand/`) | Yes (Hotels) | `checkRate` (`/orders/preview`) | Yes (`/orders/create`) | N/A | Yes (`/orders/cancel`) | library (`Bearer` + `X-Affiliate-Id`; TCK verified) |
 | RateHawk / ETG | `@otaip/adapter-ratehawk` (`packages/adapters/ratehawk/`) | Yes (Hotels, SERP) | `checkRate` (`prebook`) | Yes (`booking/form` + `finish`) | N/A | Yes (`order/cancel`) | library (HTTP Basic; TCK verified) |
@@ -37,6 +38,17 @@ Connect adapters implement real HTTP calls, request/response mapping, authentica
 
 `BookingPipeline` and `PaymentHandoff` in `packages/connect/src/pipeline/` implement a durable saga on top of `MoneyPathExecutor` and `executeReversal` plus a token-only `PaymentProviderAdapter` bridge (`MockPaymentProviderAdapter` for offline tests). Live PSP checkout credentials and settlement finality policies remain deployer-owned.
 
+## Payment Providers & B2B VCC Adapters
+
+Token-only `PaymentProviderAdapter` implementations under `packages/connect/src/payments/` enforce `assertTokenOnlyPayload()` (rejecting raw PAN, CVV, track data, and Luhn-valid digit sequences with `PciPayloadViolationError` before any wire call) and pass `runPaymentProviderTck` against sanitized VCR fixtures.
+
+| Provider | Location | Authorize | Capture | Void | Refund | Payment Links | Auth / Webhook |
+|----------|----------|-----------|---------|------|--------|---------------|----------------|
+| Stripe | `packages/connect/src/payments/stripe/` | Yes (`POST /v1/payment_intents`) | Yes | Yes (`cancel`) | Yes (`POST /v1/refunds`) | Yes (`POST /v1/payment_links`) | Bearer API key / `Stripe-Signature` HMAC-SHA256 |
+| Adyen Checkout v72 | `packages/connect/src/payments/adyen/` | Yes (`POST /payments`) | Yes (async ACK) | Yes (`cancels`) | Yes (`refunds`) | Yes (`POST /paymentLinks`) | `X-API-Key` / base64 `hmacSignature` HMAC-SHA256 |
+| Checkout.com | `packages/connect/src/payments/checkout-com/` | Yes (`POST /payments`) | Yes (202 ACK) | Yes (`voids`) | Yes (`refunds`) | Yes (`POST /payment-links`) | Bearer Secret Key / `Cko-Signature` HMAC-SHA256 |
+| WEX Virtual Payments | `packages/connect/src/payments/wex-vcc/` | Yes (`POST /purchase-logs/v1`) | Yes (`PUT` reconcile) | Yes (`PATCH` close) | Yes (`PATCH` close) | No | Okta OAuth2 Bearer / HMAC-SHA256 |
+
 The **OTAIP TCK** (`runAdapterTck` + sanitized VCR fixture helpers in `packages/connect/src/tck/`) provides a shared conformance harness verifying `ChannelCapability` manifests, search/price mapping, `GuardedConnectAdapter` idempotency, `OUTCOME_UNKNOWN` on 503, rate limiting, circuit breakers, `executeReversal`, health checks, and optional AIDM `OrderOperations`.
 
 ## Channel Generators
@@ -48,7 +60,7 @@ The **OTAIP TCK** (`runAdapterTck` + sanitized VCR fixture helpers in `packages/
 
 ## Notes
 
-- All Connect and standalone adapters are tested against mock/sandbox or sanitized VCR fixtures (696 passing tests, 17 skipped across 21 adapters). Production validation requires your own credentials.
+- All Connect and standalone adapters are tested against mock/sandbox or sanitized VCR fixtures (701 passing tests, 17 skipped across 22 adapters). Production validation requires your own credentials.
 - Travelport+, Verteil NDC, Accelya (FLX) NDC, AirGateway NDC v1.2, Mystifly OnePoint REST v1, PKFARE Buyer API, and Kyte API v3 pass the shared OTAIP TCK conformance suite against sanitized VCR fixtures (`packages/connect/src/suppliers/{travelport,verteil,accelya,airgateway,mystifly,pkfare,kyte}/__tests__/fixtures/vcr.json`). Verteil, Accelya, and AirGateway intentionally leave `ndcVersion` and `supportsNdcLevel` unset unless explicitly configured per carrier.
 - The 7 Wave A3 standalone lodging adapters (`@otaip/adapter-{expedia-rapid,booking-demand,ratehawk,opera-cloud,cloudbeds,nuitee-liteapi,channex}`) implement `LodgingAdapter` with `BaseVerticalGuard` and pass `runLodgingAdapterTck` against sanitized VCR fixtures (`packages/adapters/*/src/__tests__/fixtures/vcr.json`).
 - Verified public specification sources for the Wave A2 air aggregator adapters:
@@ -56,6 +68,12 @@ The **OTAIP TCK** (`runAdapterTck` + sanitized VCR fixture helpers in `packages/
   - **Mystifly v1**: OpenAPI 3.0.1 `https://restapidemo.myfarebox.com/api/docs/v1/swagger.json` (62 paths; response complexTypes cross-verified from OnePoint WSDL `https://onepointdemo.myfarebox.com/V2/OnePoint.svc?singleWsdl`).
   - **PKFARE**: OpenAPI 3.0.1 YAML docs via `https://apifox.pkfare.com/apidoc/docs-site/345083/llms.txt` with Signature V2 (`PK2-HMAC-SHA256`) verified against the published test vector.
   - **Kyte v3 (`v3.1.28`)**: OpenAPI 3.0.3 embedded in `https://docs.gokyte.com/v3/index.html` (25 paths; integer minor-unit currency handling via `decimal.js`).
+- Verified public specification sources for the Wave A1 PSP, B2B VCC, and Lodging PMS adapters:
+  - **Stripe**: OpenAPI 3.0 (`https://github.com/stripe/openapi`, `spec3.json`, `2026-09-30.endive`).
+  - **Adyen Checkout v72**: OpenAPI 3.1.0 (`https://github.com/Adyen/adyen-openapi`, `yaml/CheckoutService-v72.yaml`).
+  - **Checkout.com**: OpenAPI 3.0.1 (`https://api-reference.checkout.com/v1/swagger.json`, `v1.0.0`).
+  - **WEX Virtual Payments (EnCompass)**: Swagger 2.0 (`https://services.encompass-suite.com/api/swagger/docs/v1`, Okta OAuth 2.0 issuer `https://cp-wex.okta.com/oauth2/ausc718h9qVT8xzSS357`).
+  - **Mews Connector API**: OpenAPI 3.0.4 (`https://api.mews.com/swagger/connector/swagger.yaml`, public demo `https://api.mews-demo.com`).
 - Verified public specification sources for the Wave A3 lodging adapters:
   - **Expedia Rapid v3**: OpenAPI 3.0.1 `https://raw.githubusercontent.com/ExpediaGroup/rapid-java-sdk/main/specs.yaml` (`EAN` SHA-512 signature; `DELETE /itineraries/{id}` returns `204`).
   - **Booking.com Demand v3.3**: OpenAPI 3.1.0 `https://developers.booking.com/_bundle/demand/docs/open-api/3.3/demand-api.yaml` (`Bearer` + `X-Affiliate-Id`).
