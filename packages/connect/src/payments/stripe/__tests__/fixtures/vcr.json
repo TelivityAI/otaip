@@ -1,0 +1,155 @@
+{
+  "version": "1",
+  "supplierId": "stripe",
+  "sanitized": true,
+  "description": "Sanitized Stripe API v1 VCR fixture for OTAIP PaymentProvider TCK (no live credentials or PANs)",
+  "interactions": [
+    {
+      "name": "capture_payment_intent",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/v1/payment_intents/[^/]+/capture$",
+        "headers": {
+          "Authorization": "[REDACTED]",
+          "Content-Type": "application/x-www-form-urlencoded",
+          "Idempotency-Key": "tck-cap-1"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "pi_tck_0001",
+          "object": "payment_intent",
+          "amount": 12500,
+          "amount_capturable": 0,
+          "amount_received": 12500,
+          "currency": "usd",
+          "status": "succeeded",
+          "latest_charge": "ch_tck_0001",
+          "created": 1766793600
+        }
+      }
+    },
+    {
+      "name": "cancel_payment_intent",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/v1/payment_intents/[^/]+/cancel$",
+        "headers": {
+          "Authorization": "[REDACTED]",
+          "Content-Type": "application/x-www-form-urlencoded",
+          "Idempotency-Key": "tck-void-1"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "pi_tck_0001",
+          "object": "payment_intent",
+          "amount": 12500,
+          "amount_capturable": 0,
+          "amount_received": 0,
+          "currency": "usd",
+          "status": "canceled",
+          "canceled_at": 1766793660,
+          "created": 1766793600
+        }
+      }
+    },
+    {
+      "name": "create_payment_intent",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/v1/payment_intents$",
+        "headers": {
+          "Authorization": "[REDACTED]",
+          "Content-Type": "application/x-www-form-urlencoded",
+          "Idempotency-Key": "tck-auth-cap"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "pi_tck_0001",
+          "object": "payment_intent",
+          "amount": 12500,
+          "amount_capturable": 12500,
+          "amount_received": 0,
+          "currency": "usd",
+          "status": "requires_capture",
+          "latest_charge": "ch_tck_0001",
+          "created": 1766793600
+        }
+      }
+    },
+    {
+      "name": "get_payment_intent",
+      "request": {
+        "method": "GET",
+        "urlPattern": "/v1/payment_intents/[^/]+$",
+        "headers": {
+          "Authorization": "[REDACTED]"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "pi_tck_0001",
+          "object": "payment_intent",
+          "amount": 12500,
+          "amount_capturable": 0,
+          "amount_received": 12500,
+          "currency": "usd",
+          "status": "succeeded",
+          "created": 1766793600
+        }
+      }
+    },
+    {
+      "name": "create_refund",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/v1/refunds$",
+        "headers": {
+          "Authorization": "[REDACTED]",
+          "Content-Type": "application/x-www-form-urlencoded",
+          "Idempotency-Key": "tck-ref-1"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "re_tck_0001",
+          "object": "refund",
+          "amount": 12500,
+          "currency": "usd",
+          "payment_intent": "pi_tck_0001",
+          "charge": "ch_tck_0001",
+          "status": "succeeded",
+          "created": 1766793700
+        }
+      }
+    },
+    {
+      "name": "create_payment_link",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/v1/payment_links$",
+        "headers": {
+          "Authorization": "[REDACTED]",
+          "Content-Type": "application/x-www-form-urlencoded",
+          "Idempotency-Key": "tck-link-1"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "plink_tck_0001",
+          "object": "payment_link",
+          "url": "https://buy.stripe.com/test_tck_0001",
+          "active": true
+        }
+      }
+    }
+  ]
+}
