@@ -15,12 +15,15 @@ import {
   type CarSearchRequest,
   type CruiseBookRequest,
   type CruiseSearchRequest,
+  type EventOrderRequest,
+  type EventSearchRequest,
   type InsurancePurchaseRequest,
   type InsuranceQuoteRequest,
   type LodgingBookRequest,
   type LodgingSearchRequest,
   type RailBookRequest,
   type RailSearchRequest,
+  type TicketListingQuery,
   type TransferBookRequest,
   type TransferSearchRequest,
   type VerticalChannelCapability,
@@ -35,6 +38,7 @@ import type {
   ActivityAdapterTckConfig,
   CarAdapterTckConfig,
   CruiseAdapterTckConfig,
+  EventTicketingAdapterTckConfig,
   InsuranceAdapterTckConfig,
   LodgingAdapterTckConfig,
   PaymentProviderTckConfig,
@@ -46,6 +50,7 @@ import type {
   VerticalTckBaseConfig,
 } from './types.js';
 import {
+  ISO_DATE_PATTERN,
   assert,
   assertMoneyAmount,
   buildTckReport,
@@ -55,7 +60,7 @@ import {
   skippedCheck,
   withVcrFetch,
 } from './shared.js';
-import { createVcrFetch } from './vcr.js';
+import { createVcrFetch, sanitizeVcrFixture } from './vcr.js';
 
 interface VerticalLifecyclePlan<TAdapter extends { healthCheck(): Promise<VerticalHealthStatus> }> {
   readonly base: VerticalTckBaseConfig;
@@ -642,6 +647,295 @@ export function runInsuranceAdapterTck(config: InsuranceAdapterTckConfig): Promi
       return res;
     },
   });
+}
+
+// ---------------------------------------------------------------------------
+// Event Ticketing TCK
+// ---------------------------------------------------------------------------
+
+const DEFAULT_EVENT_SEARCH: EventSearchRequest = {
+  city: 'Chicago',
+  countryCode: 'US',
+  dateFrom: '2026-09-15',
+  dateTo: '2026-09-30',
+};
+
+const DEFAULT_TICKET_LISTING_QUERY: TicketListingQuery = {
+  eventId: 'evt-1',
+  quantity: 2,
+};
+
+const DEFAULT_EVENT_ORDER: EventOrderRequest = {
+  items: [
+    {
+      ticketGroupId: 'tg-1',
+      quantity: 2,
+      price: { amount: '125.00', currency: 'USD' },
+    },
+  ],
+  clientReference: 'TCK-EVT-1',
+  idempotencyKey: 'tck-idemp-event-1',
+};
+
+function findUnsanitizedPath(raw: unknown, sanitized: unknown, path: string): string | undefined {
+  if (raw === sanitized) return undefined;
+  if (typeof raw !== typeof sanitized || raw === null || sanitized === null) {
+    return path;
+  }
+  if (Array.isArray(raw) && Array.isArray(sanitized)) {
+    if (raw.length !== sanitized.length) return path;
+    for (let i = 0; i < raw.length; i++) {
+      const diff = findUnsanitizedPath(raw[i], sanitized[i], `${path}[${i}]`);
+      if (diff) return diff;
+    }
+    return undefined;
+  }
+  if (typeof raw === 'object' && typeof sanitized === 'object') {
+    const rawRec = raw as Record<string, unknown>;
+    const sanRec = sanitized as Record<string, unknown>;
+    for (const key of Object.keys(rawRec)) {
+      const diff = findUnsanitizedPath(rawRec[key], sanRec[key], `${path}.${key}`);
+      if (diff) return diff;
+    }
+    return undefined;
+  }
+  return path;
+}
+
+export async function runEventTicketingAdapterTck(
+  config: EventTicketingAdapterTckConfig,
+): Promise<TckReport> {
+  const searchInput = config.searchInput ?? DEFAULT_EVENT_SEARCH;
+  const listingQuery = config.listingQuery ?? DEFAULT_TICKET_LISTING_QUERY;
+  const orderInput = config.orderInput ?? DEFAULT_EVENT_ORDER;
+  const orderIdempotencyKey = orderInput.idempotencyKey ?? 'tck-idemp-event-1';
+  const checks: TckCheckResult[] = [];
+  let createdOrderId: string | undefined;
+
+  checks.push(await runVerticalCapabilityCheck(config.supplierId, config.capabilities));
+
+  checks.push(
+    await runCheck('vcr_sanitized', async () => {
+      assert(config.fixture.sanitized === true, 'VCR fixture must set sanitized=true');
+      const cleaned = sanitizeVcrFixture(config.fixture);
+      const unsanitized = findUnsanitizedPath(
+        config.fixture.interactions,
+        cleaned.interactions,
+        'interactions',
+      );
+      assert(
+        unsanitized === undefined,
+        `VCR fixture contains unsanitized sensitive data at ${unsanitized}`,
+      );
+      return `${config.fixture.interactions.length} interaction(s) verified sanitized`;
+    }),
+  );
+
+  checks.push(
+    await runCheck('search_events', async () => {
+      const vcr = createVcrFetch(config.fixture);
+      const adapter = config.createAdapter();
+      const events = await withVcrFetch(vcr, () => adapter.searchEvents(searchInput));
+      assert(Array.isArray(events) && events.length > 0, 'searchEvents must return >= 1 event');
+      for (const event of events) {
+        assert(event.eventId.length > 0, 'event.eventId must be non-empty');
+        assert(
+          event.supplierId === config.supplierId,
+          `event.supplierId '${event.supplierId}' !== '${config.supplierId}'`,
+        );
+        assert(event.name.length > 0, 'event.name must be non-empty');
+        assert(
+          ISO_DATE_PATTERN.test(event.occursAt),
+          `event.occursAt '${event.occursAt}' must be an ISO date`,
+        );
+      }
+      return `${events.length} event(s) validated`;
+    }),
+  );
+
+  checks.push(
+    await runCheck('list_ticket_groups', async () => {
+      const vcr = createVcrFetch(config.fixture);
+      const adapter = config.createAdapter();
+      const groups = await withVcrFetch(vcr, () => adapter.listTicketGroups(listingQuery));
+      assert(Array.isArray(groups) && groups.length > 0, 'listTicketGroups must return >= 1 offer');
+      for (const group of groups) {
+        assert(group.ticketGroupId.length > 0, 'ticketGroup.ticketGroupId must be non-empty');
+        assert(group.eventId.length > 0, 'ticketGroup.eventId must be non-empty');
+        assert(group.section.length > 0, 'ticketGroup.section must be non-empty');
+        assert(group.row.length > 0, 'ticketGroup.row must be non-empty');
+        assert(
+          typeof group.availableQuantity === 'number' && group.availableQuantity >= 0,
+          'ticketGroup.availableQuantity must be >= 0',
+        );
+        assert(Array.isArray(group.splits), 'ticketGroup.splits must be an array');
+        assertMoneyAmount(group.wholesalePrice, 'ticketGroup.wholesalePrice');
+        if (group.retailPrice) {
+          assertMoneyAmount(group.retailPrice, 'ticketGroup.retailPrice');
+        }
+      }
+      return `${groups.length} ticket group offer(s) validated`;
+    }),
+  );
+
+  checks.push(
+    await runCheck('guarded_idempotency', async () => {
+      const vcr = createVcrFetch(config.fixture);
+      const adapter = config.createAdapter();
+      const guard = new BaseVerticalGuard(config.supplierId, { liveMode: false });
+
+      let missingKeyError: unknown;
+      try {
+        await withVcrFetch(vcr, () =>
+          guard.runMutation({
+            operation: 'createOrder',
+            idempotencyKey: undefined,
+            request: orderInput,
+            fn: () => adapter.createOrder({ ...orderInput, idempotencyKey: undefined }),
+          }),
+        );
+      } catch (err) {
+        missingKeyError = err;
+      }
+      assert(
+        missingKeyError instanceof MoneyPathError,
+        'missing idempotencyKey must throw MoneyPathError',
+      );
+
+      const first = await withVcrFetch(vcr, () =>
+        guard.runMutation({
+          operation: 'createOrder',
+          idempotencyKey: orderIdempotencyKey,
+          request: orderInput,
+          fn: async () => {
+            const res = await adapter.createOrder({
+              ...orderInput,
+              idempotencyKey: orderIdempotencyKey,
+            });
+            assert(res.supplierId === config.supplierId, 'createOrder supplierId mismatch');
+            assert(res.state.length > 0, 'createOrder state must be non-empty');
+            if (res.totalPrice) assertMoneyAmount(res.totalPrice, 'order.totalPrice');
+            return res.orderId;
+          },
+        }),
+      );
+      const second = await withVcrFetch(vcr, () =>
+        guard.runMutation({
+          operation: 'createOrder',
+          idempotencyKey: orderIdempotencyKey,
+          request: orderInput,
+          fn: async () => {
+            const res = await adapter.createOrder({
+              ...orderInput,
+              idempotencyKey: orderIdempotencyKey,
+            });
+            return res.orderId;
+          },
+        }),
+      );
+      assert(first.length > 0, 'createOrder must return non-empty orderId');
+      assert(first === second, 'idempotent replay must return the same orderId');
+      const mutationCalls = countMutationCalls(vcr, config.mutationUrlPattern);
+      assert(
+        mutationCalls === 1,
+        `expected 1 mutation wire call across replay, observed ${mutationCalls}`,
+      );
+      createdOrderId = first;
+      return `orderId=${first}, mutationWireCalls=1`;
+    }),
+  );
+
+  checks.push(
+    await runCheck('outcome_unknown', async () => {
+      const vcr = createVcrFetch(config.fixture, {
+        override: (method, url) => {
+          if (config.authUrlPattern?.test(url)) return undefined;
+          if (!isSafeReadMethod(method) && config.mutationUrlPattern.test(url)) {
+            return {
+              status: 503,
+              statusText: 'Service Unavailable',
+              body: { error: 'simulated outage' },
+            };
+          }
+          return undefined;
+        },
+      });
+      const adapter = config.createAdapter();
+      const guard = new BaseVerticalGuard(config.supplierId, { liveMode: false });
+      const key = `${orderIdempotencyKey}-503`;
+
+      let firstErr: unknown;
+      let secondErr: unknown;
+      try {
+        await withVcrFetch(vcr, () =>
+          guard.runMutation({
+            operation: 'createOrder',
+            idempotencyKey: key,
+            request: orderInput,
+            fn: async () => {
+              const res = await adapter.createOrder({ ...orderInput, idempotencyKey: key });
+              return res.orderId;
+            },
+          }),
+        );
+      } catch (err) {
+        firstErr = err;
+      }
+      try {
+        await withVcrFetch(vcr, () =>
+          guard.runMutation({
+            operation: 'createOrder',
+            idempotencyKey: key,
+            request: orderInput,
+            fn: async () => {
+              const res = await adapter.createOrder({ ...orderInput, idempotencyKey: key });
+              return res.orderId;
+            },
+          }),
+        );
+      } catch (err) {
+        secondErr = err;
+      }
+      assert(
+        firstErr instanceof OutcomeUnknownError,
+        `createOrder 503 must throw OutcomeUnknownError (got ${String(firstErr)})`,
+      );
+      assert(
+        secondErr instanceof OutcomeUnknownError,
+        'createOrder replay after 503 must throw OutcomeUnknownError',
+      );
+      const calls = countMutationCalls(vcr, config.mutationUrlPattern);
+      assert(calls === 1, `createOrder 503 + replay must make 1 wire call, got ${calls}`);
+      return 'verified createOrder 503 -> OutcomeUnknownError';
+    }),
+  );
+
+  const probeAdapter = config.createAdapter();
+  if (probeAdapter.getOrder) {
+    const targetOrderId = config.orderId ?? config.bookingId ?? createdOrderId ?? 'TCK-ORD-1';
+    checks.push(
+      await runCheck('get_event_order', async () => {
+        const vcr = createVcrFetch(config.fixture);
+        const adapter = config.createAdapter();
+        assert(adapter.getOrder, 'getOrder not implemented');
+        const res = await withVcrFetch(vcr, () => adapter.getOrder!(targetOrderId));
+        assert(res.orderId.length > 0, 'getOrder.orderId must be non-empty');
+        assert(
+          res.supplierId === config.supplierId,
+          `getOrder.supplierId '${res.supplierId}' !== '${config.supplierId}'`,
+        );
+        assert(res.state.length > 0, 'getOrder.state must be non-empty');
+        if (res.totalPrice) assertMoneyAmount(res.totalPrice, 'order.totalPrice');
+        return `orderId=${res.orderId}, state=${res.state}`;
+      }),
+    );
+  } else {
+    checks.push(skippedCheck('get_event_order', 'getOrder not implemented'));
+  }
+
+  checks.push(await runVerticalHealthCheck(config.createAdapter, config.fixture));
+
+  return buildTckReport(config.supplierId, checks);
 }
 
 // ---------------------------------------------------------------------------

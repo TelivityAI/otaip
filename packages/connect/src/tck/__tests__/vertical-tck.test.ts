@@ -6,6 +6,8 @@ import type {
   CarRentalAdapter,
   CruiseAdapter,
   CruiseChannelCapability,
+  EventTicketingAdapter,
+  EventTicketingChannelCapability,
   InsuranceAdapter,
   InsuranceChannelCapability,
   LodgingAdapter,
@@ -30,6 +32,7 @@ import {
   runActivityAdapterTck,
   runCarAdapterTck,
   runCruiseAdapterTck,
+  runEventTicketingAdapterTck,
   runInsuranceAdapterTck,
   runLodgingAdapterTck,
   runPaymentProviderTck,
@@ -911,5 +914,238 @@ describe('vertical TCK runners', () => {
     const capCheck = report.checks.find((c) => c.name === 'capability_manifest');
     expect(capCheck?.passed).toBe(false);
     expect(capCheck?.error).toContain('wrong-rail');
+  });
+
+  it('passes runEventTicketingAdapterTck with getOrder and skips when omitted', async () => {
+    const supplierId = 'mock-ticketing';
+    const capabilities: EventTicketingChannelCapability = {
+      channelId: supplierId,
+      channelKind: 'secondary-exchange',
+      supportedMarkets: ['US'],
+      supportedFunctions: ['search_events', 'list_inventory', 'create_order', 'get_order'],
+      isFinalSale: true,
+      updatedAt: '2026-12-28',
+    };
+    const fixture: VcrFixture = {
+      version: '1',
+      supplierId,
+      sanitized: true,
+      interactions: [
+        {
+          name: 'search_events',
+          request: {
+            method: 'GET',
+            urlIncludes: '/events',
+            headers: { 'X-Token': VCR_REDACTED, 'X-Signature': VCR_REDACTED },
+          },
+          response: { status: 200, body: { events: [{ id: 'evt-1' }] } },
+        },
+        {
+          name: 'list_ticket_groups',
+          request: { method: 'GET', urlIncludes: '/ticket_groups' },
+          response: { status: 200, body: { ticket_groups: [{ id: 'tg-1' }] } },
+        },
+        {
+          name: 'create_order',
+          request: {
+            method: 'POST',
+            urlIncludes: '/orders',
+            body: { buyer: { email: VCR_REDACTED, phone: VCR_REDACTED }, city: 'Chicago' },
+          },
+          response: { status: 200, body: { id: 'ORD-1', state: 'pending' } },
+        },
+        {
+          name: 'get_order',
+          request: { method: 'GET', urlIncludes: '/orders/' },
+          response: { status: 200, body: { id: 'ORD-1', state: 'accepted' } },
+        },
+        {
+          name: 'health',
+          request: { method: 'GET', urlIncludes: '/health' },
+          response: { status: 200, body: { ok: true } },
+        },
+      ],
+    };
+
+    const baseAdapter = (): Omit<EventTicketingAdapter, 'getOrder'> => ({
+      supplierId,
+      supplierName: 'Mock Ticketing',
+      async searchEvents() {
+        await probe('https://mock.example/events', { method: 'GET' });
+        return [
+          {
+            eventId: 'evt-1',
+            supplierId,
+            name: 'Sample Concert',
+            occursAt: '2026-09-20T19:30:00Z',
+            venueName: 'Sample Arena',
+            city: 'Chicago',
+            countryCode: 'US',
+          },
+        ];
+      },
+      async listTicketGroups(query) {
+        await probe(`https://mock.example/ticket_groups?event_id=${query.eventId}`, {
+          method: 'GET',
+        });
+        return [
+          {
+            ticketGroupId: 'tg-1',
+            eventId: query.eventId,
+            type: 'event',
+            section: '101',
+            row: 'A',
+            availableQuantity: 4,
+            splits: [2, 4],
+            wholesalePrice: { amount: '125.00', currency: 'USD' },
+            retailPrice: { amount: '140.00', currency: 'USD' },
+            eticket: true,
+            instantDelivery: true,
+            inHand: true,
+          },
+        ];
+      },
+      async createOrder(req) {
+        await probe('https://mock.example/orders', { method: 'POST' });
+        return {
+          orderId: 'ORD-1',
+          supplierId,
+          state: 'pending',
+          clientReference: req.clientReference,
+          totalPrice: { amount: '250.00', currency: 'USD' },
+        };
+      },
+      healthCheck: healthProbe,
+    });
+
+    const fullReport = await runEventTicketingAdapterTck({
+      supplierId,
+      createAdapter: () => ({
+        ...baseAdapter(),
+        async getOrder(orderId) {
+          await probe(`https://mock.example/orders/${orderId}`, { method: 'GET' });
+          return {
+            orderId,
+            supplierId,
+            state: 'accepted',
+            clientReference: 'TCK-EVT-1',
+            totalPrice: { amount: '250.00', currency: 'USD' },
+          };
+        },
+      }),
+      fixture,
+      capabilities,
+      mutationUrlPattern: /\/orders$/,
+    });
+
+    expect(fullReport.failed).toBe(0);
+    expect(fullReport.skipped).toBe(0);
+    expect(fullReport.allPassed).toBe(true);
+    expect(fullReport.passed).toBe(8);
+
+    const noGetOrderReport = await runEventTicketingAdapterTck({
+      supplierId,
+      createAdapter: baseAdapter,
+      fixture,
+      capabilities: {
+        ...capabilities,
+        supportedFunctions: ['search_events', 'list_inventory', 'create_order'],
+      },
+      mutationUrlPattern: /\/orders$/,
+    });
+    expect(noGetOrderReport.allPassed).toBe(true);
+    expect(noGetOrderReport.passed).toBe(7);
+    expect(noGetOrderReport.skipped).toBe(1);
+    expect(noGetOrderReport.checks.find((c) => c.name === 'get_event_order')?.skipped).toBe(true);
+  });
+
+  it('fails runEventTicketingAdapterTck on unsanitized VCR fixture and bad wholesale price', async () => {
+    const supplierId = 'unsanitized-ticketing';
+    const badFixture: VcrFixture = {
+      version: '1',
+      supplierId,
+      sanitized: true,
+      interactions: [
+        {
+          name: 'search_events',
+          request: {
+            method: 'GET',
+            urlIncludes: '/events',
+            headers: { 'X-Token': 'raw-unredacted-token' },
+          },
+          response: { status: 200, body: { ok: true } },
+        },
+        {
+          name: 'list_ticket_groups',
+          request: { method: 'GET', urlIncludes: '/ticket_groups' },
+          response: { status: 200, body: { ok: true } },
+        },
+        {
+          name: 'create_order',
+          request: { method: 'POST', urlIncludes: '/orders' },
+          response: { status: 200, body: { id: 'ORD-2' } },
+        },
+        {
+          name: 'health',
+          request: { method: 'GET', urlIncludes: '/health' },
+          response: { status: 200, body: { ok: true } },
+        },
+      ],
+    };
+
+    const report = await runEventTicketingAdapterTck({
+      supplierId,
+      createAdapter: () => ({
+        supplierId,
+        supplierName: 'Bad Ticketing',
+        async searchEvents() {
+          await probe('https://mock.example/events', { method: 'GET' });
+          return [
+            {
+              eventId: 'evt-1',
+              supplierId,
+              name: 'Sample',
+              occursAt: '2026-09-20T19:30:00Z',
+            },
+          ];
+        },
+        async listTicketGroups() {
+          await probe('https://mock.example/ticket_groups', { method: 'GET' });
+          return [
+            {
+              ticketGroupId: 'tg-1',
+              eventId: 'evt-1',
+              type: 'event',
+              section: '101',
+              row: 'A',
+              availableQuantity: 2,
+              splits: [2],
+              wholesalePrice: { amount: 125 as unknown as string, currency: 'USD' },
+            },
+          ];
+        },
+        async createOrder(req) {
+          await probe('https://mock.example/orders', { method: 'POST' });
+          return {
+            orderId: 'ORD-2',
+            supplierId,
+            state: 'pending',
+            clientReference: req.clientReference,
+          };
+        },
+        healthCheck: healthProbe,
+      }),
+      fixture: badFixture,
+      mutationUrlPattern: /\/orders$/,
+    });
+
+    expect(report.allPassed).toBe(false);
+    const sanCheck = report.checks.find((c) => c.name === 'vcr_sanitized');
+    expect(sanCheck?.passed).toBe(false);
+    expect(sanCheck?.error).toContain('X-Token');
+
+    const groupsCheck = report.checks.find((c) => c.name === 'list_ticket_groups');
+    expect(groupsCheck?.passed).toBe(false);
+    expect(groupsCheck?.error).toContain('decimal string');
   });
 });
