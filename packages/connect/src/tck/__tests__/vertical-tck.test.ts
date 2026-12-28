@@ -36,6 +36,7 @@ import {
   runRailAdapterTck,
   runTransferAdapterTck,
   sanitizeBody,
+  sanitizeHeaders,
   sanitizeVcrFixture,
   sanitizeXml,
   type VcrFixture,
@@ -199,6 +200,88 @@ describe('hardened VCR PII/PCI and XML redaction', () => {
     expect(() => sanitizeXml('<SOAP><Token><![CDATA[unclosed')).toThrow(
       /Malformed XML.*unclosed/i,
     );
+  });
+
+  it('redacts vertical auth headers case-insensitively and preserves non-sensitive headers', () => {
+    const cleaned = sanitizeHeaders({
+      'X-Token': 'tok-123',
+      'x-signature': 'sig-abc',
+      'Api-Key': 'key-456',
+      'X-API-Key': 'key-789',
+      'X-Holibob-Signature': 'hb-sig',
+      'X-Holibob-Date': '2026-12-28T00:00:00Z',
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    });
+
+    expect(cleaned).toEqual({
+      'X-Token': VCR_REDACTED,
+      'x-signature': VCR_REDACTED,
+      'Api-Key': VCR_REDACTED,
+      'X-API-Key': VCR_REDACTED,
+      'X-Holibob-Signature': VCR_REDACTED,
+      'X-Holibob-Date': VCR_REDACTED,
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    });
+  });
+
+  it('redacts contact PII and API secret keys while preserving non-PII fields', () => {
+    const cleaned = sanitizeBody({
+      holder: {
+        email: 'guest@example.invalid',
+        phone: '+1-555-0100',
+        telephone: '+1-555-0101',
+        telephones: ['+1-555-0102'],
+        address: '123 Main St',
+        street: 'Main St',
+        zip_code: '60601',
+        zipCode: '60602',
+        postal_code: 'SW1A 1AA',
+        postalCode: 'SW1A 2AA',
+        country: 'US',
+        city: 'Chicago',
+      },
+      auth: {
+        api_key: 'k1',
+        apiKey: 'k2',
+        api_secret: 's1',
+        apiSecret: 's2',
+        x_token: 't1',
+        x_signature: 'sig1',
+        signature: 'sig2',
+        status: 'confirmed',
+        price: { amount: '99.00', currency: 'USD' },
+      },
+    });
+
+    expect(cleaned).toEqual({
+      holder: {
+        email: VCR_REDACTED,
+        phone: VCR_REDACTED,
+        telephone: VCR_REDACTED,
+        telephones: VCR_REDACTED,
+        address: VCR_REDACTED,
+        street: VCR_REDACTED,
+        zip_code: VCR_REDACTED,
+        zipCode: VCR_REDACTED,
+        postal_code: VCR_REDACTED,
+        postalCode: VCR_REDACTED,
+        country: 'US',
+        city: 'Chicago',
+      },
+      auth: {
+        api_key: VCR_REDACTED,
+        apiKey: VCR_REDACTED,
+        api_secret: VCR_REDACTED,
+        apiSecret: VCR_REDACTED,
+        x_token: VCR_REDACTED,
+        x_signature: VCR_REDACTED,
+        signature: VCR_REDACTED,
+        status: 'confirmed',
+        price: { amount: '99.00', currency: 'USD' },
+      },
+    });
   });
 });
 
