@@ -61,6 +61,7 @@ export default defineConfig([
                 "./packages/adapters/bokun/tsconfig.json",
                 "./packages/adapters/musement/tsconfig.json",
                 "./packages/adapters/rezdy/tsconfig.json",
+                "./packages/adapters/fareharbor/tsconfig.json",
                 "./packages/persistence-postgres/tsconfig.json",
                 "./packages/persistence-redis/tsconfig.json",
                 "./packages/aidm-xml/tsconfig.json",
