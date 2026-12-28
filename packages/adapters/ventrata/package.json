@@ -1,0 +1,35 @@
+{
+  "name": "@otaip/adapter-ventrata",
+  "version": "0.7.4",
+  "description": "OTAIP activity adapter for the Ventrata OCTO API (OpenAPI 3.0, composed over @otaip/adapter-octo)",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@otaip/adapter-octo": "workspace:*",
+    "@otaip/core": "workspace:*"
+  },
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TelivityAI/otaip.git",
+    "directory": "packages/adapters/ventrata"
+  }
+}

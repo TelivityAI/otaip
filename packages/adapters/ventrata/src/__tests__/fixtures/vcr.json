@@ -1,0 +1,130 @@
+{
+  "version": "1",
+  "supplierId": "ventrata",
+  "sanitized": true,
+  "description": "Sanitized Ventrata OCTO API fixture for TCK verification",
+  "interactions": [
+    {
+      "name": "list_products",
+      "request": { "method": "GET", "urlIncludes": "/products" },
+      "response": {
+        "status": 200,
+        "body": [
+          {
+            "id": "ven-prod-1",
+            "internalName": "London Hop-On Hop-Off Bus",
+            "reference": "LON-HOHO",
+            "title": "London Hop-On Hop-Off Bus",
+            "shortDescription": "Open-top sightseeing bus pass.",
+            "defaultCurrency": "GBP",
+            "availableCurrencies": ["GBP"],
+            "pricingPer": "UNIT",
+            "options": [
+              {
+                "id": "ven-opt-1",
+                "default": true,
+                "internalName": "24-Hour Pass",
+                "reference": "24H",
+                "title": "24-Hour Pass",
+                "availabilityLocalStartTimes": ["10:00", "14:00"],
+                "cancellationCutoff": "24 hours",
+                "cancellationCutoffAmount": 24,
+                "cancellationCutoffUnit": "hour",
+                "requiredContactFields": ["firstName", "lastName"],
+                "restrictions": { "minUnits": 1, "maxUnits": 10 },
+                "units": [
+                  {
+                    "id": "ven-unit-adult",
+                    "internalName": "Adult",
+                    "reference": "ADULT",
+                    "type": "ADULT",
+                    "restrictions": { "minAge": 16, "maxAge": 99, "minQuantity": 1, "maxQuantity": 10 },
+                    "pricingFrom": [
+                      {
+                        "original": 4200,
+                        "retail": 3900,
+                        "currency": "GBP",
+                        "currencyPrecision": 2
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "confirm_booking",
+      "request": { "method": "POST", "urlIncludes": "/confirm" },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "ven-bk-1",
+          "uuid": "00000000-0000-4000-8000-000000000001",
+          "status": "CONFIRMED",
+          "resellerReference": "TCK-ACT-1",
+          "supplierReference": "VEN-REF-1",
+          "unitItems": []
+        }
+      }
+    },
+    {
+      "name": "cancel_booking",
+      "request": { "method": "POST", "urlIncludes": "/cancel" },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "ven-bk-1",
+          "uuid": "00000000-0000-4000-8000-000000000001",
+          "status": "CANCELLED",
+          "resellerReference": "TCK-ACT-1",
+          "supplierReference": "VEN-REF-1",
+          "unitItems": []
+        }
+      }
+    },
+    {
+      "name": "reserve_booking",
+      "request": { "method": "POST", "urlIncludes": "/bookings" },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "ven-bk-1",
+          "uuid": "00000000-0000-4000-8000-000000000001",
+          "status": "ON_HOLD",
+          "resellerReference": "TCK-ACT-1",
+          "supplierReference": "VEN-REF-1",
+          "unitItems": []
+        }
+      }
+    },
+    {
+      "name": "get_booking",
+      "request": { "method": "GET", "urlIncludes": "/bookings/" },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "ven-bk-1",
+          "uuid": "00000000-0000-4000-8000-000000000001",
+          "status": "CONFIRMED",
+          "resellerReference": "TCK-ACT-1",
+          "supplierReference": "VEN-REF-1",
+          "unitItems": []
+        }
+      }
+    },
+    {
+      "name": "supplier_health",
+      "request": { "method": "GET", "urlIncludes": "/supplier" },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "ventrata-supplier",
+          "name": "Ventrata Demo Supplier"
+        }
+      }
+    }
+  ]
+}

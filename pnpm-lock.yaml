@@ -413,6 +413,15 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
 
+  packages/adapters/ventrata:
+    dependencies:
+      '@otaip/adapter-octo':
+        specifier: workspace:*
+        version: link:../octo
+      '@otaip/core':
+        specifier: workspace:*
+        version: link:../../core
+
   packages/adapters/viator:
     dependencies:
       '@otaip/connect':
