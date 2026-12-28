@@ -10,13 +10,17 @@ import { isLiveModeFromEnv, LiveSafetyError, type MoneyPathExecutorConfig } from
 import type { ConnectAdapter } from '../types.js';
 import { BaseAdapter } from '../base-adapter.js';
 import { AccelyaAdapter } from './accelya/index.js';
+import { AirGatewayAdapter } from './airgateway/index.js';
 import { AmadeusAdapter } from './amadeus/index.js';
+import { MystiflyAdapter } from './mystifly/index.js';
 import { NavitaireAdapter } from './navitaire/index.js';
+import { PkfareAdapter } from './pkfare/index.js';
 import { SabreAdapter } from './sabre/index.js';
 import { TravelportAdapter } from './travelport/index.js';
 import { TripProAdapter } from './trippro/index.js';
 import { VerteilAdapter } from './verteil/index.js';
 import { HaipConnectBridge } from './haip/connect-bridge.js';
+import { KyteAdapter } from './kyte/index.js';
 import { guardAdapter, type GuardedConnectAdapter } from '../guarded-adapter.js';
 
 function markGuardedForLive(adapter: ConnectAdapter, liveMode: boolean): void {
@@ -96,6 +100,18 @@ registerSupplier('verteil', (config) => new VerteilAdapter(config));
 
 // Auto-register Accelya (FLX) NDC
 registerSupplier('accelya', (config) => new AccelyaAdapter(config));
+
+// Auto-register AirGateway NDC v1.2
+registerSupplier('airgateway', (config) => new AirGatewayAdapter(config));
+
+// Auto-register Mystifly OnePoint REST v1
+registerSupplier('mystifly', (config) => new MystiflyAdapter(config));
+
+// Auto-register PKFARE Flight Buyer API (Signature V2)
+registerSupplier('pkfare', (config) => new PkfareAdapter(config));
+
+// Auto-register Kyte API v3
+registerSupplier('kyte', (config) => new KyteAdapter(config));
 
 // Auto-register HAIP (self-guarded via HaipAdapter MoneyPathExecutor)
 registerSupplier('haip', (config, options) => {

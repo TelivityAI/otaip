@@ -1,0 +1,280 @@
+{
+  "schemaVersion": "1",
+  "supplierId": "mystifly",
+  "recordedAt": "2026-12-27T00:00:00Z",
+  "sanitized": true,
+  "interactions": [
+    {
+      "name": "create-session",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/api/CreateSession"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "Success": true,
+          "Data": {
+            "SessionId": "[REDACTED]",
+            "SessionStatus": true,
+            "Target": "Test"
+          }
+        }
+      }
+    },
+    {
+      "name": "search-flight",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/api/v2/Search/Flight"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "Success": true,
+          "Data": {
+            "Success": true,
+            "TraceId": "mf-trace-1",
+            "Target": "Test",
+            "PricedItineraries": [
+              {
+                "ValidatingAirlineCode": "EK",
+                "DirectionInd": "OneWay",
+                "TicketType": "eTicket",
+                "HoldAllowed": "true",
+                "AirItineraryPricingInfo": {
+                  "FareSourceCode": "MF-FSC-1001",
+                  "FareType": "Public",
+                  "IsRefundable": "Yes",
+                  "ItinTotalFare": {
+                    "BaseFare": { "Amount": "480.00", "CurrencyCode": "USD", "DecimalPlaces": 2 },
+                    "TotalTax": { "Amount": "112.50", "CurrencyCode": "USD", "DecimalPlaces": 2 },
+                    "TotalFare": { "Amount": "592.50", "CurrencyCode": "USD", "DecimalPlaces": 2 }
+                  },
+                  "PTC_FareBreakdowns": [
+                    {
+                      "PassengerTypeQuantity": { "Code": "ADT", "Quantity": 1 },
+                      "PassengerFare": {
+                        "BaseFare": { "Amount": "480.00", "CurrencyCode": "USD", "DecimalPlaces": 2 },
+                        "Taxes": [{ "TaxCode": "YQ", "Amount": "112.50", "CurrencyCode": "USD" }],
+                        "TotalFare": { "Amount": "592.50", "CurrencyCode": "USD", "DecimalPlaces": 2 }
+                      },
+                      "BaggageInfo": ["30K"],
+                      "PenaltiesInfo": [
+                        { "PenaltyType": "Refund", "Allowed": true, "Amount": "75.00", "CurrencyCode": "USD" }
+                      ]
+                    }
+                  ]
+                },
+                "OriginDestinationOptions": [
+                  {
+                    "FlightSegments": [
+                      {
+                        "DepartureAirportLocationCode": "JFK",
+                        "ArrivalAirportLocationCode": "DXB",
+                        "DepartureDateTime": "2026-09-15T23:00:00",
+                        "ArrivalDateTime": "2026-09-16T19:45:00",
+                        "FlightNumber": "202",
+                        "MarketingAirlineCode": "EK",
+                        "OperatingAirline": { "Code": "EK", "Equipment": "388", "FlightNumber": "202" },
+                        "JourneyDuration": 765,
+                        "CabinClassCode": "Y",
+                        "CabinClassText": "Economy",
+                        "ResBookDesigCode": "Q",
+                        "StopQuantity": 0,
+                        "FareBasisCodes": ["QEEOSUS1"]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "revalidate-flight",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/api/v1/Revalidate/Flight"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "Success": true,
+          "Data": {
+            "Success": true,
+            "IsValid": true,
+            "Target": "Test",
+            "PricedItineraries": [
+              {
+                "ValidatingAirlineCode": "EK",
+                "AirItineraryPricingInfo": {
+                  "FareSourceCode": "MF-FSC-1001",
+                  "FareType": "Public",
+                  "IsRefundable": "Yes",
+                  "ItinTotalFare": {
+                    "BaseFare": { "Amount": "480.00", "CurrencyCode": "USD", "DecimalPlaces": 2 },
+                    "TotalTax": { "Amount": "112.50", "CurrencyCode": "USD", "DecimalPlaces": 2 },
+                    "TotalFare": { "Amount": "592.50", "CurrencyCode": "USD", "DecimalPlaces": 2 }
+                  },
+                  "PTC_FareBreakdowns": [
+                    {
+                      "PassengerTypeQuantity": { "Code": "ADT", "Quantity": 1 },
+                      "PassengerFare": {
+                        "BaseFare": { "Amount": "480.00", "CurrencyCode": "USD", "DecimalPlaces": 2 },
+                        "Taxes": [{ "TaxCode": "YQ", "Amount": "112.50", "CurrencyCode": "USD" }],
+                        "TotalFare": { "Amount": "592.50", "CurrencyCode": "USD", "DecimalPlaces": 2 }
+                      },
+                      "PenaltiesInfo": [
+                        { "PenaltyType": "Refund", "Allowed": true, "Amount": "75.00", "CurrencyCode": "USD" },
+                        { "PenaltyType": "Exchange", "Allowed": true, "Amount": "50.00", "CurrencyCode": "USD" }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "book-flight",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/api/v1/Book/Flight"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "Success": true,
+          "Data": {
+            "Success": true,
+            "UniqueID": "MF123456",
+            "Status": "CONFIRMED",
+            "TktTimeLimit": "2026-09-10T23:59:00",
+            "IsPriceChange": "false",
+            "IsScheduleChange": "false",
+            "Target": "Test"
+          }
+        }
+      }
+    },
+    {
+      "name": "trip-details",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/api/TripDetails/"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "Success": true,
+          "Data": {
+            "Success": true,
+            "Provider": "EK",
+            "TravelItinerary": {
+              "UniqueID": "MF123456",
+              "BookingStatus": "Confirmed",
+              "TicketStatus": "Pending",
+              "Origin": "JFK",
+              "Destination": "DXB",
+              "ItineraryInfo": {
+                "ReservationItems": [
+                  {
+                    "ItemRPH": 1,
+                    "AirlinePNR": "EK9Z8X",
+                    "MarketingAirlineCode": "EK",
+                    "OperatingAirlineCode": "EK",
+                    "FlightNumber": "202",
+                    "DepartureAirportLocationCode": "JFK",
+                    "ArrivalAirportLocationCode": "DXB",
+                    "DepartureDateTime": "2026-09-15T23:00:00",
+                    "ArrivalDateTime": "2026-09-16T19:45:00",
+                    "CabinClassText": "Economy",
+                    "ResBookDesigCode": "Q",
+                    "AirEquipmentType": "388",
+                    "StopQuantity": 0
+                  }
+                ],
+                "CustomerInfos": [
+                  {
+                    "Customer": {
+                      "PassengerType": "ADT",
+                      "Gender": "M",
+                      "DateOfBirth": "1990-01-15T00:00:00",
+                      "PaxName": {
+                        "PassengerTitle": "MR",
+                        "PassengerFirstName": "Alex",
+                        "PassengerLastName": "Tester"
+                      }
+                    },
+                    "ETickets": [
+                      { "ItemRPH": 1, "TicketStatus": "Ticketed", "eTicketNumber": "176-1234567890" }
+                    ]
+                  }
+                ],
+                "TripDetailsPTC_FareBreakdowns": [
+                  {
+                    "PassengerTypeQuantity": { "Code": "ADT", "Quantity": 1 },
+                    "TripDetailsPassengerFare": {
+                      "EquiFare": { "Amount": "480.00", "CurrencyCode": "USD" },
+                      "Tax": { "Amount": "112.50", "CurrencyCode": "USD" },
+                      "TotalFare": { "Amount": "592.50", "CurrencyCode": "USD" }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "order-ticket",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/api/v1/OrderTicket"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "Success": true,
+          "Data": {
+            "Success": true,
+            "UniqueID": "MF123456",
+            "Message": "Ticket order submitted",
+            "Target": "Test"
+          }
+        }
+      }
+    },
+    {
+      "name": "booking-cancel",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/api/v1/Booking/Cancel"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "Success": true,
+          "Data": {
+            "Success": true,
+            "UniqueID": "MF123456",
+            "Target": "Test"
+          }
+        }
+      }
+    }
+  ]
+}

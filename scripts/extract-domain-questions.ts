@@ -106,7 +106,8 @@ function classify(relPath: string, rawQuestion: string): { category: DomainCateg
     relPath.includes('aidm-xml') ||
     relPath.includes('suppliers/verteil') ||
     relPath.includes('suppliers/accelya') ||
-    /\b(ndc|one order|aidm|ordercreate|orderchange|ordercancel|orderview|orderreshop|duffel|verteil|accelya|flx)\b/.test(
+    relPath.includes('suppliers/airgateway') ||
+    /\b(ndc|one order|aidm|ordercreate|orderchange|ordercancel|orderview|orderreshop|duffel|verteil|accelya|flx|airgateway)\b/.test(
       haystack,
     )
   ) {
