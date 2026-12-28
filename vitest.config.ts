@@ -33,6 +33,7 @@ export default defineConfig({
       '@otaip/adapter-tiqets': resolve(__dirname, 'packages/adapters/tiqets/src/index.ts'),
       '@otaip/adapter-bokun': resolve(__dirname, 'packages/adapters/bokun/src/index.ts'),
       '@otaip/adapter-musement': resolve(__dirname, 'packages/adapters/musement/src/index.ts'),
+      '@otaip/adapter-rezdy': resolve(__dirname, 'packages/adapters/rezdy/src/index.ts'),
       '@otaip/persistence-postgres': resolve(__dirname, 'packages/persistence-postgres/src/index.ts'),
       '@otaip/persistence-redis': resolve(__dirname, 'packages/persistence-redis/src/index.ts'),
       '@otaip/aidm-xml': resolve(__dirname, 'packages/aidm-xml/src/index.ts'),
