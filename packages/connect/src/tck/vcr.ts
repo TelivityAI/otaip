@@ -21,14 +21,17 @@ const SENSITIVE_HEADER_NAMES = new Set([
   'set-cookie',
   'x-api-key',
   'api-key',
+  'x-token',
   'x-signature',
+  'x-holibob-signature',
+  'x-holibob-date',
   'x-auth-token',
   'ocp-apim-subscription-key',
   'subscription-key',
 ]);
 
 const SENSITIVE_NAME_PATTERN =
-  'client_?secret|password|access_?token|refresh_?token|api_?key|subscription_?key|binary_?security_?token|security_?token|session_?token|auth_?token|bearer_?token|private_?key|signing_?key|shared_?secret|secret|token|x_?signature|signature|pan|card_?number|card_?security_?code|cvv2?|cvc2?|security_?code|track_?1|track_?2|passport_?number|document_?number|dob|date_?of_?birth|birth_?date|expiry_?date|expiration_?date|ssn|account_?number|routing_?number|iban';
+  'client_?secret|password|access_?token|refresh_?token|api_?key|api_?secret|subscription_?key|binary_?security_?token|security_?token|session_?token|auth_?token|bearer_?token|private_?key|signing_?key|shared_?secret|secret|token|x_?token|x_?signature|signature|email|phone|telephones?|address|street|zip_?code|postal_?code|pan|card_?number|card_?security_?code|cvv2?|cvc2?|security_?code|track_?1|track_?2|passport_?number|document_?number|dob|date_?of_?birth|birth_?date|expiry_?date|expiration_?date|ssn|account_?number|routing_?number|iban';
 
 const SENSITIVE_BODY_KEY = new RegExp(`^(?:${SENSITIVE_NAME_PATTERN})$`, 'i');
 

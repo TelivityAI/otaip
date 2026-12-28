@@ -21,6 +21,11 @@ jobs:
       - name: Guard against internal references
         run: bash scripts/check-no-internal-refs.sh
 
+      # Fail fast if credentials, tokens, private keys, or non-placeholder
+      # auth headers leak into tracked files.
+      - name: Guard against committed secrets
+        run: bash scripts/check-no-secrets.sh
+
       - uses: pnpm/action-setup@v4
 
       - uses: actions/setup-node@v4

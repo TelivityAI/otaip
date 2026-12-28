@@ -17,6 +17,10 @@ import type {
   CruiseBookRequest,
   CruiseChannelCapability,
   CruiseSearchRequest,
+  EventOrderRequest,
+  EventSearchRequest,
+  EventTicketingAdapter,
+  EventTicketingChannelCapability,
   InsuranceAdapter,
   InsuranceChannelCapability,
   InsurancePurchaseRequest,
@@ -34,6 +38,7 @@ import type {
   RailBookRequest,
   RailChannelCapability,
   RailSearchRequest,
+  TicketListingQuery,
   TransferAdapter,
   TransferBookRequest,
   TransfersChannelCapability,
@@ -108,6 +113,10 @@ export type TckCheckName =
   | 'search_activities'
   | 'search_sailings'
   | 'quote_insurance'
+  | 'search_events'
+  | 'list_ticket_groups'
+  | 'get_event_order'
+  | 'vcr_sanitized'
   | 'vertical_cancel'
   | 'pci_token_only'
   | 'payment_lifecycle'
@@ -223,6 +232,16 @@ export interface InsuranceAdapterTckConfig extends VerticalTckBaseConfig {
   readonly capabilities?: InsuranceChannelCapability;
   readonly quoteInput?: InsuranceQuoteRequest;
   readonly purchaseInput?: InsurancePurchaseRequest;
+}
+
+export interface EventTicketingAdapterTckConfig extends VerticalTckBaseConfig {
+  readonly createAdapter: () => EventTicketingAdapter;
+  readonly capabilities?: EventTicketingChannelCapability;
+  readonly searchInput?: EventSearchRequest;
+  readonly listingQuery?: TicketListingQuery;
+  readonly orderInput?: EventOrderRequest;
+  /** Optional order ID passed to `getOrder` when implemented (defaults to `bookingId` or order response ID). */
+  readonly orderId?: string;
 }
 
 export interface PaymentWebhookTckFixture {

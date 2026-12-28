@@ -172,6 +172,25 @@ export interface InsuranceChannelCapability {
   readonly updatedAt: string;
 }
 
+export type EventTicketingChannelKind = 'secondary-exchange' | 'primary-ticketing' | 'aggregator';
+
+export type EventTicketingChannelFunction =
+  | 'search_events'
+  | 'list_inventory'
+  | 'create_order'
+  | 'get_order';
+
+export interface EventTicketingChannelCapability {
+  readonly channelId: string;
+  readonly channelKind: EventTicketingChannelKind;
+  readonly supportedMarkets: readonly string[];
+  readonly supportedFunctions: readonly EventTicketingChannelFunction[];
+  /** True when orders cannot be cancelled or refunded once accepted by the seller. */
+  readonly isFinalSale: boolean;
+  readonly testEnvDailyRequestLimit?: number;
+  readonly updatedAt: string;
+}
+
 export type VerticalChannelCapability =
   | LodgingChannelCapability
   | ActivitiesChannelCapability
@@ -179,7 +198,8 @@ export type VerticalChannelCapability =
   | CarChannelCapability
   | RailChannelCapability
   | CruiseChannelCapability
-  | InsuranceChannelCapability;
+  | InsuranceChannelCapability
+  | EventTicketingChannelCapability;
 
 // ---------------------------------------------------------------------------
 // Lodging (HotelSourceAdapter compat + LodgingAdapter lifecycle)
@@ -350,6 +370,10 @@ export interface ActivityCancellationPenalty {
 export interface ActivityModality {
   code: string;
   name: string;
+  /** Supplier-issued rate identifier required by booking APIs when distinct from `code`. */
+  rateKey?: string;
+  /** Supplier-issued slot/availability identifier for stateful booking flows. */
+  availabilityId?: string;
   price: MoneyAmount;
   childPrice?: MoneyAmount;
   boxOfficePrice?: MoneyAmount;
@@ -372,10 +396,16 @@ export interface ActivityOffer {
 export interface ActivityBookRequest {
   activityCode: string;
   modalityCode: string;
+  rateKey?: string;
+  availabilityId?: string;
   /** ISO date of the chosen activity slot. */
   date: string;
+  /** Optional ISO end date for multi-day activities. */
+  dateTo?: string;
+  language?: string;
   paxes: Array<{ age: number }>;
   holder: { name: string; surname: string };
+  answers?: ReadonlyArray<{ questionCode: string; answer: string }>;
   clientReference: string;
   idempotencyKey?: string;
   signal?: AbortSignal;
@@ -401,7 +431,12 @@ export interface ActivityAdapter {
   readonly supplierId: string;
   readonly supplierName: string;
   searchActivities(request: ActivitySearchRequest): Promise<ActivityOffer[]>;
+  preconfirmActivity?(request: ActivityBookRequest): Promise<ActivityBookResponse>;
   bookActivity(request: ActivityBookRequest): Promise<ActivityBookResponse>;
+  reconfirmActivity?(
+    bookingReference: string,
+    options?: { language?: string; idempotencyKey?: string; signal?: AbortSignal },
+  ): Promise<ActivityBookResponse>;
   getActivityBooking?(bookingReference: string): Promise<ActivityBookResponse>;
   /**
    * Cancel an activity booking. Legacy adapters whose second argument is a
@@ -419,7 +454,7 @@ export interface ActivityAdapter {
 // Transfers
 // ---------------------------------------------------------------------------
 
-export type TransferLocationType = 'IATA' | 'ATLAS' | 'GPS' | (string & {});
+export type TransferLocationType = 'IATA' | 'ATLAS' | 'GPS' | 'PORT' | 'STATION' | (string & {});
 
 export interface TransferLocation {
   type: TransferLocationType;
@@ -433,6 +468,8 @@ export interface TransferSearchRequest {
   outboundTime: string;
   adults: number;
   children?: number;
+  infants?: number;
+  language?: string;
   signal?: AbortSignal;
 }
 
@@ -461,8 +498,15 @@ export interface TransferOffer {
 
 export interface TransferBookRequest {
   transferCode: string;
-  holder: { name: string; surname: string };
+  language?: string;
+  holder: { name: string; surname: string; email?: string; phone?: string };
   passengers: Array<{ type: 'ADULT' | 'CHILD'; name: string; surname: string }>;
+  transferDetails?: ReadonlyArray<{
+    type: 'FLIGHT' | 'CRUISE' | 'TRAIN' | (string & {});
+    direction: 'ARRIVAL' | 'DEPARTURE' | (string & {});
+    code: string;
+    companyName?: string;
+  }>;
   clientReference: string;
   idempotencyKey?: string;
   signal?: AbortSignal;
@@ -926,5 +970,110 @@ export interface InsuranceAdapter {
   purchasePolicy(request: InsurancePurchaseRequest): Promise<InsurancePolicyResponse>;
   getPolicyStatus?(policyId: string): Promise<InsurancePolicyResponse>;
   cancelPolicy?(policyId: string, idempotencyKey?: string): Promise<InsuranceCancelResponse>;
+  healthCheck(): Promise<VerticalHealthStatus>;
+}
+
+// ---------------------------------------------------------------------------
+// Event Ticketing (minimal lifecycle-only contract)
+// ---------------------------------------------------------------------------
+
+export interface EventSearchRequest {
+  readonly query?: string;
+  readonly city?: string;
+  readonly countryCode?: string;
+  readonly dateFrom?: string;
+  readonly dateTo?: string;
+  readonly category?: string;
+  readonly limit?: number;
+  readonly signal?: AbortSignal;
+}
+
+export interface EventSummary {
+  readonly eventId: string;
+  readonly supplierId: string;
+  readonly name: string;
+  readonly occursAt: string;
+  readonly venueName?: string;
+  readonly city?: string;
+  readonly countryCode?: string;
+  readonly category?: string;
+  readonly coordinates?: GeoCoordinates;
+  readonly availableCount?: number;
+}
+
+export interface TicketListingQuery {
+  readonly eventId: string;
+  readonly quantity?: number;
+  readonly section?: string;
+  readonly type?: 'event' | 'parking' | (string & {});
+  readonly instantDeliveryOnly?: boolean;
+  readonly signal?: AbortSignal;
+}
+
+export interface TicketGroupOffer {
+  readonly ticketGroupId: string;
+  readonly eventId: string;
+  readonly type: 'event' | 'parking' | (string & {});
+  readonly section: string;
+  readonly row: string;
+  readonly availableQuantity: number;
+  readonly splits: readonly number[];
+  readonly wholesalePrice: MoneyAmount;
+  readonly retailPrice?: MoneyAmount;
+  readonly deliveryFormat?: string;
+  readonly eticket?: boolean;
+  readonly instantDelivery?: boolean;
+  readonly inHand?: boolean;
+  readonly publicNotes?: string;
+  readonly wheelchair?: boolean;
+}
+
+export interface EventOrderItemRequest {
+  readonly ticketGroupId: string;
+  readonly quantity: number;
+  readonly price: MoneyAmount;
+  readonly deliveryFormat?: string;
+}
+
+export interface EventOrderRequest {
+  readonly items: readonly EventOrderItemRequest[];
+  readonly clientReference: string;
+  readonly buyer?: {
+    readonly firstName?: string;
+    readonly lastName?: string;
+    readonly email?: string;
+    readonly phone?: string;
+  };
+  readonly idempotencyKey?: string;
+  readonly signal?: AbortSignal;
+}
+
+export type EventOrderState =
+  | 'pending'
+  | 'accepted'
+  | 'completed'
+  | 'rejected'
+  | 'pending_substitution'
+  | (string & {});
+
+export interface EventOrderResponse {
+  readonly orderId: string;
+  readonly supplierId: string;
+  readonly state: EventOrderState;
+  readonly clientReference: string;
+  readonly totalPrice?: MoneyAmount;
+  readonly deliveryFormat?: string;
+  readonly createdAt?: string;
+}
+
+// TODO: DOMAIN_QUESTION: [Other] Confirm secondary-market event ticketing policy rules before implementing commercial logic: all-in fee and markup disclosure requirements by jurisdiction, substitution acceptance/rejection rules for pending_substitution orders, and tax/shipping calculation responsibility.
+
+export interface EventTicketingAdapter {
+  readonly supplierId: string;
+  readonly supplierName: string;
+  searchEvents(request: EventSearchRequest): Promise<EventSummary[]>;
+  listTicketGroups(query: TicketListingQuery): Promise<TicketGroupOffer[]>;
+  createOrder(request: EventOrderRequest): Promise<EventOrderResponse>;
+  getOrder?(orderId: string): Promise<EventOrderResponse>;
   healthCheck(): Promise<VerticalHealthStatus>;
 }
