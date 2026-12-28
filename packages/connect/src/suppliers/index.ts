@@ -12,6 +12,7 @@ import { BaseAdapter } from '../base-adapter.js';
 import { AccelyaAdapter } from './accelya/index.js';
 import { AirGatewayAdapter } from './airgateway/index.js';
 import { AmadeusAdapter } from './amadeus/index.js';
+import { MystiflyAdapter } from './mystifly/index.js';
 import { NavitaireAdapter } from './navitaire/index.js';
 import { SabreAdapter } from './sabre/index.js';
 import { TravelportAdapter } from './travelport/index.js';
@@ -100,6 +101,9 @@ registerSupplier('accelya', (config) => new AccelyaAdapter(config));
 
 // Auto-register AirGateway NDC v1.2
 registerSupplier('airgateway', (config) => new AirGatewayAdapter(config));
+
+// Auto-register Mystifly OnePoint REST v1
+registerSupplier('mystifly', (config) => new MystiflyAdapter(config));
 
 // Auto-register HAIP (self-guarded via HaipAdapter MoneyPathExecutor)
 registerSupplier('haip', (config, options) => {
