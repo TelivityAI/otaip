@@ -1,0 +1,283 @@
+{
+  "version": "1",
+  "supplierId": "octo",
+  "sanitized": true,
+  "description": "Sanitized OCTO Open Standard API v1.0 (OpenAPI 3.1.0) fixture for TCK verification",
+  "interactions": [
+    {
+      "name": "list_products",
+      "request": { "method": "GET", "urlIncludes": "/products" },
+      "response": {
+        "status": 200,
+        "body": [
+          {
+            "id": "prod-par-1",
+            "internalName": "Paris Seine Cruise",
+            "title": "Paris Seine River Cruise",
+            "description": "One-hour sightseeing cruise along the Seine.",
+            "duration": "PT1H",
+            "latitude": 48.8584,
+            "longitude": 2.2945,
+            "coverImageUrl": "https://cdn.example.com/seine.jpg",
+            "reference": "PAR-SEINE-1",
+            "locale": "en",
+            "timeZone": "Europe/Paris",
+            "allowFreesale": false,
+            "instantConfirmation": true,
+            "instantDelivery": true,
+            "availabilityRequired": true,
+            "availabilityType": "START_TIME",
+            "deliveryFormats": ["PDF_URL", "QRCODE"],
+            "deliveryMethods": ["VOUCHER"],
+            "redemptionMethod": "DIGITAL",
+            "options": [
+              {
+                "id": "opt-std",
+                "default": true,
+                "internalName": "Standard Admission",
+                "reference": "STD",
+                "availabilityLocalStartTimes": ["10:00", "14:00"],
+                "cancellationCutoff": "24 hours",
+                "cancellationCutoffAmount": 24,
+                "cancellationCutoffUnit": "hour",
+                "requiredContactFields": ["firstName", "lastName"],
+                "restrictions": { "minUnits": 1, "maxUnits": 10 },
+                "units": [
+                  {
+                    "id": "adult",
+                    "internalName": "Adult",
+                    "reference": "adult",
+                    "type": "ADULT",
+                    "restrictions": {
+                      "minAge": 18,
+                      "maxAge": 99,
+                      "idRequired": false,
+                      "minQuantity": null,
+                      "maxQuantity": 10,
+                      "paxCount": 1,
+                      "accompaniedBy": []
+                    },
+                    "pricingFrom": [
+                      {
+                        "original": 4500,
+                        "retail": 4500,
+                        "net": 3600,
+                        "currency": "EUR",
+                        "currencyPrecision": 2
+                      }
+                    ]
+                  },
+                  {
+                    "id": "child",
+                    "internalName": "Child",
+                    "reference": "child",
+                    "type": "CHILD",
+                    "restrictions": {
+                      "minAge": 4,
+                      "maxAge": 17,
+                      "idRequired": false,
+                      "minQuantity": null,
+                      "maxQuantity": 10,
+                      "paxCount": 1,
+                      "accompaniedBy": ["adult"]
+                    },
+                    "pricingFrom": [
+                      {
+                        "original": 2500,
+                        "retail": 2500,
+                        "net": 2000,
+                        "currency": "EUR",
+                        "currencyPrecision": 2
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "availability",
+      "request": { "method": "POST", "urlIncludes": "/availability" },
+      "response": {
+        "status": 200,
+        "body": [
+          {
+            "id": "2026-09-15T10:00:00+02:00",
+            "localDateTimeStart": "2026-09-15T10:00:00+02:00",
+            "localDateTimeEnd": "2026-09-15T11:00:00+02:00",
+            "allDay": false,
+            "available": true,
+            "status": "AVAILABLE",
+            "vacancies": 18,
+            "capacity": 40,
+            "maxUnits": 10,
+            "utcCutoffAt": "2026-09-14T08:00:00Z",
+            "openingHours": [],
+            "unitPricing": [
+              { "unitId": "adult", "original": 4900, "retail": 4900, "net": 3920, "currency": "EUR", "currencyPrecision": 2 },
+              { "unitId": "child", "original": 2700, "retail": 2700, "net": 2160, "currency": "EUR", "currencyPrecision": 2 }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "confirm_booking",
+      "request": { "method": "POST", "urlIncludes": "/confirm" },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "octo-bk-1",
+          "uuid": "11111111-2222-5333-a444-555555555555",
+          "testMode": true,
+          "resellerReference": "TCK-ACT-1",
+          "supplierReference": "SUP-1001",
+          "status": "CONFIRMED",
+          "utcCreatedAt": "2026-09-01T10:00:00Z",
+          "utcUpdatedAt": "2026-09-01T10:00:05Z",
+          "utcExpiresAt": null,
+          "utcRedeemedAt": null,
+          "utcConfirmedAt": "2026-09-01T10:00:05Z",
+          "productId": "prod-par-1",
+          "optionId": "opt-std",
+          "cancellable": true,
+          "cancellation": null,
+          "freesale": false,
+          "availabilityId": "2026-09-15T10:00:00+02:00",
+          "contact": { "firstName": "Alex", "lastName": "Tester" },
+          "notes": null,
+          "deliveryMethods": ["VOUCHER"],
+          "voucher": {
+            "redemptionMethod": "DIGITAL",
+            "utcRedeemedAt": null,
+            "deliveryOptions": [
+              {
+                "deliveryFormat": "PDF_URL",
+                "deliveryValue": "https://cdn.example.com/vouchers/octo-bk-1.pdf"
+              }
+            ]
+          },
+          "unitItems": []
+        }
+      }
+    },
+    {
+      "name": "cancel_booking",
+      "request": { "method": "POST", "urlIncludes": "/cancel" },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "octo-bk-1",
+          "uuid": "11111111-2222-5333-a444-555555555555",
+          "testMode": true,
+          "resellerReference": "TCK-ACT-1",
+          "supplierReference": "SUP-1001",
+          "status": "CANCELLED",
+          "utcCreatedAt": "2026-09-01T10:00:00Z",
+          "utcUpdatedAt": "2026-09-01T11:00:00Z",
+          "utcExpiresAt": null,
+          "utcRedeemedAt": null,
+          "utcConfirmedAt": "2026-09-01T10:00:05Z",
+          "productId": "prod-par-1",
+          "optionId": "opt-std",
+          "cancellable": false,
+          "cancellation": { "reason": "Customer requested cancellation", "utcCancelledAt": "2026-09-01T11:00:00Z" },
+          "freesale": false,
+          "availabilityId": "2026-09-15T10:00:00+02:00",
+          "contact": { "firstName": "Alex", "lastName": "Tester" },
+          "notes": null,
+          "deliveryMethods": ["VOUCHER"],
+          "voucher": null,
+          "unitItems": []
+        }
+      }
+    },
+    {
+      "name": "reserve_booking",
+      "request": { "method": "POST", "urlIncludes": "/bookings" },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "octo-bk-1",
+          "uuid": "11111111-2222-5333-a444-555555555555",
+          "testMode": true,
+          "resellerReference": "TCK-ACT-1",
+          "supplierReference": "SUP-1001",
+          "status": "ON_HOLD",
+          "utcCreatedAt": "2026-09-01T10:00:00Z",
+          "utcUpdatedAt": "2026-09-01T10:00:00Z",
+          "utcExpiresAt": "2026-09-01T10:30:00Z",
+          "utcRedeemedAt": null,
+          "utcConfirmedAt": null,
+          "productId": "prod-par-1",
+          "optionId": "opt-std",
+          "cancellable": true,
+          "cancellation": null,
+          "freesale": false,
+          "availabilityId": "2026-09-15T10:00:00+02:00",
+          "contact": {},
+          "notes": null,
+          "deliveryMethods": ["VOUCHER"],
+          "voucher": null,
+          "unitItems": []
+        }
+      }
+    },
+    {
+      "name": "get_booking",
+      "request": { "method": "GET", "urlIncludes": "/bookings/" },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "octo-bk-1",
+          "uuid": "11111111-2222-5333-a444-555555555555",
+          "testMode": true,
+          "resellerReference": "TCK-ACT-1",
+          "supplierReference": "SUP-1001",
+          "status": "CONFIRMED",
+          "utcCreatedAt": "2026-09-01T10:00:00Z",
+          "utcUpdatedAt": "2026-09-01T10:00:05Z",
+          "utcExpiresAt": null,
+          "utcRedeemedAt": null,
+          "utcConfirmedAt": "2026-09-01T10:00:05Z",
+          "productId": "prod-par-1",
+          "optionId": "opt-std",
+          "cancellable": true,
+          "cancellation": null,
+          "freesale": false,
+          "availabilityId": "2026-09-15T10:00:00+02:00",
+          "contact": { "firstName": "Alex", "lastName": "Tester" },
+          "notes": null,
+          "deliveryMethods": ["VOUCHER"],
+          "voucher": {
+            "redemptionMethod": "DIGITAL",
+            "utcRedeemedAt": null,
+            "deliveryOptions": [
+              {
+                "deliveryFormat": "PDF_URL",
+                "deliveryValue": "https://cdn.example.com/vouchers/octo-bk-1.pdf"
+              }
+            ]
+          },
+          "unitItems": []
+        }
+      }
+    },
+    {
+      "name": "get_supplier_health",
+      "request": { "method": "GET", "urlIncludes": "/supplier" },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "sup-1",
+          "name": "Demo OCTO Supplier",
+          "endpoint": "https://octo.example.com/octo",
+          "contact": { "website": null, "email": "ops@example.com", "telephone": null, "address": null }
+        }
+      }
+    }
+  ]
+}

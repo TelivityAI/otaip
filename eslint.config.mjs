@@ -54,6 +54,7 @@ export default defineConfig([
                 "./packages/adapters/cloudbeds/tsconfig.json",
                 "./packages/adapters/nuitee-liteapi/tsconfig.json",
                 "./packages/adapters/channex/tsconfig.json",
+                "./packages/adapters/octo/tsconfig.json",
                 "./packages/persistence-postgres/tsconfig.json",
                 "./packages/persistence-redis/tsconfig.json",
                 "./packages/aidm-xml/tsconfig.json",
