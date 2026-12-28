@@ -35,6 +35,8 @@ jobs:
         run: pnpm audit --audit-level=high
 
       - name: Lint
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
         run: pnpm run lint
 
       # Build before typecheck so cross-package `@otaip/*` imports can
