@@ -1,0 +1,272 @@
+{
+  "schemaVersion": "1",
+  "supplierId": "kyte",
+  "recordedAt": "2026-12-27T00:00:00Z",
+  "sanitized": true,
+  "interactions": [
+    {
+      "name": "flights-shop",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/api/v3/flights/shop",
+        "urlPattern": "/api/v3/flights/shop(\\?|$)"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "legs": {
+            "LEG-1": {
+              "id": "LEG-1",
+              "departureAirport": "LGW",
+              "arrivalAirport": "BCN",
+              "flightSolutions": ["SOL-1"]
+            }
+          },
+          "flightSolutions": {
+            "SOL-1": {
+              "id": "SOL-1",
+              "journeyLegId": "LEG-1",
+              "totalDuration": 130,
+              "segments": [
+                {
+                  "id": "SEG-1",
+                  "marketingCarrier": { "code": "U2", "name": "easyJet" },
+                  "flightNumber": "8571",
+                  "duration": 130,
+                  "aircraft": { "code": "320", "name": "Airbus A320" },
+                  "departure": {
+                    "airport": { "code": "LGW", "name": "London Gatwick" },
+                    "terminal": "N",
+                    "date": "2026-09-15",
+                    "time": "08:15"
+                  },
+                  "arrival": {
+                    "airport": { "code": "BCN", "name": "Barcelona" },
+                    "terminal": "2C",
+                    "date": "2026-09-15",
+                    "time": "11:25"
+                  },
+                  "status": "ok"
+                }
+              ]
+            }
+          },
+          "offers": {
+            "KYTE-OFF-1": {
+              "id": "KYTE-OFF-1",
+              "flightSolutions": ["SOL-1"],
+              "owner": "U2",
+              "expiration": "2026-09-10T12:00:00Z",
+              "totalPrice": 8950,
+              "currency": { "code": "GBP", "decimals": 2 },
+              "passengers": [
+                {
+                  "id": "1",
+                  "type": "adult",
+                  "price": 8950,
+                  "priceBreakdown": [
+                    { "code": "BASE", "type": "base", "amount": 6500 },
+                    { "code": "APD", "type": "tax", "amount": 2450 }
+                  ]
+                }
+              ],
+              "fares": {
+                "FARE-1": {
+                  "id": "FARE-1",
+                  "name": "Standard",
+                  "segments": ["SEG-1"],
+                  "passengers": ["1"],
+                  "fareClass": "Y",
+                  "fareBasisCode": "YSTD",
+                  "cabinType": "economy",
+                  "fareType": ["public"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "offer-details",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/api/v3/flights/shop/offer-details"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "details": {
+            "KYTE-OFF-1": {
+              "id": "KYTE-OFF-1",
+              "disclosures": [],
+              "baggageAllowance": [],
+              "servicingFees": [],
+              "amount": 8950,
+              "currency": { "code": "GBP", "decimals": 2 },
+              "expiration": "2026-09-10T12:15:00Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "book-flight",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/api/v3/flights/book",
+        "urlPattern": "/api/v3/flights/book$"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "id": "KYTE-BK-5001",
+          "status": "valid",
+          "ticketStatus": "heldBooking",
+          "totalCost": 8950,
+          "currentBalance": 8950,
+          "currency": { "code": "GBP", "decimals": 2 },
+          "acceptedPaymentMethods": ["card"],
+          "ticketTimeLimit": "2026-09-10T13:00:00Z",
+          "itineraryRef": "U2K8M1"
+        }
+      }
+    },
+    {
+      "name": "retrieve-booking",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/api/v3/flights/book/retrieve/"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "booking": {
+            "id": "KYTE-BK-5001",
+            "status": "valid",
+            "ticketStatus": "ticketed",
+            "totalCost": 8950,
+            "currentBalance": 0,
+            "currency": { "code": "GBP", "decimals": 2 },
+            "acceptedPaymentMethods": ["card"],
+            "ticketingCarrier": { "code": "U2", "name": "easyJet" },
+            "itineraryRef": "U2K8M1",
+            "bookingRef": [{ "owner": "U2", "reference": "U2K8M1" }],
+            "passengers": [
+              {
+                "id": "1",
+                "firstName": "Alex",
+                "lastName": "Tester",
+                "dateOfBirth": "1990-01-15",
+                "gender": "male",
+                "title": "mr",
+                "type": "adult"
+              }
+            ],
+            "ticketDetails": [
+              { "type": "eTicket", "number": "000-1234567890", "passengerId": "1" }
+            ],
+            "itinerary": {
+              "legs": {
+                "LEG-1": {
+                  "id": "LEG-1",
+                  "departureAirport": "LGW",
+                  "arrivalAirport": "BCN",
+                  "flightSolutions": ["SOL-1"]
+                }
+              },
+              "flightSolutions": {
+                "SOL-1": {
+                  "id": "SOL-1",
+                  "journeyLegId": "LEG-1",
+                  "totalDuration": 130,
+                  "segments": [
+                    {
+                      "id": "SEG-1",
+                      "marketingCarrier": { "code": "U2", "name": "easyJet" },
+                      "flightNumber": "8571",
+                      "duration": 130,
+                      "departure": {
+                        "airport": { "code": "LGW", "name": "London Gatwick" },
+                        "date": "2026-09-15",
+                        "time": "08:15"
+                      },
+                      "arrival": {
+                        "airport": { "code": "BCN", "name": "Barcelona" },
+                        "date": "2026-09-15",
+                        "time": "11:25"
+                      },
+                      "status": "ok"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "estimate-cancel",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/api/v3/booking/estimate/cancel/"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "status": "ok",
+          "estimationId": "EST-999",
+          "amount": 6420,
+          "feeApplied": 100,
+          "currency": { "code": "GBP", "decimals": 2 }
+        }
+      }
+    },
+    {
+      "name": "confirm-cancel",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/api/v3/booking/change/confirm/"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "status": "ok"
+        }
+      }
+    },
+    {
+      "name": "reshop-confirm",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/api/v3/booking/reshop/confirm/"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "status": "ok",
+          "bookings": [
+            {
+              "id": "KYTE-BK-5001",
+              "status": "valid",
+              "ticketStatus": "ticketed",
+              "totalCost": 10450,
+              "currentBalance": 0,
+              "currency": { "code": "GBP", "decimals": 2 },
+              "acceptedPaymentMethods": ["card"],
+              "ticketingCarrier": { "code": "U2", "name": "easyJet" }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
