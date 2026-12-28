@@ -44,12 +44,14 @@ import type {
 
 export class BookingDemandApiError extends Error {
   readonly status: number;
+  readonly retryable: boolean;
   readonly requestId?: string;
 
   constructor(status: number, message: string, requestId?: string) {
-    super(message);
+    super(`HTTP ${status}: ${message}`);
     this.name = 'BookingDemandApiError';
     this.status = status;
+    this.retryable = status === 429 || status >= 500;
     this.requestId = requestId;
   }
 }

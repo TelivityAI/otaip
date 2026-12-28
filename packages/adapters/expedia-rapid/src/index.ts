@@ -44,12 +44,14 @@ import type {
 
 export class ExpediaRapidApiError extends Error {
   readonly status: number;
+  readonly retryable: boolean;
   readonly errorType?: string;
 
   constructor(status: number, message: string, errorType?: string) {
-    super(message);
+    super(`HTTP ${status}: ${message}`);
     this.name = 'ExpediaRapidApiError';
     this.status = status;
+    this.retryable = status === 429 || status >= 500;
     this.errorType = errorType;
   }
 }
