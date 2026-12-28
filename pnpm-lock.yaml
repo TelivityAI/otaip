@@ -224,6 +224,18 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
 
+  packages/adapters/beds24:
+    dependencies:
+      '@otaip/connect':
+        specifier: workspace:*
+        version: link:../../connect
+      '@otaip/core':
+        specifier: workspace:*
+        version: link:../../core
+      decimal.js:
+        specifier: ^10.6.0
+        version: 10.6.0
+
   packages/adapters/booking-demand:
     dependencies:
       '@otaip/connect':

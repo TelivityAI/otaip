@@ -1,0 +1,109 @@
+{
+  "version": "1",
+  "supplierId": "beds24",
+  "sanitized": true,
+  "description": "Sanitized Beds24 API v2 OpenAPI 3.0.0 fixture for TCK verification",
+  "interactions": [
+    {
+      "name": "token_exchange",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/authentication/token"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "token": "sanitized-beds24-token",
+          "expiresIn": 86400
+        }
+      }
+    },
+    {
+      "name": "room_offers",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/inventory/rooms/offers"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "type": "offer",
+          "pages": { "nextPageExists": false },
+          "data": [
+            {
+              "roomId": 322790,
+              "propertyId": 1001,
+              "offers": [
+                {
+                  "offerId": 1,
+                  "offerName": "Standard Rate",
+                  "price": 240.5,
+                  "unitsAvailable": 3
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "create_or_cancel_booking",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/bookings"
+      },
+      "response": {
+        "status": 201,
+        "body": [
+          {
+            "success": true,
+            "new": { "id": 900123 }
+          }
+        ]
+      }
+    },
+    {
+      "name": "get_booking",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/bookings"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "data": [
+            {
+              "id": 900123,
+              "propertyId": 1001,
+              "roomId": 322790,
+              "status": "confirmed",
+              "arrival": "2026-09-15",
+              "departure": "2026-09-17",
+              "numAdult": 2,
+              "numChild": 0,
+              "firstName": "Alex",
+              "lastName": "Tester",
+              "price": 240.5,
+              "apiReference": "TCK-REF-1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "auth_details_health",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/authentication/details"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "validToken": true
+        }
+      }
+    }
+  ]
+}

@@ -28,6 +28,7 @@ export default defineConfig({
       '@otaip/adapter-nuitee-liteapi': resolve(__dirname, 'packages/adapters/nuitee-liteapi/src/index.ts'),
       '@otaip/adapter-channex': resolve(__dirname, 'packages/adapters/channex/src/index.ts'),
       '@otaip/adapter-apaleo': resolve(__dirname, 'packages/adapters/apaleo/src/index.ts'),
+      '@otaip/adapter-beds24': resolve(__dirname, 'packages/adapters/beds24/src/index.ts'),
       '@otaip/persistence-postgres': resolve(__dirname, 'packages/persistence-postgres/src/index.ts'),
       '@otaip/persistence-redis': resolve(__dirname, 'packages/persistence-redis/src/index.ts'),
       '@otaip/aidm-xml': resolve(__dirname, 'packages/aidm-xml/src/index.ts'),
