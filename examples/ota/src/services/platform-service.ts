@@ -101,6 +101,8 @@ const ADAPTERS: ReadonlyArray<Omit<AdapterDescriptor, 'configured'>> = [
   { id: 'duffel',    name: 'Duffel',            type: 'NDC REST',                     auth: 'API token',      env_vars: ['DUFFEL_API_KEY'] },
   { id: 'haip',      name: 'HAIP',              type: 'Hotel PMS',                    auth: 'Bearer',         env_vars: ['HAIP_API_TOKEN'] },
   { id: 'hotelbeds', name: 'Hotelbeds',         type: 'Hotel + Activities + Transfers', auth: 'API key + Secret', env_vars: ['HOTELBEDS_API_KEY', 'HOTELBEDS_SECRET'] },
+  { id: 'ticket-evolution', name: 'Ticket Evolution v9', type: 'Event Ticketing', auth: 'X-Token + HMAC-SHA256', env_vars: ['TICKET_EVOLUTION_API_TOKEN', 'TICKET_EVOLUTION_API_SECRET'] },
+  { id: 'holibob',   name: 'Holibob (credentials-gated)', type: 'Activities (GraphQL)', auth: 'API key + Secret', env_vars: ['HOLIBOB_API_KEY', 'HOLIBOB_SECRET'] },
 ];
 
 function envIsSet(name: string): boolean {
