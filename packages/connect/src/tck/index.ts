@@ -30,6 +30,7 @@ export type {
   InsuranceAdapterTckConfig,
   LodgingAdapterTckConfig,
   PaymentProviderTckConfig,
+  PaymentWebhookTckFixture,
   RailAdapterTckConfig,
   TckCheckName,
   TckCheckResult,

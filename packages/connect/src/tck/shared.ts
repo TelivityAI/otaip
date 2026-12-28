@@ -26,8 +26,16 @@ export function assert(condition: unknown, message: string): asserts condition {
 export function assertMoneyAmount(money: MoneyAmount | undefined, label: string): void {
   assert(money !== undefined, `${label} must be defined`);
   assert(
+    typeof money.amount === 'string',
+    `${label}.amount must be a decimal string (received ${typeof money.amount})`,
+  );
+  assert(
     DECIMAL_PATTERN.test(money.amount),
     `${label}.amount '${money.amount}' is not a decimal string`,
+  );
+  assert(
+    typeof money.currency === 'string',
+    `${label}.currency must be a string (received ${typeof money.currency})`,
   );
   assert(
     CURRENCY_PATTERN.test(money.currency),
@@ -35,16 +43,28 @@ export function assertMoneyAmount(money: MoneyAmount | undefined, label: string)
   );
 }
 
+// Serialize globalThis.fetch swaps across overlapping TCK runs so one run
+// cannot restore real fetch or leak its VCR fixture into another.
+let vcrFetchQueue: Promise<void> = Promise.resolve();
+
 export async function withVcrFetch<T>(
   controller: VcrFetchController,
   fn: () => Promise<T>,
 ): Promise<T> {
+  let release!: () => void;
+  const previous = vcrFetchQueue;
+  vcrFetchQueue = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+
+  await previous;
   const originalFetch = globalThis.fetch;
   globalThis.fetch = controller.fetch;
   try {
     return await fn();
   } finally {
     globalThis.fetch = originalFetch;
+    release();
   }
 }
 

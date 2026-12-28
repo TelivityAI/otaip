@@ -17,12 +17,16 @@ import type {
 } from '@otaip/core';
 import {
   MockPaymentProviderAdapter,
+  PciPayloadViolationError,
   assertTokenOnlyPayload,
   type PaymentAuthorizeRequest,
   type PaymentProviderAdapter,
 } from '../../pipeline/payment-provider.js';
+import { MoneyPathError } from '@otaip/core';
+import { assertMoneyAmount, withVcrFetch } from '../shared.js';
 import {
   VCR_REDACTED,
+  createVcrFetch,
   runActivityAdapterTck,
   runCarAdapterTck,
   runCruiseAdapterTck,
@@ -172,6 +176,84 @@ describe('hardened VCR PII/PCI and XML redaction', () => {
     expect(fixture.interactions[0]?.response.body).toBe(
       `<Resp><AccessToken>${VCR_REDACTED}</AccessToken><Status>OK</Status></Resp>`,
     );
+  });
+
+  it('redacts nested XML subtrees, CDATA, comments, and BinarySecurityToken and fails closed on malformed XML', () => {
+    const complexXml =
+      '<SOAP><wsse:BinarySecurityToken><![CDATA[secret-bst]]></wsse:BinarySecurityToken>' +
+      '<SecurityToken><!-- comment --><Nested><Value>top-secret</Value></Nested></SecurityToken>' +
+      '<Public>keep-me</Public></SOAP>';
+
+    const redacted = sanitizeXml(complexXml);
+    expect(redacted).toContain(
+      `<wsse:BinarySecurityToken>${VCR_REDACTED}</wsse:BinarySecurityToken>`,
+    );
+    expect(redacted).toContain(`<SecurityToken>${VCR_REDACTED}</SecurityToken>`);
+    expect(redacted).not.toContain('secret-bst');
+    expect(redacted).not.toContain('top-secret');
+    expect(redacted).toContain('<Public>keep-me</Public>');
+
+    expect(() => sanitizeXml('<SOAP><Password>unclosed-secret</SOAP>')).toThrow(
+      /Malformed XML.*unclosed/i,
+    );
+    expect(() => sanitizeXml('<SOAP><Token><![CDATA[unclosed')).toThrow(
+      /Malformed XML.*unclosed/i,
+    );
+  });
+});
+
+describe('TCK shared helper safety', () => {
+  it('rejects non-string numeric amounts in assertMoneyAmount', () => {
+    expect(() =>
+      assertMoneyAmount({ amount: 125.5 as unknown as string, currency: 'USD' }, 'price'),
+    ).toThrow(/decimal string/i);
+    expect(() =>
+      assertMoneyAmount({ amount: '125.50', currency: 840 as unknown as string }, 'price'),
+    ).toThrow(/string/i);
+  });
+
+  it('serializes overlapping withVcrFetch calls without leaking fetch state', async () => {
+    const realFetch = globalThis.fetch;
+    const vcrA = createVcrFetch({
+      version: '1',
+      supplierId: 'a',
+      sanitized: true,
+      interactions: [
+        {
+          name: 'a',
+          request: { method: 'GET', urlIncludes: '/who' },
+          response: { status: 200, body: { who: 'A' } },
+        },
+      ],
+    });
+    const vcrB = createVcrFetch({
+      version: '1',
+      supplierId: 'b',
+      sanitized: true,
+      interactions: [
+        {
+          name: 'b',
+          request: { method: 'GET', urlIncludes: '/who' },
+          response: { status: 200, body: { who: 'B' } },
+        },
+      ],
+    });
+
+    const [resA, resB] = await Promise.all([
+      withVcrFetch(vcrA, async () => {
+        await new Promise((r) => setTimeout(r, 20));
+        const r = await fetch('https://mock.example/who');
+        return ((await r.json()) as { who: string }).who;
+      }),
+      withVcrFetch(vcrB, async () => {
+        const r = await fetch('https://mock.example/who');
+        return ((await r.json()) as { who: string }).who;
+      }),
+    ]);
+
+    expect(resA).toBe('A');
+    expect(resB).toBe('B');
+    expect(globalThis.fetch).toBe(realFetch);
   });
 });
 
@@ -647,6 +729,79 @@ describe('vertical TCK runners', () => {
     expect(httpReport.allPassed).toBe(true);
     expect(httpReport.passed).toBe(5);
     expect(httpReport.skipped).toBe(0);
+  });
+
+  it('rejects non-PCI MoneyPathError and intercepted outbound calls during PCI check, and accepts custom webhookFixture', async () => {
+    const fakeFailureReport = await runPaymentProviderTck({
+      providerId: 'bad-pci-psp',
+      createProvider: () => {
+        const inner = new MockPaymentProviderAdapter({ providerId: 'bad-pci-psp' });
+        return {
+          providerId: 'bad-pci-psp',
+          async authorize() {
+            throw new MoneyPathError('unrelated lookup failure');
+          },
+          capture: (req) => inner.capture(req),
+          void: (req) => inner.void(req),
+          refund: (req) => inner.refund(req),
+          verifyWebhook: (input) => inner.verifyWebhook(input),
+        };
+      },
+    });
+    const pciCheck = fakeFailureReport.checks.find((c) => c.name === 'pci_token_only');
+    expect(pciCheck?.passed).toBe(false);
+    expect(pciCheck?.error).toContain('PciPayloadViolationError');
+
+    // Without a fixture, an outbound fetch during PCI check must be intercepted and counted.
+    const leakingCallReport = await runPaymentProviderTck({
+      providerId: 'leaking-psp',
+      createProvider: () => {
+        const inner = new MockPaymentProviderAdapter({ providerId: 'leaking-psp' });
+        return {
+          providerId: 'leaking-psp',
+          async authorize() {
+            await fetch('https://real-psp.example.invalid/charge', { method: 'POST' });
+            throw new PciPayloadViolationError('too late');
+          },
+          capture: (req) => inner.capture(req),
+          void: (req) => inner.void(req),
+          refund: (req) => inner.refund(req),
+          verifyWebhook: (input) => inner.verifyWebhook(input),
+        };
+      },
+    });
+    const leakPciCheck = leakingCallReport.checks.find((c) => c.name === 'pci_token_only');
+    expect(leakPciCheck?.passed).toBe(false);
+    expect(leakPciCheck?.error).toContain('0 outbound wire calls');
+
+    // Custom provider-specific webhook format succeeds via webhookFixture.
+    const customWebhookReport = await runPaymentProviderTck({
+      providerId: 'custom-wh-psp',
+      createProvider: () => {
+        const inner = new MockPaymentProviderAdapter({ providerId: 'custom-wh-psp' });
+        return {
+          providerId: 'custom-wh-psp',
+          authorize: (req) => inner.authorize(req),
+          capture: (req) => inner.capture(req),
+          void: (req) => inner.void(req),
+          refund: (req) => inner.refund(req),
+          verifyWebhook: ({ payload, signature }) => ({
+            valid:
+              signature === 'custom-sig-ok' &&
+              (typeof payload === 'string' ? payload : Buffer.from(payload).toString('utf8')) ===
+                '{"custom":true}',
+          }),
+        };
+      },
+      webhookFixture: {
+        payload: '{"custom":true}',
+        signature: 'custom-sig-ok',
+        secret: 'unused-by-custom',
+        tamperedSignature: 'custom-sig-bad',
+        tamperedPayload: '{"custom":false}',
+      },
+    });
+    expect(customWebhookReport.allPassed).toBe(true);
   });
 
   it('reports capability mismatch failures on vertical runners', async () => {

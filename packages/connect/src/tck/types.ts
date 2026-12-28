@@ -225,6 +225,16 @@ export interface InsuranceAdapterTckConfig extends VerticalTckBaseConfig {
   readonly purchaseInput?: InsurancePurchaseRequest;
 }
 
+export interface PaymentWebhookTckFixture {
+  readonly payload: string | Uint8Array;
+  readonly signature: string;
+  readonly secret: string;
+  /** Optional tampered signature (defaults to `'invalid-signature'`). */
+  readonly tamperedSignature?: string;
+  /** Optional tampered payload (defaults to appending whitespace to `payload`). */
+  readonly tamperedPayload?: string | Uint8Array;
+}
+
 export interface PaymentProviderTckConfig {
   readonly providerId: string;
   readonly createProvider: () => PaymentProviderAdapter;
@@ -238,4 +248,6 @@ export interface PaymentProviderTckConfig {
   readonly currency?: string;
   /** Optional webhook signing secret (defaults to a test-only placeholder). */
   readonly webhookSecret?: string;
+  /** Optional provider-specific webhook payload/signature fixture. */
+  readonly webhookFixture?: PaymentWebhookTckFixture;
 }

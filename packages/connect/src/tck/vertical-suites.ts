@@ -409,7 +409,7 @@ export function runCarAdapterTck(config: CarAdapterTckConfig): Promise<TckReport
     cancelOperation: 'cancelCarBooking',
     runCancel: async (adapter, bookingId, idempotencyKey) => {
       assert(adapter.cancelCarBooking, 'cancelCarBooking not implemented');
-      const res = await adapter.cancelCarBooking(bookingId, idempotencyKey);
+      const res = await adapter.cancelCarBooking(bookingId, { idempotencyKey });
       assert(res.status === 'cancelled', 'cancelCarBooking must yield cancelled');
       return res;
     },
@@ -460,7 +460,7 @@ export function runTransferAdapterTck(config: TransferAdapterTckConfig): Promise
     cancelOperation: 'cancelTransfer',
     runCancel: async (adapter, bookingId, idempotencyKey) => {
       assert(adapter.cancelTransfer, 'cancelTransfer not implemented');
-      const res = await adapter.cancelTransfer(bookingId, idempotencyKey);
+      const res = await adapter.cancelTransfer(bookingId, { idempotencyKey });
       assert(res.status.toUpperCase() === 'CANCELLED', 'cancelTransfer must yield CANCELLED');
       return res;
     },
@@ -514,7 +514,7 @@ export function runActivityAdapterTck(config: ActivityAdapterTckConfig): Promise
     cancelOperation: 'cancelActivity',
     runCancel: async (adapter, bookingId, idempotencyKey) => {
       assert(adapter.cancelActivity, 'cancelActivity not implemented');
-      const res = await adapter.cancelActivity(bookingId, idempotencyKey);
+      const res = await adapter.cancelActivity(bookingId, { idempotencyKey });
       assert(res.status.toUpperCase() === 'CANCELLED', 'cancelActivity must yield CANCELLED');
       return res;
     },
@@ -649,22 +649,32 @@ export async function runPaymentProviderTck(
   const amount = { amount: '125.00', currency };
   const checks: TckCheckResult[] = [];
 
-  const withOptionalVcr = async <T>(
+  const vcrFixture = config.fixture ?? {
+    version: '1' as const,
+    supplierId: config.providerId,
+    sanitized: true as const,
+    interactions: [],
+  };
+
+  // Always intercept fetch (even without a fixture) so payment TCK runs can
+  // never hit real PSP endpoints or fabricate zero outbound call counts.
+  const withInterceptedVcr = async <T>(
     fn: (countMutations: () => number) => Promise<T>,
   ): Promise<T> => {
-    if (!config.fixture) {
-      return fn(() => 0);
-    }
-    const vcr = createVcrFetch(config.fixture);
+    const vcr = createVcrFetch(vcrFixture);
     return withVcrFetch(vcr, () =>
-      fn(() => (config.mutationUrlPattern ? vcr.countCalls(config.mutationUrlPattern) : 0)),
+      fn(() =>
+        config.mutationUrlPattern
+          ? vcr.countCalls(config.mutationUrlPattern)
+          : vcr.getCalls().length,
+      ),
     );
   };
 
   // 1. PCI token-only payload enforcement
   checks.push(
     await runCheck('pci_token_only', async () => {
-      await withOptionalVcr(async (countMutations) => {
+      await withInterceptedVcr(async (countMutations) => {
         const psp = config.createProvider();
         assert(psp.providerId === config.providerId, 'providerId mismatch');
 
@@ -725,8 +735,8 @@ export async function runPaymentProviderTck(
             caught = err;
           }
           assert(
-            caught instanceof PciPayloadViolationError || caught instanceof MoneyPathError,
-            `${testCase.label} must reject with PciPayloadViolationError/MoneyPathError`,
+            caught instanceof PciPayloadViolationError,
+            `${testCase.label} must reject with PciPayloadViolationError (got ${String(caught)})`,
           );
         }
 
@@ -739,7 +749,7 @@ export async function runPaymentProviderTck(
   // 2. Payment lifecycle (authorize -> capture, authorize -> void, refund)
   checks.push(
     await runCheck('payment_lifecycle', async () => {
-      await withOptionalVcr(async () => {
+      await withInterceptedVcr(async () => {
         const psp = config.createProvider();
 
         const auth1 = await psp.authorize({
@@ -783,18 +793,29 @@ export async function runPaymentProviderTck(
     }),
   );
 
-  // 3. Idempotency replay
+  // 3. Idempotency replay (guarded via BaseVerticalGuard for consistent single-wire semantics)
   checks.push(
     await runCheck('payment_idempotency', async () => {
-      await withOptionalVcr(async (countMutations) => {
+      await withInterceptedVcr(async (countMutations) => {
         const psp = config.createProvider();
+        const guard = new BaseVerticalGuard(config.providerId, { liveMode: false });
         const req = {
           idempotencyKey: 'tck-psp-idemp-1',
           amount,
           token: { tokenId: 'tok_tck_idemp' },
         };
-        const first = await psp.authorize(req);
-        const second = await psp.authorize(req);
+        const first = await guard.runMutation({
+          operation: 'authorizePayment',
+          idempotencyKey: req.idempotencyKey,
+          request: req,
+          fn: () => psp.authorize(req),
+        });
+        const second = await guard.runMutation({
+          operation: 'authorizePayment',
+          idempotencyKey: req.idempotencyKey,
+          request: req,
+          fn: () => psp.authorize(req),
+        });
         assert(
           first.transactionId === second.transactionId,
           'authorize replay must return identical transactionId',
@@ -812,27 +833,40 @@ export async function runPaymentProviderTck(
   checks.push(
     await runCheck('webhook_hmac', async () => {
       const psp = config.createProvider();
-      const payload = JSON.stringify({
+      const defaultPayload = JSON.stringify({
         eventId: 'evt_tck_1',
         type: 'payment.captured',
         transactionId: 'tx_tck_1',
         timestamp: '2026-12-27T00:00:00.000Z',
       });
-      const sig = signPaymentWebhook(payload, webhookSecret);
-      const valid = psp.verifyWebhook({ payload, signature: sig, secret: webhookSecret });
+      const webhookFixture = config.webhookFixture ?? {
+        payload: defaultPayload,
+        signature: signPaymentWebhook(defaultPayload, webhookSecret),
+        secret: webhookSecret,
+      };
+      const valid = psp.verifyWebhook({
+        payload: webhookFixture.payload,
+        signature: webhookFixture.signature,
+        secret: webhookFixture.secret,
+      });
       assert(valid.valid === true, 'valid HMAC signature must verify');
 
       const badSig = psp.verifyWebhook({
-        payload,
-        signature: 'sha256=deadbeef',
-        secret: webhookSecret,
+        payload: webhookFixture.payload,
+        signature: webhookFixture.tamperedSignature ?? 'sha256=deadbeef',
+        secret: webhookFixture.secret,
       });
       assert(badSig.valid === false, 'tampered signature must fail verification');
 
+      const tamperedPayload =
+        webhookFixture.tamperedPayload ??
+        (typeof webhookFixture.payload === 'string'
+          ? `${webhookFixture.payload} `
+          : Buffer.concat([Buffer.from(webhookFixture.payload), Buffer.from(' ')]));
       const badPayload = psp.verifyWebhook({
-        payload: `${payload} `,
-        signature: sig,
-        secret: webhookSecret,
+        payload: tamperedPayload,
+        signature: webhookFixture.signature,
+        secret: webhookFixture.secret,
       });
       assert(badPayload.valid === false, 'tampered payload must fail verification');
       return 'valid HMAC accepted; tampered signature and payload rejected';
