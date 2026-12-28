@@ -1,0 +1,398 @@
+{
+  "schemaVersion": "1",
+  "supplierId": "airgateway",
+  "recordedAt": "2026-12-27T00:00:00Z",
+  "sanitized": true,
+  "interactions": [
+    {
+      "name": "status-health-check",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/status"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": { "status": "ok" }
+      }
+    },
+    {
+      "name": "air-shopping",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/AirShopping"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "result": [
+            {
+              "offerID": "AGW-OFF-1001",
+              "offerType": "oneWay",
+              "owner": "IB",
+              "provider": "IB",
+              "createdAt": 1766793600,
+              "offerExpiration": "2026-09-10T18:00:00Z",
+              "paymentTimeLimit": "2026-09-11T18:00:00Z",
+              "maxNumberOfStops": 0,
+              "price": {
+                "consumer": {
+                  "currency": "EUR",
+                  "base": 410.0,
+                  "surcharge": 15.0,
+                  "tax": { "total": 95.5 },
+                  "total": 520.5,
+                  "breakdown": [
+                    {
+                      "offerItemID": "AGW-ITEM-1",
+                      "passengerRefs": "T1",
+                      "passengerType": "ADT",
+                      "base": 410.0,
+                      "surcharge": 15.0,
+                      "tax": { "total": 95.5 },
+                      "total": 520.5
+                    }
+                  ]
+                }
+              },
+              "flights": [
+                {
+                  "key": "FL1",
+                  "duration": "PT8H10M",
+                  "departure": {
+                    "airportCode": "JFK",
+                    "date": "2026-09-15",
+                    "time": "20:00",
+                    "terminalName": "8"
+                  },
+                  "arrival": {
+                    "airportCode": "MAD",
+                    "date": "2026-09-16",
+                    "time": "09:10",
+                    "terminalName": "4S"
+                  },
+                  "baggageAllowance": {
+                    "checked": [
+                      {
+                        "chooseType": "one",
+                        "passengerRefs": "T1",
+                        "options": [{ "quantity": 1, "weight": 23, "unit": "KG" }]
+                      }
+                    ]
+                  },
+                  "segments": [
+                    {
+                      "ODRef": "OD1",
+                      "segmentID": "SEG1",
+                      "flightNumber": "6250",
+                      "marketingCarrier": {
+                        "airlineID": "IB",
+                        "name": "Iberia",
+                        "flightNumber": "6250"
+                      },
+                      "operatingCarrier": {
+                        "airlineID": "IB",
+                        "name": "Iberia",
+                        "flightNumber": "6250"
+                      },
+                      "originDestination": {
+                        "departure": {
+                          "airportCode": "JFK",
+                          "date": "2026-09-15",
+                          "time": "20:00"
+                        },
+                        "arrival": {
+                          "airportCode": "MAD",
+                          "date": "2026-09-16",
+                          "time": "09:10"
+                        }
+                      },
+                      "equipment": {
+                        "aircraftCode": "332",
+                        "aircraftName": "Airbus A330-200"
+                      },
+                      "detail": {
+                        "duration": "PT8H10M",
+                        "stopQuantity": "0",
+                        "classOfService": {
+                          "code": "Q",
+                          "cabinDesignator": "M",
+                          "fare": {
+                            "basisCode": "QFF00US",
+                            "cabin": "economy",
+                            "marketingName": "Optima"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "offer-price",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/OfferPrice"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "offerID": "AGW-OFF-1001",
+          "shoppingResponseID": "AGW-SR-2001",
+          "owner": "IB",
+          "offerExpiration": "2026-09-10T18:15:00Z",
+          "paymentTimeLimit": "2026-09-11T18:00:00Z",
+          "instantPayment": "agencyCash",
+          "price": {
+            "consumer": {
+              "currency": "EUR",
+              "base": 410.0,
+              "surcharge": 15.0,
+              "tax": { "total": 95.5 },
+              "total": 520.5,
+              "breakdown": [
+                {
+                  "offerItemID": "AGW-ITEM-1",
+                  "passengerRefs": "T1",
+                  "passengerType": "ADT",
+                  "base": 410.0,
+                  "surcharge": 15.0,
+                  "tax": { "total": 95.5 },
+                  "total": 520.5
+                }
+              ]
+            }
+          },
+          "flights": [
+            {
+              "key": "FL1",
+              "duration": "PT8H10M",
+              "segments": [
+                {
+                  "segmentID": "SEG1",
+                  "flightNumber": "6250",
+                  "marketingCarrier": {
+                    "airlineID": "IB",
+                    "name": "Iberia",
+                    "flightNumber": "6250"
+                  },
+                  "originDestination": {
+                    "departure": { "airportCode": "JFK", "date": "2026-09-15", "time": "20:00" },
+                    "arrival": { "airportCode": "MAD", "date": "2026-09-16", "time": "09:10" }
+                  },
+                  "equipment": { "aircraftCode": "332" }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "order-create",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/OrderCreate"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "id": "AGW-ORD-9001",
+          "orderID": "AGW-ORD-9001",
+          "pnr": "IBX9K2",
+          "owner": "IB",
+          "status": "Pending",
+          "createdAt": "2026-09-01T10:00:00Z",
+          "updatedAt": "2026-09-01T10:00:00Z",
+          "paymentTimeLimit": "2026-09-11T18:00:00Z",
+          "readyToTicketIssue": true,
+          "bookingReference": { "id": "IBX9K2", "airlineID": "IB" },
+          "price": {
+            "consumer": {
+              "currency": "EUR",
+              "base": 410.0,
+              "tax": { "total": 95.5 },
+              "total": 520.5
+            }
+          },
+          "passengers": [
+            {
+              "travelerReference": "T1",
+              "passengerType": "ADT",
+              "data": {
+                "name": "Alex",
+                "surname": "Tester",
+                "title": "MR",
+                "gender": "Male",
+                "birthdate": "1990-01-15"
+              }
+            }
+          ],
+          "flights": [
+            {
+              "key": "FL1",
+              "segments": [
+                {
+                  "segmentID": "SEG1",
+                  "flightNumber": "6250",
+                  "marketingCarrier": {
+                    "airlineID": "IB",
+                    "name": "Iberia",
+                    "flightNumber": "6250"
+                  },
+                  "originDestination": {
+                    "departure": { "airportCode": "JFK", "date": "2026-09-15", "time": "20:00" },
+                    "arrival": { "airportCode": "MAD", "date": "2026-09-16", "time": "09:10" }
+                  },
+                  "equipment": { "aircraftCode": "332" }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "order-retrieve",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/OrderRetrieve"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "id": "AGW-ORD-9001",
+          "pnr": "IBX9K2",
+          "owner": "IB",
+          "status": "Pending",
+          "createdAt": "2026-09-01T10:00:00Z",
+          "updatedAt": "2026-09-01T10:05:00Z",
+          "bookingReference": { "id": "IBX9K2", "airlineID": "IB" },
+          "price": {
+            "consumer": { "currency": "EUR", "base": 410.0, "tax": { "total": 95.5 }, "total": 520.5 }
+          },
+          "passengers": [
+            {
+              "travelerReference": "T1",
+              "passengerType": "ADT",
+              "data": { "name": "Alex", "surname": "Tester", "gender": "Male", "birthdate": "1990-01-15" }
+            }
+          ],
+          "flights": [
+            {
+              "key": "FL1",
+              "segments": [
+                {
+                  "segmentID": "SEG1",
+                  "flightNumber": "6250",
+                  "marketingCarrier": { "airlineID": "IB", "name": "Iberia", "flightNumber": "6250" },
+                  "originDestination": {
+                    "departure": { "airportCode": "JFK", "date": "2026-09-15", "time": "20:00" },
+                    "arrival": { "airportCode": "MAD", "date": "2026-09-16", "time": "09:10" }
+                  },
+                  "equipment": { "aircraftCode": "332" }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "order-change",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/OrderChange"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "id": "AGW-ORD-9001",
+          "pnr": "IBX9K2",
+          "owner": "IB",
+          "status": "Confirmed",
+          "createdAt": "2026-09-01T10:00:00Z",
+          "updatedAt": "2026-09-01T10:10:00Z",
+          "bookingReference": { "id": "IBX9K2", "airlineID": "IB" },
+          "price": {
+            "consumer": { "currency": "EUR", "base": 410.0, "tax": { "total": 95.5 }, "total": 560.5 }
+          },
+          "passengers": [
+            {
+              "travelerReference": "T1",
+              "passengerType": "ADT",
+              "data": { "name": "Alex", "surname": "Tester", "gender": "Male", "birthdate": "1990-01-15" }
+            }
+          ],
+          "flights": []
+        }
+      }
+    },
+    {
+      "name": "air-doc-issue",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/AirDocIssue"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "id": "AGW-ORD-9001",
+          "pnr": "IBX9K2",
+          "owner": "IB",
+          "status": "Ticketed",
+          "createdAt": "2026-09-01T10:00:00Z",
+          "updatedAt": "2026-09-01T10:15:00Z",
+          "bookingReference": { "id": "IBX9K2", "airlineID": "IB" },
+          "price": {
+            "consumer": { "currency": "EUR", "base": 410.0, "tax": { "total": 95.5 }, "total": 520.5 }
+          },
+          "tickets": [
+            {
+              "ticketNumber": "075-1234567890",
+              "dateOfIssue": "2026-09-01",
+              "passengerRef": "T1",
+              "typeCode": "T",
+              "coupons": [{ "couponNumber": "1", "status": "I" }]
+            }
+          ],
+          "passengers": [
+            {
+              "travelerReference": "T1",
+              "passengerType": "ADT",
+              "data": { "name": "Alex", "surname": "Tester", "gender": "Male", "birthdate": "1990-01-15" }
+            }
+          ],
+          "flights": []
+        }
+      }
+    },
+    {
+      "name": "order-cancel",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/OrderCancel"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "orderID": "AGW-ORD-9001",
+          "trace": { "requestID": "req-cancel-1" },
+          "warnings": []
+        }
+      }
+    }
+  ]
+}
