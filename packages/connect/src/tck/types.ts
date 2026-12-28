@@ -170,6 +170,10 @@ export interface VerticalTckBaseConfig {
   readonly fixture: VcrFixture;
   /** Pattern matching unsafe mutation URLs for fault injection & wire counts. */
   readonly mutationUrlPattern: RegExp;
+  /** Optional HTTP method filter for book mutation counting/503 checks. */
+  readonly mutationMethod?: string;
+  /** Optional HTTP method filter for cancel mutation counting (e.g. `'DELETE'`). */
+  readonly cancelMethod?: string;
   /** Optional pattern matching auth token URLs kept healthy during 503 injection. */
   readonly authUrlPattern?: RegExp;
   readonly supportsCancel?: boolean;
