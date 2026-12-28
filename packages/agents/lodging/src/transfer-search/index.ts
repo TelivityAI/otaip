@@ -110,6 +110,8 @@ export class TransferSearchAgent
     }
 
     if (isCoreTransferAdapter(this.adapter)) {
+      const adapter = this.adapter;
+      const supplierId = adapter.supplierId;
       const coreRequest: TransferSearchRequest = {
         from: { type: toCanonicalLocationType(d.originType), code: d.originCode },
         to: { type: toCanonicalLocationType(d.destinationType), code: d.destinationCode },
@@ -119,12 +121,12 @@ export class TransferSearchAgent
         children: d.children ?? 0,
         language: 'en',
       };
-      const raw = await this.adapter.searchTransfers(coreRequest);
+      const raw = await adapter.searchTransfers(coreRequest);
       return {
         data: {
-          offers: raw.map((offer) => normalizeCoreTransferOffer(offer, this.adapter!.supplierId)),
+          offers: raw.map((offer) => normalizeCoreTransferOffer(offer, supplierId)),
         },
-        metadata: { supplier_id: this.adapter.supplierId },
+        metadata: { supplier_id: supplierId },
       };
     }
 
