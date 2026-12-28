@@ -1,0 +1,226 @@
+{
+  "version": "1",
+  "supplierId": "ticket-evolution",
+  "sanitized": true,
+  "description": "Sanitized Ticket Evolution v9 API VCR fixture for runEventTicketingAdapterTck (zero real keys, emails, or PII).",
+  "interactions": [
+    {
+      "name": "categories_health",
+      "request": {
+        "method": "GET",
+        "urlPattern": "/v9/categories(\\?.*)?$"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "categories": [
+            {
+              "id": "1",
+              "name": "Sports",
+              "slug": "sports",
+              "parent": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "events_index",
+      "request": {
+        "method": "GET",
+        "urlPattern": "/v9/events(\\?.*)?$"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "current_page": 1,
+          "per_page": 20,
+          "total_entries": 1,
+          "events": [
+            {
+              "id": 9001001,
+              "name": "Sample Arena Showcase",
+              "state": "shown",
+              "occurs_at": "2026-09-20T19:00:00Z",
+              "occurs_at_local": "2026-09-20T19:00:00-05:00",
+              "available_count": 24,
+              "category": {
+                "id": "54",
+                "name": "Concerts",
+                "slug": "concerts",
+                "parent": null
+              },
+              "venue": {
+                "id": 5001,
+                "name": "Sample Civic Arena",
+                "location": "Chicago, IL",
+                "time_zone": "America/Chicago"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "search_events",
+      "request": {
+        "method": "GET",
+        "urlPattern": "/v9/search(\\?.*)?$"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "total_entries": 1,
+          "results": [
+            {
+              "id": "9001001",
+              "_type": "Event",
+              "name": "Sample Arena Showcase",
+              "state": "shown",
+              "occurs_at": "2026-09-20T19:00:00Z",
+              "venue": {
+                "id": 5001,
+                "name": "Sample Civic Arena",
+                "location": "Chicago, IL"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "listings_index",
+      "request": {
+        "method": "GET",
+        "urlPattern": "/v9/listings\\?.*event_id="
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "total_entries": 2,
+          "ticket_groups": [
+            {
+              "id": 8002001,
+              "event_id": 9001001,
+              "type": "event",
+              "section": "101",
+              "row": "A",
+              "quantity": 4,
+              "available_quantity": 4,
+              "splits": [1, 2, 4],
+              "wholesale_price": 115.25,
+              "retail_price": 125.0,
+              "retail_price_inclusive": 125.0,
+              "format": "TM_mobile",
+              "eticket": true,
+              "instant_delivery": true,
+              "in_hand": true,
+              "wheelchair": false,
+              "public_notes": "Synthetic sandbox mobile transfer listing."
+            },
+            {
+              "id": 8002002,
+              "event_id": 9001001,
+              "type": "parking",
+              "section": "LOT B",
+              "row": "GA",
+              "quantity": 2,
+              "available_quantity": 2,
+              "splits": [1, 2],
+              "wholesale_price": 30.0,
+              "retail_price": 35.0,
+              "format": "Eticket",
+              "eticket": true,
+              "instant_delivery": false,
+              "in_hand": "true",
+              "wheelchair": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "listings_show",
+      "request": {
+        "method": "GET",
+        "urlPattern": "/v9/listings/8002001(\\?.*)?$"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": 8002001,
+          "event_id": 9001001,
+          "type": "event",
+          "section": "101",
+          "row": "A",
+          "quantity": 4,
+          "available_quantity": 4,
+          "splits": [1, 2, 4],
+          "wholesale_price": 115.25,
+          "retail_price": 125.0,
+          "format": "TM_mobile",
+          "eticket": true,
+          "instant_delivery": true,
+          "in_hand": true,
+          "wheelchair": false
+        }
+      }
+    },
+    {
+      "name": "orders_create",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/v9/orders(\\?.*)?$"
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "id": 7003001,
+          "oid": "100100-7003001",
+          "state": "pending",
+          "reference": "TCK-TE-1",
+          "subtotal": "230.50",
+          "tax": "0.00",
+          "total": "230.50",
+          "created_at": "2026-12-28T12:00:00Z",
+          "shipments": [
+            {
+              "id": 5004001,
+              "type": "TMMobile",
+              "state": "pending"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "orders_show",
+      "request": {
+        "method": "GET",
+        "urlPattern": "/v9/orders/7003001(\\?.*)?$"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": 7003001,
+          "oid": "100100-7003001",
+          "state": "accepted",
+          "buyer_state": "accepted",
+          "seller_state": "accepted",
+          "reference": "TCK-TE-1",
+          "subtotal": "230.50",
+          "tax": "0.00",
+          "total": "230.50",
+          "created_at": "2026-12-28T12:00:00Z",
+          "shipments": [
+            {
+              "id": 5004001,
+              "type": "TMMobile",
+              "state": "pending"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
