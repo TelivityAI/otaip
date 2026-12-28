@@ -75,6 +75,16 @@ interface VerticalLifecyclePlan<TAdapter extends { healthCheck(): Promise<Vertic
   ) => Promise<unknown>;
 }
 
+function isSafeReadMethod(method: string): boolean {
+  const upper = method.toUpperCase();
+  return upper === 'GET' || upper === 'HEAD';
+}
+
+function countMutationCalls(vcr: ReturnType<typeof createVcrFetch>, pattern: RegExp): number {
+  return vcr.getCalls().filter((call) => !isSafeReadMethod(call.method) && pattern.test(call.url))
+    .length;
+}
+
 async function runVerticalLifecycleTck<
   TAdapter extends { healthCheck(): Promise<VerticalHealthStatus> },
 >(plan: VerticalLifecyclePlan<TAdapter>): Promise<TckReport> {
@@ -134,7 +144,7 @@ async function runVerticalLifecycleTck<
       );
       assert(first.length > 0, `${plan.bookOperation} must return non-empty booking/policy ID`);
       assert(first === second, 'idempotent replay must return the same reference');
-      const mutationCalls = vcr.countCalls(base.mutationUrlPattern);
+      const mutationCalls = countMutationCalls(vcr, base.mutationUrlPattern);
       assert(
         mutationCalls === 1,
         `expected 1 mutation wire call across replay, observed ${mutationCalls}`,
@@ -146,9 +156,9 @@ async function runVerticalLifecycleTck<
   checks.push(
     await runCheck('outcome_unknown', async () => {
       const vcr = createVcrFetch(base.fixture, {
-        override: (_method, url) => {
+        override: (method, url) => {
           if (base.authUrlPattern?.test(url)) return undefined;
-          if (base.mutationUrlPattern.test(url)) {
+          if (!isSafeReadMethod(method) && base.mutationUrlPattern.test(url)) {
             return {
               status: 503,
               statusText: 'Service Unavailable',
@@ -196,7 +206,7 @@ async function runVerticalLifecycleTck<
         secondErr instanceof OutcomeUnknownError,
         `${plan.bookOperation} replay after 503 must throw OutcomeUnknownError`,
       );
-      const calls = vcr.countCalls(base.mutationUrlPattern);
+      const calls = countMutationCalls(vcr, base.mutationUrlPattern);
       assert(calls === 1, `${plan.bookOperation} 503 + replay must make 1 wire call, got ${calls}`);
       return `verified ${plan.bookOperation} 503 -> OutcomeUnknownError`;
     }),
@@ -227,7 +237,7 @@ async function runVerticalLifecycleTck<
             fn: () => cancelFn(adapter, bookingId, key),
           }),
         );
-        const cancelCalls = vcr.countCalls(base.mutationUrlPattern);
+        const cancelCalls = countMutationCalls(vcr, base.mutationUrlPattern);
         assert(
           cancelCalls === 1,
           `expected 1 cancel wire call across replay, observed ${cancelCalls}`,
