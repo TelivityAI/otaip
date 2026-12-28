@@ -2,7 +2,7 @@
 
 The full airline and hotel booking lifecycle — search, pricing, booking, ticketing, exchange, refund, and BSP/ARC settlement — modeled as typed, testable agents with a pipeline contract system that prevents LLM hallucinations at every step.
 
-**77 agents. 22 distribution adapters. 77 pipeline-contracted agents. TypeScript strict.** See [PRODUCTION_DOD.md](docs/engineering/PRODUCTION_DOD.md) for money-path readiness criteria.
+**77 agents. 31 distribution adapters. 77 pipeline-contracted agents. TypeScript strict.** See [PRODUCTION_DOD.md](docs/engineering/PRODUCTION_DOD.md) for money-path readiness criteria.
 
 ```bash
 pnpm add @otaip/core @otaip/agents-booking @otaip/connect
@@ -72,7 +72,7 @@ npx @otaip/cli search --from JFK --to LHR --date 2026-05-01
 
 ## Distribution Adapters
 
-Twenty-two distribution adapters spanning GDS, NDC, LCC, aggregator, bedbank, PMS, and hospitality channels. Real supplier HTTP integrations with auth, shared `BaseAdapter`, `BaseVerticalGuard`, or `MoneyPathExecutor` resilience (rate limiting, circuit breaker, safe-vs-unsafe retry), error normalization, and the shared **OTAIP TCK** (`runAdapterTck` / `runLodgingAdapterTck` + sanitized VCR fixture helpers in `@otaip/connect`).
+Thirty-one distribution adapters spanning GDS, NDC, LCC, aggregator, bedbank, PMS, hospitality, and activities/OCTO channels. Real supplier HTTP integrations with auth, shared `BaseAdapter`, `BaseVerticalGuard`, or `MoneyPathExecutor` resilience (rate limiting, circuit breaker, safe-vs-unsafe retry), error normalization, and the shared **OTAIP TCK** (`runAdapterTck` / `runLodgingAdapterTck` / `runActivityAdapterTck` + sanitized VCR fixture helpers in `@otaip/connect`).
 
 | Adapter | Type | Channel | Auth | Capabilities | Tests |
 |---------|------|---------|------|-------------|-------|
@@ -98,8 +98,17 @@ Twenty-two distribution adapters spanning GDS, NDC, LCC, aggregator, bedbank, PM
 | **Cloudbeds** | PMS | REST (v1.3 OAS 3.0.1) | `x-api-key` or OAuth2 | Search, Rate Check, Book, Retrieve, Cancel (TCK verified) | 3 (6 TCK) |
 | **Nuitee / LiteAPI** | Hospitality | REST (v3.0 OAS 3.0.0) | `X-API-Key` | Search, Prebook, Book, Retrieve, Cancel (TCK verified) | 3 (6 TCK) |
 | **Channex.io** | Channel Manager | REST (v1 OAS 3.1.0) | `user-api-key` | Search, Book, Retrieve, Cancel (TCK verified) | 3 (6 TCK) |
+| **OCTO Standard** | Activities | REST (v1.0 OAS 3.1.0) | `Bearer` + `Octo-Capabilities` | Search, Hold, Book, Retrieve, Cancel (TCK verified) | 3 (6 TCK) |
+| **Viator** | Activities | REST (v2.0 OAS 3.0.2) | `exp-api-key` | Search, Book, Retrieve, Cancel (TCK verified) | 3 (6 TCK) |
+| **GetYourGuide** | Activities | REST (OAS 3.0.0) | `X-ACCESS-TOKEN` | Search, Hold, Book, Retrieve, Cancel (TCK verified) | 3 (6 TCK) |
+| **Tiqets** | Activities | REST (v2.10 OAS 3.1.0) | `Authorization: Token` | Search, Hold, Book, Retrieve, Cancel (TCK verified) | 3 (6 TCK) |
+| **Bókun** | Activities | REST (v1 OAS 3.0.1) | HMAC-SHA1 `X-Bokun-*` | Search, Book, Retrieve, Cancel (TCK verified) | 3 (6 TCK) |
+| **Musement (TUI)** | Activities | REST (v3.5 OAS 3.1.0) | `X-Musement-Application` + Bearer | Search, Hold, Book, Retrieve, Cancel (TCK verified) | 3 (6 TCK) |
+| **Rezdy** | Activities | REST (v1 OAS 3.0.1) | `apiKey` query param | Search, Book, Retrieve, Cancel (TCK verified) | 3 (6 TCK) |
+| **FareHarbor** | Activities | REST (v1 OAS 3.1.0) | `X-FareHarbor-API-App`/`User` | Search, Book, Retrieve, Cancel (TCK verified) | 3 (6 TCK) |
+| **Ventrata OCTO** | Activities | REST (OCTO OAS 3.0) | `Bearer` + `Octo-Capabilities` | Search, Hold, Book, Retrieve, Cancel (composes `@otaip/adapter-octo`; TCK verified) | 5 (6 TCK) |
 
-**701 adapter tests passing (17 skipped: 3 Duffel, 14 Hotelbeds).** Each Connect adapter implements the `ConnectAdapter` interface and declares a static `ChannelCapability` manifest; standalone adapters (`@otaip/adapter-*`) ship their own capability manifests and money-path guards.
+**730 adapter tests passing (17 skipped: 3 Duffel, 14 Hotelbeds).** Each Connect adapter implements the `ConnectAdapter` interface and declares a static `ChannelCapability` manifest; standalone adapters (`@otaip/adapter-*`) ship their own capability manifests and money-path guards.
 
 See [docs/architecture/ADAPTER_STATUS.md](docs/architecture/ADAPTER_STATUS.md) and [docs/adapters/](docs/adapters/) for per-adapter documentation.
 

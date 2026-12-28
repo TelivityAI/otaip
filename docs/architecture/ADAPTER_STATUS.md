@@ -14,6 +14,15 @@
 | Cloudbeds | `@otaip/adapter-cloudbeds` (`packages/adapters/cloudbeds/`) | Yes (Hotels) | `checkRate` (`getRate`) | Yes (`POST /postReservation`) | N/A | Yes (`PUT /putReservation` `canceled`) | library (`x-api-key` or OAuth2; TCK verified) |
 | Nuitee / LiteAPI | `@otaip/adapter-nuitee-liteapi` (`packages/adapters/nuitee-liteapi/`) | Yes (Hotels) | `checkRate` (`prebook`) | Yes (`rates/book`) | N/A | Yes (`PUT /bookings/{id}`) | library (`X-API-Key`; TCK verified) |
 | Channex.io | `@otaip/adapter-channex` (`packages/adapters/channex/`) | Yes (Hotels) | N/A | Yes (`POST /bookings`) | N/A | Yes (`GET` + `PUT /bookings/{id}` `cancelled`) | library (`user-api-key`; TCK verified) |
+| OCTO Standard | `@otaip/adapter-octo` (`packages/adapters/octo/`) | Yes (Activities) | N/A | Yes (`POST /bookings` + `confirm`) | N/A | Yes (`POST /bookings/{uuid}/cancel`) | library (`Bearer` + `Octo-Capabilities`; TCK verified) |
+| Viator | `@otaip/adapter-viator` (`packages/adapters/viator/`) | Yes (Activities) | N/A | Yes (`POST /bookings/book`) | N/A | Yes (`POST /bookings/{ref}/cancel`) | library (`exp-api-key`; TCK verified) |
+| GetYourGuide | `@otaip/adapter-getyourguide` (`packages/adapters/getyourguide/`) | Yes (Activities) | N/A | Yes (`POST /bookings` + `/carts`) | N/A | Yes (`DELETE /bookings/{hash}`) | library (`X-ACCESS-TOKEN`; TCK verified) |
+| Tiqets | `@otaip/adapter-tiqets` (`packages/adapters/tiqets/`) | Yes (Activities) | N/A | Yes (`POST /orders` + `PUT /orders/{id}`) | `GET /orders/{id}/tickets` | Yes (`DELETE /orders/{id}`) | library (`Authorization: Token`; TCK verified) |
+| Bókun | `@otaip/adapter-bokun` (`packages/adapters/bokun/`) | Yes (Activities) | N/A | Yes (`POST /booking.json/guest/checkout`) | N/A | Yes (`POST /booking.json/{code}/cancel`) | library (HMAC-SHA1 `X-Bokun-*`; TCK verified) |
+| Musement (TUI) | `@otaip/adapter-musement` (`packages/adapters/musement/`) | Yes (Activities) | N/A | Yes (`POST /carts` + `/items` + `/orders`) | N/A | Yes (`DELETE /orders/{id}/items/{item}`) | library (`X-Musement-Application` + Bearer; TCK verified) |
+| Rezdy | `@otaip/adapter-rezdy` (`packages/adapters/rezdy/`) | Yes (Activities) | N/A | Yes (`POST /bookings`) | N/A | Yes (`DELETE /bookings/{orderNumber}`) | library (`apiKey` query param; TCK verified) |
+| FareHarbor | `@otaip/adapter-fareharbor` (`packages/adapters/fareharbor/`) | Yes (Activities) | N/A | Yes (`POST .../availabilities/{pk}/bookings/`) | N/A | Yes (`DELETE .../bookings/{uuid}/`) | library (`X-FareHarbor-API-App`/`User`; TCK verified) |
+| Ventrata OCTO | `@otaip/adapter-ventrata` (`packages/adapters/ventrata/`) | Yes (Activities) | N/A | Yes (composes `@otaip/adapter-octo`) | N/A | Yes (composes `@otaip/adapter-octo`) | library (`Bearer` + `Octo-Capabilities`; TCK verified) |
 
 ## Connect Framework Adapters
 
@@ -60,9 +69,10 @@ The **OTAIP TCK** (`runAdapterTck` + sanitized VCR fixture helpers in `packages/
 
 ## Notes
 
-- All Connect and standalone adapters are tested against mock/sandbox or sanitized VCR fixtures (701 passing tests, 17 skipped across 22 adapters). Production validation requires your own credentials.
+- All Connect and standalone adapters are tested against mock/sandbox or sanitized VCR fixtures (730 passing tests, 17 skipped across 31 adapters). Production validation requires your own credentials.
 - Travelport+, Verteil NDC, Accelya (FLX) NDC, AirGateway NDC v1.2, Mystifly OnePoint REST v1, PKFARE Buyer API, and Kyte API v3 pass the shared OTAIP TCK conformance suite against sanitized VCR fixtures (`packages/connect/src/suppliers/{travelport,verteil,accelya,airgateway,mystifly,pkfare,kyte}/__tests__/fixtures/vcr.json`). Verteil, Accelya, and AirGateway intentionally leave `ndcVersion` and `supportsNdcLevel` unset unless explicitly configured per carrier.
 - The 7 Wave A3 standalone lodging adapters (`@otaip/adapter-{expedia-rapid,booking-demand,ratehawk,opera-cloud,cloudbeds,nuitee-liteapi,channex}`) implement `LodgingAdapter` with `BaseVerticalGuard` and pass `runLodgingAdapterTck` against sanitized VCR fixtures (`packages/adapters/*/src/__tests__/fixtures/vcr.json`).
+- The 9 Wave A5 standalone activities & OCTO adapters (`@otaip/adapter-{octo,viator,getyourguide,tiqets,bokun,musement,rezdy,fareharbor,ventrata}`) implement `ActivityAdapter` with `BaseVerticalGuard` and pass `runActivityAdapterTck` against sanitized VCR fixtures (`packages/adapters/*/src/__tests__/fixtures/vcr.json`). `@otaip/adapter-ventrata` composes `@otaip/adapter-octo` directly.
 - Verified public specification sources for the Wave A2 air aggregator adapters:
   - **AirGateway v1.2**: Swagger 2.0 `https://api.airgateway.net/v1.2/swagger.json` (34 paths; v2 OAS 3.0.1 also published at `https://docs.airgateway.net/`).
   - **Mystifly v1**: OpenAPI 3.0.1 `https://restapidemo.myfarebox.com/api/docs/v1/swagger.json` (62 paths; response complexTypes cross-verified from OnePoint WSDL `https://onepointdemo.myfarebox.com/V2/OnePoint.svc?singleWsdl`).
@@ -82,6 +92,16 @@ The **OTAIP TCK** (`runAdapterTck` + sanitized VCR fixture helpers in `packages/
   - **Cloudbeds PMS v1.3**: OpenAPI 3.0.1 `cloudbeds/openapi-specs` `src/pms-v1.3-openapi.yaml` (`x-api-key` or OAuth2 `Bearer`; form-encoded reservation mutations).
   - **Nuitee Connect / LiteAPI v3.0**: OpenAPI 3.0.0 `https://docs.liteapi.travel/openapi/api-{search,booking,hotel-data}.json` (`X-API-Key`; dual `api.liteapi.travel` and `book.liteapi.travel` hosts; non-PAN payment methods only).
   - **Channex.io v1**: OpenAPI 3.1.0 `https://openapi.channex.io/public/openapi.json` (`user-api-key`; `GET` before `PUT /bookings/{id}` cancellation update).
+- Verified public specification sources for the Wave A5 activities & OCTO adapters:
+  - **OCTO Open Standard v1.0**: OpenAPI 3.1.0 `https://raw.githubusercontent.com/octotravel/openapi/main/OCTO-API.yaml` (`Bearer` + `Octo-Capabilities`).
+  - **Viator Partner API v2.0**: OpenAPI 3.0.2 `https://docs.viator.com/partner-api/technical/` (`exp-api-key`; `POST /bookings/{ref}/cancel` returns `ACCEPTED`/`DECLINED`).
+  - **GetYourGuide Partner API**: OpenAPI 3.0.0 `https://github.com/getyourguide/partner-api-spec` `spec/api.yaml` (`X-ACCESS-TOKEN`).
+  - **Tiqets Distributor API v2.10.0**: OpenAPI 3.1.0 `https://portals.tiqets.com/distributorapi/docs/specification` (`Authorization: Token`; `DELETE /orders/{id}`).
+  - **Bókun REST v1**: OpenAPI 3.0.1 `https://api-docs.bokun.dev/rest-v1.yaml` (HMAC-SHA1 `X-Bokun-*` signing; OCTO v1 consumers can compose `@otaip/adapter-octo`).
+  - **Musement (TUI) Partner API v3.5.0**: OpenAPI 3.1.0 `https://partner-api.musement.com/reference/openapi` (`X-Musement-Application` + optional Bearer; `DELETE /orders/{orderUuid}/items/{itemUuid}` returns `204`).
+  - **Rezdy Agent API v1**: OpenAPI 3.0.1 `https://developers.rezdy.com/rezdyapi/index-agent.html` (`apiKey` query parameter; companion supplier API at `index-supplier.html`).
+  - **FareHarbor External API v1**: OpenAPI 3.1.0 `https://developer.fareharbor.com/api/external/v1/` (`X-FareHarbor-API-App` + `X-FareHarbor-API-User`).
+  - **Ventrata OCTO**: OCTO OpenAPI 3.0 `https://docs.ventrata.com/` (`Bearer` + required `Octo-Capabilities` + `Octo-Env`; composes `@otaip/adapter-octo`).
 - `@otaip/aidm-xml` provides XXE-safe bidirectional mapping between OTAIP JSON `Offer`/`Order` schemas and IATA AIDM 24.1 / NDC 21.3 XML envelopes (`OrderCreateRQ/RS`, `OrderViewRS`, `OrderChangeRQ`, `OrderCancelRQ`).
 - Both `@otaip/adapter-duffel` (`MockDuffelAdapter`) and `@otaip/adapter-hotelbeds` (`MockHotelbedsAdapter`) ship mock adapters for zero-key development and testing, and power `npx @otaip/cli demo` and the interactive Playground (`examples/ota` + `examples/platform-ui`).
 - Hotelbeds uses per-request `Api-key` + `X-Signature` (`SHA256(apiKey + secret + unixTimestamp)`) auth across Hotels, Activities, and Transfers APIs. The sandbox environment is capped at 50 requests/day.
