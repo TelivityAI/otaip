@@ -1,0 +1,136 @@
+{
+  "version": "1",
+  "supplierId": "booking-demand",
+  "sanitized": true,
+  "description": "Sanitized Booking.com Demand API v3.3 OpenAPI 3.1.0 fixture for TCK verification",
+  "interactions": [
+    {
+      "name": "search",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/accommodations/search"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "request_id": "req-search-1",
+          "data": [
+            {
+              "id": 98765,
+              "currency": { "booker": "EUR", "accommodation": "EUR" },
+              "products": [
+                {
+                  "id": "prod-101",
+                  "room": "deluxe-double",
+                  "number_available": 2,
+                  "number_of_adults": 2,
+                  "price": {
+                    "total": { "booker_currency": 310.25, "accommodation_currency": 310.25 },
+                    "base": { "booker_currency": 280.0, "accommodation_currency": 280.0 }
+                  },
+                  "policies": {
+                    "cancellation": { "type": "free_cancellation" },
+                    "meal_plan": { "plan": "breakfast_included" }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "order_preview",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/orders/preview"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "request_id": "req-preview-1",
+          "data": {
+            "order_token": "tok-bkd-123",
+            "accommodation": {
+              "id": 98765,
+              "currency": { "booker": "EUR", "accommodation": "EUR" },
+              "price": {
+                "total": { "booker_currency": 310.25 }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "order_create",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/orders/create"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "request_id": "req-create-1",
+          "data": {
+            "order": "ORD-BKD-555",
+            "accommodation": {
+              "reservation": "RES-999",
+              "pincode": "1234"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "order_details",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/orders/details/accommodations"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "request_id": "req-det-1",
+          "data": [
+            {
+              "order": "ORD-BKD-555",
+              "reservation": "RES-999",
+              "status": "confirmed",
+              "currency": { "booker": "EUR" },
+              "price": { "total": { "booker_currency": 310.25 } }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "order_cancel",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/orders/cancel"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "request_id": "req-cancel-1",
+          "data": { "status": "cancelled" }
+        }
+      }
+    },
+    {
+      "name": "constants_health",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/accommodations/constants"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "request_id": "req-const-1",
+          "data": {}
+        }
+      }
+    }
+  ]
+}

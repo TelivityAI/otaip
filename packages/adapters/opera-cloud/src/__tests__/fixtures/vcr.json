@@ -1,0 +1,142 @@
+{
+  "version": "1",
+  "supplierId": "opera-cloud",
+  "sanitized": true,
+  "description": "Sanitized Oracle OPERA Cloud OHIP Distribution v1 (v26.4) fixture for TCK verification",
+  "interactions": [
+    {
+      "name": "oauth_token",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/oauth/v1/tokens"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "access_token": "ohip-test-access-token",
+          "token_type": "Bearer",
+          "expires_in": 3600
+        }
+      }
+    },
+    {
+      "name": "shop_offers",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/shop/v1/hotels/"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "roomStays": [
+            {
+              "propertyInfo": {
+                "hotelCode": "SAND01",
+                "hotelName": "Example Grand OPERA Hotel"
+              },
+              "offers": [
+                {
+                  "bookingCode": "BAR-KING-01",
+                  "offerName": "Best Available Rate - King",
+                  "availabilityStatus": "AvailableForSale",
+                  "roomType": "KING",
+                  "ratePlanCode": "BAR",
+                  "total": {
+                    "amountBeforeTax": 300.0,
+                    "amountAfterTax": 345.6,
+                    "currencyCode": "USD"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "check_offer",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/shop/v1/hotels/[^/]+/offer$"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "offer": {
+            "bookingCode": "BAR-KING-01",
+            "availabilityStatus": "AvailableForSale",
+            "total": {
+              "amountAfterTax": 345.6,
+              "currencyCode": "USD"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "create_reservation",
+      "request": {
+        "method": "POST",
+        "urlPattern": "/book/v1/hotels/[^/]+/reservations$"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "reservations": {
+            "reservation": [
+              {
+                "reservationIdList": [
+                  { "id": "OHIP-CONF-101", "type": "Confirmation" }
+                ],
+                "reservationStatus": "Reserved",
+                "roomStay": {
+                  "total": { "amountAfterTax": 345.6, "currencyCode": "USD" }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "get_reservation",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/book/v1/hotels/"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "reservations": {
+            "reservation": [
+              {
+                "reservationIdList": [
+                  { "id": "OHIP-CONF-101", "type": "Confirmation" }
+                ],
+                "reservationStatus": "Reserved",
+                "externalReferences": [{ "id": "TCK-REF-1", "idContext": "OTAIP" }],
+                "roomStay": {
+                  "total": { "amountAfterTax": 345.6, "currencyCode": "USD" }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "cancel_reservation",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/cancellations"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "cancellationNumber": { "id": "CXL-OHIP-99", "type": "Cancellation" },
+          "status": "Cancelled"
+        }
+      }
+    }
+  ]
+}

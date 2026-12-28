@@ -316,13 +316,21 @@ function matchesInteraction(
   return true;
 }
 
+const NULL_BODY_STATUSES = new Set([101, 204, 205, 304]);
+
 function toHttpResponse(vcr: VcrResponse): Response {
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-    ...vcr.headers,
-  };
-  const payload =
-    typeof vcr.body === 'string' ? vcr.body : JSON.stringify(vcr.body ?? {});
+  const isNullBody = NULL_BODY_STATUSES.has(vcr.status);
+  const headers: Record<string, string> = isNullBody
+    ? { ...vcr.headers }
+    : {
+        'Content-Type': 'application/json',
+        ...vcr.headers,
+      };
+  const payload = isNullBody
+    ? null
+    : typeof vcr.body === 'string'
+      ? vcr.body
+      : JSON.stringify(vcr.body ?? {});
   return new Response(payload, {
     status: vcr.status,
     ...(vcr.statusText ? { statusText: vcr.statusText } : {}),
