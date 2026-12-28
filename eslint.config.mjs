@@ -48,6 +48,7 @@ export default defineConfig([
                 "./packages/adapters/hotelbeds/tsconfig.json",
                 "./packages/adapters/expedia-rapid/tsconfig.json",
                 "./packages/adapters/booking-demand/tsconfig.json",
+                "./packages/adapters/ratehawk/tsconfig.json",
                 "./packages/persistence-postgres/tsconfig.json",
                 "./packages/persistence-redis/tsconfig.json",
                 "./packages/aidm-xml/tsconfig.json",

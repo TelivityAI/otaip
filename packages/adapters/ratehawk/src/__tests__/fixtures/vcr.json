@@ -1,0 +1,187 @@
+{
+  "version": "1",
+  "supplierId": "ratehawk",
+  "sanitized": true,
+  "description": "Sanitized RateHawk / ETG Swagger 2.0 v3.0.0 fixture for TCK verification",
+  "interactions": [
+    {
+      "name": "serp_region",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/api/b2b/v3/search/serp/"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "ok",
+          "error": null,
+          "data": {
+            "total_hotels": 1,
+            "hotels": [
+              {
+                "hid": 100200,
+                "id": "grand_example_hotel",
+                "rates": [
+                  {
+                    "book_hash": "h-book-abc123",
+                    "room_code": "STD-DBL",
+                    "room_name": "Standard Double Room",
+                    "meal": "breakfast",
+                    "payment_options": {
+                      "payment_types": [
+                        {
+                          "amount": "245.00",
+                          "currency_code": "USD",
+                          "show_amount": "245.00",
+                          "show_currency_code": "USD",
+                          "type": "deposit",
+                          "cancellation_penalties": {
+                            "free_cancellation_before": "2026-09-10T00:00:00"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "prebook",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/api/b2b/v3/hotel/prebook"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "ok",
+          "error": null,
+          "data": {
+            "changes": { "price_changed": false },
+            "total_hotels": 1,
+            "hotels": [
+              {
+                "hid": 100200,
+                "id": "grand_example_hotel",
+                "rates": [
+                  {
+                    "book_hash": "p-book-xyz789",
+                    "payment_options": {
+                      "payment_types": [
+                        {
+                          "amount": "245.00",
+                          "currency_code": "USD",
+                          "type": "deposit"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "booking_form",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/api/b2b/v3/hotel/order/booking/form"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "ok",
+          "error": null,
+          "data": {
+            "order_id": 556677,
+            "item_id": 1,
+            "partner_order_id": "TCK-REF-1",
+            "payment_types": [
+              { "amount": "245.00", "currency_code": "USD", "type": "deposit" }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "booking_finish",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/api/b2b/v3/hotel/order/booking/finish"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "ok",
+          "error": null,
+          "data": {}
+        }
+      }
+    },
+    {
+      "name": "order_info",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/api/b2b/v3/hotel/order/info"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "ok",
+          "error": null,
+          "data": {
+            "total_orders": 1,
+            "orders": [
+              {
+                "order_id": 556677,
+                "status": "completed",
+                "amount_payable": { "amount": "245.00", "currency_code": "USD" },
+                "partner_data": { "order_id": "TCK-REF-1" },
+                "supplier_data": { "confirmation_id": "SUP-RH-1" }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "order_cancel",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/api/b2b/v3/hotel/order/cancel"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "ok",
+          "error": null,
+          "data": {
+            "amount_payable": { "amount": "0.00", "currency_code": "USD" },
+            "amount_refunded": { "amount": "245.00", "currency_code": "USD" }
+          }
+        }
+      }
+    },
+    {
+      "name": "overview_health",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/api/b2b/v3/overview"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "ok",
+          "error": null,
+          "data": { "endpoints": [] }
+        }
+      }
+    }
+  ]
+}

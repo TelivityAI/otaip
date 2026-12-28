@@ -22,6 +22,7 @@ export default defineConfig({
       '@otaip/adapter-hotelbeds': resolve(__dirname, 'packages/adapters/hotelbeds/src/index.ts'),
       '@otaip/adapter-expedia-rapid': resolve(__dirname, 'packages/adapters/expedia-rapid/src/index.ts'),
       '@otaip/adapter-booking-demand': resolve(__dirname, 'packages/adapters/booking-demand/src/index.ts'),
+      '@otaip/adapter-ratehawk': resolve(__dirname, 'packages/adapters/ratehawk/src/index.ts'),
       '@otaip/persistence-postgres': resolve(__dirname, 'packages/persistence-postgres/src/index.ts'),
       '@otaip/persistence-redis': resolve(__dirname, 'packages/persistence-redis/src/index.ts'),
       '@otaip/aidm-xml': resolve(__dirname, 'packages/aidm-xml/src/index.ts'),
