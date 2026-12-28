@@ -43,6 +43,19 @@ export {
   unwrapMutationOutcome,
 } from './vertical-guard.js';
 export type { BaseVerticalGuardOptions, GuardVerticalMutationParams } from './vertical-guard.js';
+export {
+  VERTICAL_APPROVAL_OPERATION_KEY,
+  VerticalApprovalError,
+  createApprovedVerticalOperations,
+  executeApprovedVerticalMutation,
+  verticalMutationApprovalInput,
+} from './vertical-approval.js';
+export type {
+  ApprovedVerticalAdapters,
+  ApprovedVerticalOperations,
+  VerticalApprovalGateConfig,
+  VerticalApprovalOperation,
+} from './vertical-approval.js';
 export { executeReversal, UnsupportedReversalError } from './reversal-saga.js';
 export type {
   ReversalKind,
