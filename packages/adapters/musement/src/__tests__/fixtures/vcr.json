@@ -1,0 +1,88 @@
+{
+  "version": "1",
+  "supplierId": "musement",
+  "sanitized": true,
+  "description": "Sanitized Musement (TUI) Partner API v3.5.0 (OpenAPI 3.1.0) fixture for TCK verification",
+  "interactions": [
+    {
+      "name": "search_activities",
+      "request": { "method": "GET", "urlIncludes": "/activities" },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "uuid": "mus-act-1",
+              "title": "Colosseum Arena Floor Tour",
+              "description": "Guided tour with arena floor access.",
+              "cover_image_url": "https://cdn.example.com/musement-colosseum.jpg",
+              "duration": "PT3H",
+              "latitude": 41.8902,
+              "longitude": 12.4922,
+              "retail_price": { "currency": "EUR", "value": 54.0, "formatted_value": "€54.00" },
+              "free_cancellation": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "add_cart_item",
+      "request": { "method": "POST", "urlIncludes": "/items" },
+      "response": {
+        "status": 200,
+        "body": { "status": "PREBOOK_OK", "quantity": 1 }
+      }
+    },
+    {
+      "name": "create_cart",
+      "request": { "method": "POST", "urlIncludes": "/carts" },
+      "response": {
+        "status": 200,
+        "body": { "uuid": "mus-cart-1" }
+      }
+    },
+    {
+      "name": "create_order",
+      "request": { "method": "POST", "urlIncludes": "/orders" },
+      "response": {
+        "status": 200,
+        "body": {
+          "uuid": "mus-ord-1",
+          "identifier": "TCK-ACT-1",
+          "status": "OK",
+          "items": [{ "uuid": "mus-item-1", "status": "OK" }]
+        }
+      }
+    },
+    {
+      "name": "get_order",
+      "request": { "method": "GET", "urlIncludes": "/orders/" },
+      "response": {
+        "status": 200,
+        "body": {
+          "uuid": "mus-ord-1",
+          "identifier": "TCK-ACT-1",
+          "status": "OK",
+          "items": [{ "uuid": "mus-item-1", "status": "OK" }]
+        }
+      }
+    },
+    {
+      "name": "cancel_order_item",
+      "request": { "method": "DELETE", "urlIncludes": "/orders/" },
+      "response": {
+        "status": 204,
+        "body": null
+      }
+    },
+    {
+      "name": "cities_health",
+      "request": { "method": "GET", "urlIncludes": "/cities" },
+      "response": {
+        "status": 200,
+        "body": []
+      }
+    }
+  ]
+}
