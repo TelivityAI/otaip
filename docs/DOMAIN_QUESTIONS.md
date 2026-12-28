@@ -18,8 +18,8 @@ pnpm gen:domain-questions
 | [NDC](#ndc) | 23 | IATA NDC / ONE Order / AIDM XML & JSON flows, Offer/Order servicing, and carrier schema profiles. |
 | [GDS](#gds) | 19 | GDS commands, PNR structure, queue workflows, TTL policies, married segments, and passive status codes. |
 | [Lodging](#lodging) | 25 | Hotel, activity, and transfer mapping, cancellation rules, rates, and bedbank integrations. |
-| [Other](#other) | 37 | Cross-cutting domain questions (e.g. MCT, IRROPS/EU261, US DOT, or payment finality). |
-| **Total** | **120** | All `TODO: DOMAIN_QUESTION` markers under `packages/` |
+| [Other](#other) | 41 | Cross-cutting domain questions (e.g. MCT, IRROPS/EU261, US DOT, or payment finality). |
+| **Total** | **124** | All `TODO: DOMAIN_QUESTION` markers under `packages/` |
 
 ## ATPCO
 
@@ -145,6 +145,10 @@ Cross-cutting domain questions (e.g. MCT, IRROPS/EU261, US DOT, or payment final
 
 | Location | Question |
 |---|---|
+| [`packages/adapters/ticket-evolution/src/index.ts:8`](../packages/adapters/ticket-evolution/src/index.ts#L8) | Confirm Ticket Evolution buyer client creation vs brokerage office Buy Order policy (Buy/Sell with `client_id` + `seller_id` vs wholesale Buy Order with `buyer_id`). |
+| [`packages/adapters/ticket-evolution/src/index.ts:9`](../packages/adapters/ticket-evolution/src/index.ts#L9) | Confirm Ticket Evolution fee, tax (`tax_signature` / Tax Quotes), and shipping breakdown ownership and all-in pricing disclosure rules by jurisdiction. |
+| [`packages/adapters/ticket-evolution/src/index.ts:10`](../packages/adapters/ticket-evolution/src/index.ts#L10) | Confirm Ticket Evolution live payment method types (`credit_card` Braintree nonce vs `offline` vs `evopay`) and fraud-prevention field requirements (`created_by_ip_address`, `session_id`). |
+| [`packages/adapters/ticket-evolution/src/index.ts:11`](../packages/adapters/ticket-evolution/src/index.ts#L11) | Confirm Ticket Evolution `pending_substitution` acceptance/rejection rules and when replacement orders should be submitted via `substitute_order_link_id`. |
 | [`packages/agents/exchange/src/change-management/us-dot-24h.ts:77`](../packages/agents/exchange/src/change-management/us-dot-24h.ts#L77) | timezone when departure is date-only vs local scheduled time. |
 | [`packages/agents/exchange/src/involuntary-rebook/rebook-engine.ts:17`](../packages/agents/exchange/src/involuntary-rebook/rebook-engine.ts#L17) | DQ-IRROP-1 per-carrier IRROP threshold catalogue |
 | [`packages/agents/exchange/src/involuntary-rebook/rebook-engine.ts:95`](../packages/agents/exchange/src/involuntary-rebook/rebook-engine.ts#L95) | DQ-IRROP-2 per-carrier MCT / misconnect definition |
