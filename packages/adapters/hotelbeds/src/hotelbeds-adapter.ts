@@ -29,6 +29,7 @@ import {
   mapActivityAvailability,
   mapActivityBookingResponse,
   mapActivityCancellation,
+  mapActivityDetailResponse,
 } from './activities-mapper.js';
 import {
   mapTransferAvailability,
@@ -54,13 +55,20 @@ import type {
   ActivityBookRequest,
   ActivityBookResponse,
   ActivityCancelResponse,
+  ActivityDetailRequest,
+  ActivityDetailResult,
+  ActivityGetBookingOptions,
   ActivityOffer,
+  ActivityReconfirmOptions,
   ActivitySearchRequest,
   HotelbedsActivitiesAvailabilityRequest,
   HotelbedsActivitiesAvailabilityResponse,
   HotelbedsActivitiesBookingRequest,
   HotelbedsActivitiesBookingResponse,
   HotelbedsActivitiesCancellationResponse,
+  HotelbedsActivitiesDetailRequest,
+  HotelbedsActivitiesDetailResponse,
+  HotelbedsActivitiesReconfirmRequest,
 } from './activities-types.js';
 import type {
   HotelbedsTransfersAvailabilityRequest,
@@ -106,26 +114,32 @@ export interface HotelbedsTransferCancelOptions extends HotelbedsBookOptions {
 
 function isUnsafeHotelbedsPath(method: string, path: string): boolean {
   const upper = method.toUpperCase();
-  const pathOnly = path.split('?')[0] ?? path;
-  const query = path.includes('?') ? (path.split('?')[1] ?? '') : '';
+  const qIndex = path.indexOf('?');
+  const pathOnly = qIndex >= 0 ? path.slice(0, qIndex) : path;
+  const query = qIndex >= 0 ? path.slice(qIndex + 1) : '';
+  const params = new URLSearchParams(query);
 
   if (upper === 'POST') {
     if (pathOnly === `${HOTELS_BASE_PATH}/bookings`) return true;
-    if (pathOnly === `${ACTIVITIES_BASE_PATH}/activities/booking`) return true;
     if (pathOnly === `${TRANSFERS_BASE_PATH}/bookings`) return true;
+  }
+  if (upper === 'PUT') {
+    if (pathOnly === `${ACTIVITIES_BASE_PATH}/bookings`) return true;
+    if (pathOnly === `${ACTIVITIES_BASE_PATH}/bookings/preconfirm`) return true;
+    if (pathOnly === `${ACTIVITIES_BASE_PATH}/bookings/reconfirm`) return true;
   }
   if (upper === 'DELETE') {
     // Hard hotel cancel — SIMULATION may retry
     if (
       pathOnly.startsWith(`${HOTELS_BASE_PATH}/bookings/`) &&
-      query.includes('cancellationFlag=CANCELLATION')
+      params.get('cancellationFlag') === 'CANCELLATION'
     ) {
       return true;
     }
     // Hard activity cancel
     if (
       pathOnly.startsWith(`${ACTIVITIES_BASE_PATH}/bookings/`) &&
-      query.includes('cancellationFlag=CANCELLATION')
+      params.get('cancellationFlag') === 'CANCELLATION'
     ) {
       return true;
     }
@@ -133,7 +147,7 @@ function isUnsafeHotelbedsPath(method: string, path: string): boolean {
     if (
       pathOnly.includes(`${TRANSFERS_BASE_PATH}/bookings/`) &&
       pathOnly.includes('/reference/') &&
-      !query.includes('simulation=true')
+      params.get('simulation') !== 'true'
     ) {
       return true;
     }
@@ -359,21 +373,26 @@ export class HotelbedsAdapter implements HotelSourceAdapter {
   }
 
   // -------------------------------------------------------------------------
-  // Activities API — search / book / cancel
+  // Activities API 3.0 — search / details / book / preconfirm / reconfirm / get / cancel
   // -------------------------------------------------------------------------
 
   async searchActivities(request: ActivitySearchRequest): Promise<ActivityOffer[]> {
+    const searchFilterItems: Array<{ type: string; value: string }> = [
+      { type: 'destination', value: request.destination.toUpperCase() },
+    ];
+    if (request.category) {
+      searchFilterItems.push({ type: 'segment', value: request.category });
+    }
+    const paxes: Array<{ age: number }> = [
+      ...Array.from({ length: request.paxes.adults }, () => ({ age: 30 })),
+      ...(request.paxes.children ?? []).map((age) => ({ age })),
+    ];
     const body: HotelbedsActivitiesAvailabilityRequest = {
-      filters: {
-        searchFilterItems: [{ type: 'destination', value: request.destination.toUpperCase() }],
-      },
+      filters: [{ searchFilterItems }],
       from: request.dateFrom,
       to: request.dateTo,
-      paxes: {
-        adults: request.paxes.adults,
-        ...(request.paxes.children ? { children: request.paxes.children } : {}),
-      },
-      ...(request.category ? { category: request.category } : {}),
+      paxes,
+      ...(request.language ? { language: request.language } : {}),
     };
     const response = (await this.request(
       'POST',
@@ -384,6 +403,54 @@ export class HotelbedsAdapter implements HotelSourceAdapter {
     return mapActivityAvailability(response);
   }
 
+  async getActivityDetails(request: ActivityDetailRequest): Promise<ActivityDetailResult> {
+    const body: HotelbedsActivitiesDetailRequest = {
+      code: request.activityCode,
+      ...(request.modalityCode ? { modalityCode: request.modalityCode } : {}),
+      from: request.dateFrom,
+      to: request.dateTo,
+      ...(request.language ? { language: request.language } : {}),
+      paxes: request.paxes,
+    };
+    const path =
+      request.full === false
+        ? `${ACTIVITIES_BASE_PATH}/activities/details`
+        : `${ACTIVITIES_BASE_PATH}/activities/details/full`;
+    const response = (await this.request(
+      'POST',
+      path,
+      body,
+      request.signal ? { signal: request.signal } : {},
+    )) as HotelbedsActivitiesDetailResponse;
+    return mapActivityDetailResponse(response);
+  }
+
+  private buildActivityBookingBody(request: ActivityBookRequest): HotelbedsActivitiesBookingRequest {
+    const activityItem: HotelbedsActivitiesBookingRequest['activities'][number] = {
+      ...(request.rateKey
+        ? { rateKey: request.rateKey }
+        : { activityCode: request.activityCode, modalityCode: request.modalityCode }),
+      from: request.date,
+      to: request.dateTo ?? request.date,
+      paxes: request.paxes,
+      ...(request.answers && request.answers.length > 0
+        ? {
+            answers: request.answers.map((a) => ({
+              question: { code: a.questionCode },
+              answer: a.answer,
+            })),
+          }
+        : {}),
+    };
+
+    return {
+      language: request.language ?? 'en',
+      clientReference: request.clientReference,
+      holder: request.holder,
+      activities: [activityItem],
+    };
+  }
+
   async bookActivity(request: ActivityBookRequest): Promise<ActivityBookResponse> {
     const key = request.idempotencyKey?.trim();
     if (this.liveMode && !key) {
@@ -392,24 +459,13 @@ export class HotelbedsAdapter implements HotelSourceAdapter {
       );
     }
     const idempotencyKey = key ?? `hotelbeds-activity-book:${request.clientReference}`;
-
-    const body: HotelbedsActivitiesBookingRequest = {
-      activities: [
-        {
-          activityCode: request.activityCode,
-          modalityCode: request.modalityCode,
-          from: request.date,
-          paxes: request.paxes,
-        },
-      ],
-      holder: request.holder,
-      clientReference: request.clientReference,
-    };
+    const body = this.buildActivityBookingBody(request);
 
     return this.moneyPath.executeUnsafeOrThrow({
       operation: 'bookActivity',
       idempotencyKey,
       request: {
+        ...(request.rateKey ? { rateKey: request.rateKey } : {}),
         activityCode: request.activityCode,
         modalityCode: request.modalityCode,
         clientReference: request.clientReference,
@@ -417,14 +473,109 @@ export class HotelbedsAdapter implements HotelSourceAdapter {
       supplierId: 'hotelbeds',
       fn: async () => {
         const response = (await this.request(
-          'POST',
-          `${ACTIVITIES_BASE_PATH}/activities/booking`,
+          'PUT',
+          `${ACTIVITIES_BASE_PATH}/bookings`,
           body,
           request.signal ? { signal: request.signal } : {},
         )) as HotelbedsActivitiesBookingResponse;
         return mapActivityBookingResponse(response);
       },
     });
+  }
+
+  /**
+   * Preconfirm an activity booking (two-step hold, locks allotment for 30 min).
+   * Returns `PRECONFIRMED` status — not `ON_REQUEST` (DQ-A3 CLOSED).
+   */
+  async preconfirmActivity(request: ActivityBookRequest): Promise<ActivityBookResponse> {
+    const key = request.idempotencyKey?.trim();
+    if (this.liveMode && !key) {
+      throw new MoneyPathError(
+        'HotelbedsAdapter.preconfirmActivity requires idempotencyKey in live mode (DoD 1/2)',
+      );
+    }
+    const idempotencyKey = key ?? `hotelbeds-activity-preconfirm:${request.clientReference}`;
+    const body = this.buildActivityBookingBody(request);
+
+    return this.moneyPath.executeUnsafeOrThrow({
+      operation: 'preconfirmActivity',
+      idempotencyKey,
+      request: {
+        ...(request.rateKey ? { rateKey: request.rateKey } : {}),
+        activityCode: request.activityCode,
+        modalityCode: request.modalityCode,
+        clientReference: request.clientReference,
+      },
+      supplierId: 'hotelbeds',
+      fn: async () => {
+        const response = (await this.request(
+          'PUT',
+          `${ACTIVITIES_BASE_PATH}/bookings/preconfirm`,
+          body,
+          request.signal ? { signal: request.signal } : {},
+        )) as HotelbedsActivitiesBookingResponse;
+        return mapActivityBookingResponse(response);
+      },
+    });
+  }
+
+  /**
+   * Reconfirm a previously preconfirmed activity booking.
+   * Official: PUT /activity-api/3.0/bookings/reconfirm.
+   */
+  async reconfirmActivity(
+    bookingReference: string,
+    options?: ActivityReconfirmOptions,
+  ): Promise<ActivityBookResponse> {
+    const key = options?.idempotencyKey?.trim();
+    if (this.liveMode && !key) {
+      throw new MoneyPathError(
+        'HotelbedsAdapter.reconfirmActivity requires idempotencyKey in live mode (DoD 1/2)',
+      );
+    }
+    const language = options?.language?.trim() || 'en';
+    const idempotencyKey = key ?? `hotelbeds-activity-reconfirm:${bookingReference}`;
+    const body: HotelbedsActivitiesReconfirmRequest = {
+      language,
+      reference: bookingReference,
+    };
+
+    return this.moneyPath.executeUnsafeOrThrow({
+      operation: 'reconfirmActivity',
+      idempotencyKey,
+      request: { bookingReference, language },
+      supplierId: 'hotelbeds',
+      fn: async () => {
+        const response = (await this.request(
+          'PUT',
+          `${ACTIVITIES_BASE_PATH}/bookings/reconfirm`,
+          body,
+          options?.signal ? { signal: options.signal } : {},
+        )) as HotelbedsActivitiesBookingResponse;
+        return mapActivityBookingResponse(response);
+      },
+    });
+  }
+
+  /**
+   * Retrieve an activity booking by reference.
+   * Official: GET /activity-api/3.0/bookings/{language}/{reference}.
+   */
+  async getActivityBooking(
+    bookingReference: string,
+    options?: ActivityGetBookingOptions,
+  ): Promise<ActivityBookResponse> {
+    const language = options?.language?.trim() || 'en';
+    const path =
+      `${ACTIVITIES_BASE_PATH}/bookings/${encodeURIComponent(language)}/` +
+      `${encodeURIComponent(bookingReference)}`;
+    const response = (await this.request(
+      'GET',
+      path,
+      undefined,
+      options?.signal ? { signal: options.signal } : {},
+    )) as HotelbedsActivitiesBookingResponse;
+    return mapActivityBookingResponse(response);
   }
 
   /**
