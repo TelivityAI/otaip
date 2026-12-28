@@ -17,9 +17,9 @@ pnpm gen:domain-questions
 | [BSP](#bsp) | 7 | BSP HOT / ARC IAR reconciliation, settlement, commission recall, ADM/ACM, and remittance rules. |
 | [NDC](#ndc) | 23 | IATA NDC / ONE Order / AIDM XML & JSON flows, Offer/Order servicing, and carrier schema profiles. |
 | [GDS](#gds) | 19 | GDS commands, PNR structure, queue workflows, TTL policies, married segments, and passive status codes. |
-| [Lodging](#lodging) | 24 | Hotel, activity, and transfer mapping, cancellation rules, rates, and bedbank integrations. |
-| [Other](#other) | 37 | Cross-cutting domain questions (e.g. MCT, IRROPS/EU261, US DOT, or payment finality). |
-| **Total** | **119** | All `TODO: DOMAIN_QUESTION` markers under `packages/` |
+| [Lodging](#lodging) | 25 | Hotel, activity, and transfer mapping, cancellation rules, rates, and bedbank integrations. |
+| [Other](#other) | 41 | Cross-cutting domain questions (e.g. MCT, IRROPS/EU261, US DOT, or payment finality). |
+| **Total** | **124** | All `TODO: DOMAIN_QUESTION` markers under `packages/` |
 
 ## ATPCO
 
@@ -126,6 +126,7 @@ Hotel, activity, and transfer mapping, cancellation rules, rates, and bedbank in
 | [`packages/adapters/hotelbeds/src/field-mapper.ts:9`](../packages/adapters/hotelbeds/src/field-mapper.ts#L9) | ` rather than |
 | [`packages/adapters/hotelbeds/src/field-mapper.ts:63`](../packages/adapters/hotelbeds/src/field-mapper.ts#L63) | do we keep the suffix tier (EST/LUJ/LUX) anywhere? |
 | [`packages/adapters/hotelbeds/src/field-mapper.ts:102`](../packages/adapters/hotelbeds/src/field-mapper.ts#L102) | confirm whether downstream agents normalize this or |
+| [`packages/adapters/hotelbeds/src/hotelbeds-adapter.ts:636`](../packages/adapters/hotelbeds/src/hotelbeds-adapter.ts#L636) | [Transfers] DQ-T3 — outbound request clock timezone (local at `from` vs UTC) is unresolved; pass YYYY-MM-DDTHH:mm:ss through verbatim without conversion. |
 | [`packages/adapters/mews/src/index.ts:5`](../packages/adapters/mews/src/index.ts#L5) | Confirm Mews stay-service time-unit boundary rules (property local timezone vs UTC midnight `FirstTimeUnitStartUtc`/`LastTimeUnitStartUtc`, `AgeCategoryId` adult/child mapping, and city tax inclusion in `TotalAmount`) before certifying multi-timezone live bookings. |
 | [`packages/adapters/nuitee-liteapi/src/index.ts:181`](../packages/adapters/nuitee-liteapi/src/index.ts#L181) | Confirm Nuitee LiteAPI cancellation_fee vs refund_amount reconciliation rules and mandatory fee treatment. |
 | [`packages/adapters/nuitee-liteapi/src/mapper.ts:45`](../packages/adapters/nuitee-liteapi/src/mapper.ts#L45) | Confirm destination resolution strategy for Nuitee LiteAPI /hotels/rates (hotelIds vs cityName/countryCode vs placeId lookup via /data/places). |
@@ -144,6 +145,10 @@ Cross-cutting domain questions (e.g. MCT, IRROPS/EU261, US DOT, or payment final
 
 | Location | Question |
 |---|---|
+| [`packages/adapters/ticket-evolution/src/index.ts:8`](../packages/adapters/ticket-evolution/src/index.ts#L8) | Confirm Ticket Evolution buyer client creation vs brokerage office Buy Order policy (Buy/Sell with `client_id` + `seller_id` vs wholesale Buy Order with `buyer_id`). |
+| [`packages/adapters/ticket-evolution/src/index.ts:9`](../packages/adapters/ticket-evolution/src/index.ts#L9) | Confirm Ticket Evolution fee, tax (`tax_signature` / Tax Quotes), and shipping breakdown ownership and all-in pricing disclosure rules by jurisdiction. |
+| [`packages/adapters/ticket-evolution/src/index.ts:10`](../packages/adapters/ticket-evolution/src/index.ts#L10) | Confirm Ticket Evolution live payment method types (`credit_card` Braintree nonce vs `offline` vs `evopay`) and fraud-prevention field requirements (`created_by_ip_address`, `session_id`). |
+| [`packages/adapters/ticket-evolution/src/index.ts:11`](../packages/adapters/ticket-evolution/src/index.ts#L11) | Confirm Ticket Evolution `pending_substitution` acceptance/rejection rules and when replacement orders should be submitted via `substitute_order_link_id`. |
 | [`packages/agents/exchange/src/change-management/us-dot-24h.ts:77`](../packages/agents/exchange/src/change-management/us-dot-24h.ts#L77) | timezone when departure is date-only vs local scheduled time. |
 | [`packages/agents/exchange/src/involuntary-rebook/rebook-engine.ts:17`](../packages/agents/exchange/src/involuntary-rebook/rebook-engine.ts#L17) | DQ-IRROP-1 per-carrier IRROP threshold catalogue |
 | [`packages/agents/exchange/src/involuntary-rebook/rebook-engine.ts:95`](../packages/agents/exchange/src/involuntary-rebook/rebook-engine.ts#L95) | DQ-IRROP-2 per-carrier MCT / misconnect definition |

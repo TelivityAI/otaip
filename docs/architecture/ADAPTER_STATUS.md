@@ -5,7 +5,7 @@
 | Adapter | Package | Search | Price | Book | Ticket | Cancel | Status |
 |---------|---------|--------|-------|------|--------|--------|--------|
 | Duffel | `@otaip/adapter-duffel` (`packages/adapters/duffel/`) | Yes (Flights, Cars) | Yes | Yes | Via order `documents` / `getOrder` (no separate ticket API) | Flights (`order_cancellations` quote + confirm) & Cars | library (requires credentials) |
-| Hotelbeds | `@otaip/adapter-hotelbeds` (`packages/adapters/hotelbeds/`) | Yes (Hotels, Activities, Transfers) | `checkRate` (Hotels) | Yes (Hotels, Activities, Transfers) | N/A | Yes (Hotels simulate/cancel, Activities cancel, Transfers cancel) | library (requires credentials) |
+| Hotelbeds | `@otaip/adapter-hotelbeds` (`packages/adapters/hotelbeds/`) | Yes (Hotels, Activities 3.0, Transfers 1.0) | `checkRate` (Hotels) | Yes (Hotels, Activities, Transfers) | N/A | Yes (Hotels simulate/cancel, Activities cancel, Transfers cancel) | library (`HotelbedsActivityAdapter` & `HotelbedsTransferAdapter` TCK verified; requires credentials) |
 | Mews | `@otaip/adapter-mews` (`packages/adapters/mews/`) | Yes (Hotels / PMS) | `checkRate` (`reservations/price`) | Yes (`reservations/add`) | N/A | Yes (`reservations/cancel`) | library (public demo available) |
 | Expedia Rapid | `@otaip/adapter-expedia-rapid` (`packages/adapters/expedia-rapid/`) | Yes (Hotels) | `checkRate` (price-check link) | Yes (`POST /itineraries`) | N/A | Yes (`DELETE /itineraries/{id}`) | library (`EAN` SHA-512; TCK verified) |
 | Booking.com Demand | `@otaip/adapter-booking-demand` (`packages/adapters/booking-demand/`) | Yes (Hotels) | `checkRate` (`/orders/preview`) | Yes (`/orders/create`) | N/A | Yes (`/orders/cancel`) | library (`Bearer` + `X-Affiliate-Id`; TCK verified) |
@@ -14,6 +14,7 @@
 | Cloudbeds | `@otaip/adapter-cloudbeds` (`packages/adapters/cloudbeds/`) | Yes (Hotels) | `checkRate` (`getRate`) | Yes (`POST /postReservation`) | N/A | Yes (`PUT /putReservation` `canceled`) | library (`x-api-key` or OAuth2; TCK verified) |
 | Nuitee / LiteAPI | `@otaip/adapter-nuitee-liteapi` (`packages/adapters/nuitee-liteapi/`) | Yes (Hotels) | `checkRate` (`prebook`) | Yes (`rates/book`) | N/A | Yes (`PUT /bookings/{id}`) | library (`X-API-Key`; TCK verified) |
 | Channex.io | `@otaip/adapter-channex` (`packages/adapters/channex/`) | Yes (Hotels) | N/A | Yes (`POST /bookings`) | N/A | Yes (`GET` + `PUT /bookings/{id}` `cancelled`) | library (`user-api-key`; TCK verified) |
+| Ticket Evolution v9 | `@otaip/adapter-ticket-evolution` (`packages/adapters/ticket-evolution/`) | Yes (Events, Listings) | N/A | Yes (`POST /v9/orders`) | N/A | N/A (final sale) | library (`X-Token` + HMAC-SHA256 `X-Signature`; TCK verified) |
 
 ## Connect Framework Adapters
 
@@ -82,6 +83,10 @@ The **OTAIP TCK** (`runAdapterTck` + sanitized VCR fixture helpers in `packages/
   - **Cloudbeds PMS v1.3**: OpenAPI 3.0.1 `cloudbeds/openapi-specs` `src/pms-v1.3-openapi.yaml` (`x-api-key` or OAuth2 `Bearer`; form-encoded reservation mutations).
   - **Nuitee Connect / LiteAPI v3.0**: OpenAPI 3.0.0 `https://docs.liteapi.travel/openapi/api-{search,booking,hotel-data}.json` (`X-API-Key`; dual `api.liteapi.travel` and `book.liteapi.travel` hosts; non-PAN payment methods only).
   - **Channex.io v1**: OpenAPI 3.1.0 `https://openapi.channex.io/public/openapi.json` (`user-api-key`; `GET` before `PUT /bookings/{id}` cancellation update).
+- Verified public specification sources for Event Ticketing adapters:
+  - **Ticket Evolution v9**: REST docs `https://victorylive.atlassian.net/wiki/spaces/API` (`X-Token` + HMAC-SHA256 Base64 `X-Signature`; `GET /v9/listings` replaces deprecated `/v9/ticket_groups`; `splits[]` validated pre-order; final-sale secondary-exchange semantics; ships `MockTicketEvolutionAdapter`).
+- Hotelbeds Activities 3.0 (`HotelbedsActivityAdapter`) and Transfers 1.0 (`HotelbedsTransferAdapter`) implement canonical `@otaip/core` `ActivityAdapter` and `TransferAdapter` contracts and pass `runActivityAdapterTck` / `runTransferAdapterTck` against sanitized VCR fixtures (`packages/adapters/hotelbeds/src/__fixtures__/vcr-{activities,transfers}-tck.json`).
+- **Holibob (Activities GraphQL)**: Public schema verification is complete; adapter implementation remains gated on partner GraphQL SDL and sandbox credentials (`HOLIBOB_API_KEY`, `HOLIBOB_SECRET`).
 - `@otaip/aidm-xml` provides XXE-safe bidirectional mapping between OTAIP JSON `Offer`/`Order` schemas and IATA AIDM 24.1 / NDC 21.3 XML envelopes (`OrderCreateRQ/RS`, `OrderViewRS`, `OrderChangeRQ`, `OrderCancelRQ`).
 - Both `@otaip/adapter-duffel` (`MockDuffelAdapter`) and `@otaip/adapter-hotelbeds` (`MockHotelbedsAdapter`) ship mock adapters for zero-key development and testing, and power `npx @otaip/cli demo` and the interactive Playground (`examples/ota` + `examples/platform-ui`).
 - Hotelbeds uses per-request `Api-key` + `X-Signature` (`SHA256(apiKey + secret + unixTimestamp)`) auth across Hotels, Activities, and Transfers APIs. The sandbox environment is capped at 50 requests/day.

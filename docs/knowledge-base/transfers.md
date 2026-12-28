@@ -7,12 +7,12 @@ captured as an open `DOMAIN_QUESTION` at the bottom — never invent.
 
 ## Endpoints
 
-| Operation     | Method | Path |
-| ------------- | ------ | ---- |
-| Availability  | GET/POST | `/transfer-api/1.0/availability` *(Simple = path params; adapter currently POSTs brief JSON body)* |
-| Booking       | POST   | `/transfer-api/1.0/bookings` |
-| Booking detail | GET  | `/transfer-api/1.0/bookings/{language}/reference/{booking_reference}` |
-| Cancellation  | DELETE | `/transfer-api/1.0/bookings/{language}/reference/{booking_reference}` |
+| Operation           | Method | Path |
+| ------------------- | ------ | ---- |
+| Availability Simple | GET    | `/transfer-api/1.0/availability/{language}/from/{fromType}/{fromCode}/to/{toType}/{toCode}/{outbound}/{adults}/{children}/{infants}` |
+| Booking             | POST   | `/transfer-api/1.0/bookings` |
+| Booking detail      | GET    | `/transfer-api/1.0/bookings/{language}/reference/{booking_reference}` |
+| Cancellation        | DELETE | `/transfer-api/1.0/bookings/{language}/reference/{booking_reference}` |
 
 Base URL is the same Hotelbeds host as Hotels (`api.test.hotelbeds.com` for
 sandbox, `api.hotelbeds.com` for production). Path prefix is `/transfer-api/1.0`.
@@ -22,42 +22,40 @@ sandbox, `api.hotelbeds.com` for production). Path prefix is `/transfer-api/1.0`
 Identical to Hotels API — `Api-key` + `X-Signature: SHA256(apiKey + secret + utcSeconds)`.
 Reuse `buildAuthHeaders()` from `auth.ts`.
 
-## Availability — request
-
-Vendor brief shape (what the adapter currently posts):
-
-```json
-{
-  "language": "en",
-  "from": { "type": "IATA", "code": "BCN" },
-  "to":   { "type": "ATLAS", "code": "1234" },
-  "outbound": { "date": "2026-06-01", "time": "14:30" },
-  "adults": 2,
-  "children": 0
-}
-```
-
-Official Availability Simple uses path segments and a combined outbound
-dateTime, e.g.
-`.../from/ATLAS/265/to/IATA/PMI/2021-08-17T12:15:00/2/0/0`.
+## Availability Simple — request
 
 Cited: https://developer.hotelbeds.com/documentation/transfers/booking-api/search-availability/availability-simple/
 
-- `from.type` / `to.type`: `IATA | ATLAS | GPS | PORT | STATION` (official; brief
-  documented IATA/ATLAS/GPS only).
+One-way:
+```
+GET /transfer-api/1.0/availability/{language}/from/{fromType}/{fromCode}/to/{toType}/{toCode}/{outbound}/{adults}/{children}/{infants}
+```
+
+Example:
+```
+GET /transfer-api/1.0/availability/en/from/ATLAS/265/to/IATA/PMI/2026-08-17T12:15:00/2/0/0
+```
+
+Round-trip (optional `inbound` segment, not modeled on adapter — see DQ-T8):
+```
+GET /transfer-api/1.0/availability/{language}/from/{fromType}/{fromCode}/to/{toType}/{toCode}/{outbound}/{inbound}/{adults}/{children}/{infants}
+```
+
+- `fromType` / `toType`: `IATA | ATLAS | GPS | PORT | STATION`.
 - **GPS code format (DQ-T2 CLOSED):** *"Latitude and longitude coordinates, A
-  minimum of three decimal places is required"*. Observed encoding (Activities
-  GPS filter example and Transfers confirmation rateKey samples):
-  `"lat, lon"` comma-separated, e.g. `"41.40529898888071, 2.181130939007672"` /
-  `"41.39347365813525, 2.1628669129116207"`. Description + full address required
-  at confirmation for GPS services.
-- Optional `inbound` dateTime for round-trip (documented; adapter one-way scope).
+  minimum of three decimal places is required"*. Observed encoding:
+  `"lat, lon"` comma-separated (must be URL-encoded as a path segment).
+  Description + full address required at confirmation for GPS services.
+- `outbound`: `YYYY-MM-DDTHH:mm:ss` (must be URL-encoded when sent as a path
+  segment). Request-clock timezone remains open — see **DQ-T3**.
+- `adults` (12–99), `children` (3–11), `infants` (0–2).
 
 ## Availability — response shape (official)
 
 Cited Availability Simple response parameters + published response sample:
 
-- `services[].transferType`: `SHARED | PRIVATE` (official; brief also listed LUXURY).
+- `services[].rateKey` — internal opaque key consumed by `POST /bookings`.
+- `services[].transferType`: `SHARED | PRIVATE` (official; brief also listed `LUXURY`).
 - `services[].price.totalAmount` / `services[].price.netAmount` / `currencyId`.
 - `services[].maxPaxCapacity` — passenger limit of the **transfer service**
   (vehicle/service capacity), not a per-seat price unit.
@@ -67,21 +65,62 @@ Cited Availability Simple response parameters + published response sample:
   time."* Cancel docs likewise: *"Cancellations always take into account day and
   time of the destination."*
 
-## Booking — response
+## Booking — request & response
 
 Cited: https://developer.hotelbeds.com/documentation/transfers/booking-api/booking-post-booking/booking-request/
-and Booking Detail / Booking List / Booking Cancellation docs.
 
-Documented booking / transfer status values in those Transfers pages:
-**`CONFIRMED` | `CANCELLED` | `MODIFIED`**.
+`POST /transfer-api/1.0/bookings` (money-path / once-only).
 
-The vendor brief also listed `'ON_REQUEST'`. Whether Transfers confirm can
-return `ON_REQUEST`, and what retrieval/poll cadence applies if so, is **not
-closed from Transfers-specific docs** — see DQ-T6 (do not infer from Activities
-portal marketing copy).
+Request example:
 
-Retrieval: `GET .../bookings/{language}/reference/{booking_reference}`
-(Booking Detail).
+```json
+{
+  "language": "en",
+  "holder": {
+    "name": "Alex",
+    "surname": "Traveler",
+    "email": "[REDACTED]",
+    "phone": "[REDACTED]"
+  },
+  "transfers": [
+    {
+      "rateKey": "ARRIVAL|IATA|BCN|ATLAS|57|...",
+      "transferDetails": [
+        {
+          "type": "FLIGHT",
+          "direction": "ARRIVAL",
+          "code": "XX1234",
+          "companyName": "Example Air"
+        }
+      ]
+    }
+  ],
+  "clientReference": "OTAIP-REF-001"
+}
+```
+
+Response envelope:
+
+- Official response wraps bookings in `bookings[]` (`RS/bookings/booking/...`).
+  Each booking contains `reference`, `status`, `clientReference`, and
+  `transfers[]` with `pickupInformation` (`from`, `to`, `date`, `time`,
+  `pickup.description`).
+- Some legacy/brief shapes wrap a single `booking` object with `pickup`. The
+  mapper tolerates both `bookings[]` and `booking`.
+- Documented booking / transfer status values in Transfers pages:
+  **`CONFIRMED` | `CANCELLED` | `MODIFIED`**.
+- The vendor brief also listed `'ON_REQUEST'`. Whether Transfers confirm can
+  return `ON_REQUEST`, and what retrieval/poll cadence applies if so, is **not
+  closed from Transfers-specific docs** — see **DQ-T6** (do not infer from
+  Activities portal marketing copy).
+
+### Booking detail (retrieval)
+
+Cited: https://developer.hotelbeds.com/documentation/transfers/booking-api/booking-post-booking/booking-detail/
+
+`GET /transfer-api/1.0/bookings/{language}/reference/{booking_reference}`
+returns the same `bookings[]` envelope as Booking Request. Cancelled bookings
+remain retrievable (passenger names removed).
 
 ## Cancellation
 
@@ -89,8 +128,9 @@ Official:
 
 `DELETE /transfer-api/1.0/bookings/{language}/reference/{booking_reference}`
 
-Optional `?simulation=true`. Absent simulation = hard cancel. Partial cancel via
-`/id/{service_id}` is out of scope for the adapter.
+Optional `?simulation=true` (retryable). Absent `simulation=true` = hard cancel
+(money-path / once-only). Partial cancel via `/id/{service_id}` is out of scope
+for the adapter.
 
 Source: https://developer.hotelbeds.com/documentation/transfers/booking-api/booking-post-booking/booking-cancellation/
 
@@ -120,8 +160,7 @@ OTAIP method: `cancelTransfer(bookingReference, options?)` →
   booking**, with separate `maxPaxCapacity`. Not a per-pax line item.
 - **DQ-T5** — Pickup `time` format. Evidence: official availability response sample
   uses `"time": "10:00:00"` (HH:mm:ss) alongside separate `date`. Request Simple
-  path uses ISO-like `YYYY-MM-DDTHH:mm:ss` outbound dateTime. Adapter still passes
-  brief `{ date, time }` through unchanged.
+  path uses ISO-like `YYYY-MM-DDTHH:mm:ss` outbound dateTime.
 - **DQ-T7** — Net vs selling rate. Evidence: `price.netAmount` + `price.totalAmount`
   (not Hotels `sellingRate`). Adapter prefers `netAmount` when present, else
   `totalAmount` / brief `amount`.
@@ -135,7 +174,7 @@ OTAIP method: `cancelTransfer(bookingReference, options?)` →
   `2021-08-17T12:15:00` with no `Z`/offset. Pickup-time KB maps request time to
   flight/train arrival or departure depending on direction — not an explicit
   “UTC vs local-at-from” rule for the request field. Adapter passes through
-  unchanged.
+  unchanged without timezone conversion.
 - **DQ-T6** — `'ON_REQUEST'` confirmation / poll cadence on **Transfers**.
   Transfers booking docs list `CONFIRMED` | `CANCELLED` | `MODIFIED`. The vendor
   brief also listed `ON_REQUEST`. Closing “no OnRequest on confirm” requires
@@ -151,5 +190,6 @@ OTAIP method: `cancelTransfer(bookingReference, options?)` →
 ```ts
 searchTransfers(request: TransferSearchRequest): Promise<TransferOffer[]>;
 bookTransfer(request: TransferBookRequest): Promise<TransferBookResponse>;
+getTransferBooking(bookingReference: string, options?: { language?: string; signal?: AbortSignal }): Promise<TransferBookResponse>;
 cancelTransfer(bookingReference: string, options?): Promise<{ status: 'CANCELLED'; cancellationReference: string }>;
 ```

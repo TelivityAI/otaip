@@ -142,6 +142,17 @@ describe('Transfers fixtures — cancellation policies + pricing (DQ-T4/T5/T6/T7
     expect(result.pickupDetails.time).toBe('10:00:00');
   });
 
+  it('maps official bookings[] envelope fixture', () => {
+    const official = loadJson<HotelbedsTransfersBookingResponse>(
+      'transfers-booking-confirmed.json',
+    );
+    const result = mapTransferBookingResponse(official);
+    expect(result.bookingReference).toBe('102-20100194');
+    expect(result.status).toBe('CONFIRMED');
+    expect(result.pickupDetails.location).toBe('Barcelona Airport');
+    expect(result.pickupDetails.time).toBe('10:00:00');
+  });
+
   it('preserves ON_REQUEST on Transfers when present (DQ-T6 OPEN)', () => {
     const raw = loadJson<HotelbedsTransfersBookingResponse>(
       'unsupported-on-request-booking.json',

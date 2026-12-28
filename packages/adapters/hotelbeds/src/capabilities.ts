@@ -69,7 +69,7 @@ export interface ActivitiesChannelCapability extends CoreActivitiesChannelCapabi
   channelId: string;
   channelKind: ActivitiesChannelKind;
   supportedMarkets: string[];
-  supportedFunctions: Array<'availability' | 'book' | 'cancel'>;
+  supportedFunctions: Array<'availability' | 'hold' | 'book' | 'cancel' | 'get_booking'>;
   /** True when the channel sets retail price; Hotelbeds returns net. */
   setsRetailPrice: false;
   /**
@@ -88,7 +88,7 @@ export interface TransfersChannelCapability extends CoreTransfersChannelCapabili
   channelId: string;
   channelKind: TransfersChannelKind;
   supportedMarkets: string[];
-  supportedFunctions: Array<'availability' | 'book' | 'cancel'>;
+  supportedFunctions: Array<'availability' | 'book' | 'cancel' | 'get_booking'>;
   setsRetailPrice: false;
   /**
    * Whether this surface may return `'ON_REQUEST'` (vendor brief).
@@ -106,21 +106,21 @@ export const hotelbedsActivitiesCapabilities: ActivitiesChannelCapability = {
   channelId: 'hotelbeds-activities',
   channelKind: 'activities-bedbank',
   supportedMarkets: ['*'],
-  supportedFunctions: ['availability', 'book', 'cancel'],
+  supportedFunctions: ['availability', 'hold', 'book', 'cancel', 'get_booking'],
   setsRetailPrice: false,
   supportsOnRequest: false,
   testEnvDailyRequestLimit: 50,
-  updatedAt: '2026-08-24',
+  updatedAt: '2026-12-28',
 };
 
 export const hotelbedsTransfersCapabilities: TransfersChannelCapability = {
   channelId: 'hotelbeds-transfers',
   channelKind: 'transfers-bedbank',
   supportedMarkets: ['*'],
-  supportedFunctions: ['availability', 'book', 'cancel'],
+  supportedFunctions: ['availability', 'book', 'cancel', 'get_booking'],
   setsRetailPrice: false,
   supportsOnRequest: true,
   supportsRoundTrip: false,
   testEnvDailyRequestLimit: 50,
-  updatedAt: '2026-08-24',
+  updatedAt: '2026-12-28',
 };

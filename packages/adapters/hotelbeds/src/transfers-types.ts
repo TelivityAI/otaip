@@ -2,7 +2,7 @@
  * Hotelbeds Transfers API — types.
  *
  * Same two-layer split as the Activities module: wire types describe the
- * Hotelbeds JSON; canonical types are the OTAIP-facing shape.
+ * Hotelbeds APItude 1.0 JSON; canonical types are the OTAIP-facing shape.
  * See `docs/knowledge-base/transfers.md` for CLOSED / open DOMAIN_QUESTIONs.
  */
 
@@ -12,15 +12,16 @@ import type { Money } from './shared-types.js';
 // Canonical (OTAIP-facing) types
 // ---------------------------------------------------------------------------
 
-export type TransferLocationType = 'IATA' | 'ATLAS' | 'GPS';
+export type TransferLocationType = 'IATA' | 'ATLAS' | 'GPS' | 'PORT' | 'STATION' | (string & {});
 
 export interface TransferLocation {
   type: TransferLocationType;
   /**
    * Location code. Format depends on `type`:
-   *   - IATA — three-letter airport/station code.
+   *   - IATA — three-letter airport code.
    *   - ATLAS — Hotelbeds internal numeric identifier (string).
    *   - GPS — `"lat, lon"` with ≥3 decimal places (DQ-T2 CLOSED).
+   *   - PORT / STATION — Hotelbeds port or station code.
    */
   code: string;
 }
@@ -28,15 +29,18 @@ export interface TransferLocation {
 export interface TransferSearchRequest {
   from: TransferLocation;
   to: TransferLocation;
-  /** ISO date for the outbound leg. */
+  /** ISO date for the outbound leg (`YYYY-MM-DD`). */
   outboundDate: string;
   /**
-   * HH:mm 24-hour clock (brief). Official Simple path uses combined
+   * HH:mm or HH:mm:ss 24-hour clock. Official Simple path uses combined
    * `YYYY-MM-DDTHH:mm:ss`. Request-clock timezone still open — DQ-T3.
    */
   outboundTime: string;
   adults: number;
   children?: number;
+  infants?: number;
+  /** Response language code (default: `en`). */
+  language?: string;
   signal?: AbortSignal;
 }
 
@@ -80,13 +84,36 @@ export interface TransferOffer {
   cancellationPolicies?: TransferCancellationPenalty[];
 }
 
+export interface TransferDetailItem {
+  type: 'FLIGHT' | 'CRUISE' | 'TRAIN' | (string & {});
+  direction: 'ARRIVAL' | 'DEPARTURE' | (string & {});
+  code: string;
+  companyName?: string;
+}
+
+export interface TransferBookHolder {
+  name: string;
+  surname: string;
+  email?: string;
+  phone?: string;
+}
+
 export interface TransferBookRequest {
+  /** Opaque `rateKey` from Availability Simple (`services[].rateKey`). */
   transferCode: string;
-  holder: { name: string; surname: string };
+  language?: string;
+  holder: TransferBookHolder;
   passengers: Array<{ type: 'ADULT' | 'CHILD'; name: string; surname: string }>;
+  /** Optional ride details (flight/cruise/train arrival or departure info). */
+  transferDetails?: ReadonlyArray<TransferDetailItem>;
   clientReference: string;
   /** Required in live mode for money-path idempotency. */
   idempotencyKey?: string;
+  signal?: AbortSignal;
+}
+
+export interface TransferGetBookingOptions {
+  language?: string;
   signal?: AbortSignal;
 }
 
@@ -110,9 +137,10 @@ export interface TransferCancelResponse {
 }
 
 // ---------------------------------------------------------------------------
-// Wire types — Hotelbeds Transfers API
+// Wire types — Hotelbeds Transfers API 1.0
 // ---------------------------------------------------------------------------
 
+/** @deprecated Availability Simple uses GET path parameters; retained for compatibility. */
 export interface HotelbedsTransfersAvailabilityRequest {
   language?: string;
   from: { type: TransferLocationType; code: string };
@@ -166,7 +194,7 @@ export interface HotelbedsTransfer {
     to?: { code?: string; description?: string; type?: string };
     date?: string;
     time?: string;
-    pickup?: { location?: string; time?: string; description?: string };
+    pickup?: { location?: string; time?: string; description?: string; instructions?: string };
     dropoff?: { location?: string; estimatedTime?: string };
   };
   /** Brief free-text. */
@@ -176,19 +204,31 @@ export interface HotelbedsTransfer {
 }
 
 export interface HotelbedsTransfersBookingRequest {
-  transferCode: string;
-  holder: { name: string; surname: string };
-  passengers: Array<{ type: 'ADULT' | 'CHILD'; name: string; surname: string }>;
+  language: string;
+  holder: TransferBookHolder;
+  transfers: Array<{
+    rateKey: string;
+    transferDetails?: TransferDetailItem[];
+  }>;
   clientReference: string;
 }
 
-export interface HotelbedsTransfersBookingResponse {
-  booking?: {
-    reference: string;
-    clientReference?: string;
+export interface HotelbedsTransferBookingRecord {
+  reference: string;
+  clientReference?: string;
+  status?: string;
+  pickup?: { location?: string; time?: string; instructions?: string };
+  transfers?: Array<{
     status?: string;
-    pickup?: { location?: string; time?: string; instructions?: string };
-  };
+    pickupInformation?: HotelbedsTransfer['pickupInformation'];
+  }>;
+}
+
+export interface HotelbedsTransfersBookingResponse {
+  /** Legacy brief wrapper containing a single booking object. */
+  booking?: HotelbedsTransferBookingRecord;
+  /** Official Transfers Booking Request / Detail response envelope (`RS/bookings[]`). */
+  bookings?: HotelbedsTransferBookingRecord[];
   auditData?: { timestamp?: string };
 }
 

@@ -90,13 +90,37 @@ describe('GET /api/platform/adapters', () => {
     };
     const ids = body.adapters.map((a) => a.id);
     expect(ids).toEqual(
-      expect.arrayContaining(['amadeus', 'sabre', 'navitaire', 'trippro', 'duffel', 'haip', 'hotelbeds']),
+      expect.arrayContaining([
+        'amadeus',
+        'sabre',
+        'navitaire',
+        'trippro',
+        'duffel',
+        'haip',
+        'hotelbeds',
+        'ticket-evolution',
+        'holibob',
+      ]),
     );
     // The hotelbeds adapter is "configured" iff both API_KEY and SECRET are set
     const hb = body.adapters.find((a) => a.id === 'hotelbeds')!;
     const hbExpected =
       Boolean(process.env['HOTELBEDS_API_KEY']) && Boolean(process.env['HOTELBEDS_SECRET']);
     expect(hb.configured).toBe(hbExpected);
+    expect(hb.env_vars).toEqual(['HOTELBEDS_API_KEY', 'HOTELBEDS_SECRET']);
+
+    const te = body.adapters.find((a) => a.id === 'ticket-evolution')!;
+    expect(te.env_vars).toEqual(['TICKET_EVOLUTION_API_TOKEN', 'TICKET_EVOLUTION_API_SECRET']);
+    const teExpected =
+      Boolean(process.env['TICKET_EVOLUTION_API_TOKEN']) &&
+      Boolean(process.env['TICKET_EVOLUTION_API_SECRET']);
+    expect(te.configured).toBe(teExpected);
+
+    const holibob = body.adapters.find((a) => a.id === 'holibob')!;
+    expect(holibob.env_vars).toEqual(['HOLIBOB_API_KEY', 'HOLIBOB_SECRET']);
+    const holibobExpected =
+      Boolean(process.env['HOLIBOB_API_KEY']) && Boolean(process.env['HOLIBOB_SECRET']);
+    expect(holibob.configured).toBe(holibobExpected);
   });
 });
 

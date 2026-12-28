@@ -1,9 +1,11 @@
-/** Agent 20.9 — Transfer Search (Hotelbeds Transfers wrapper). */
+/** Agent 20.9 — Transfer Search (TransferAdapter / legacy Hotelbeds Transfers wrapper). */
+
+import type { TransferLocationType } from '@otaip/core';
 
 export interface TransferSearchAgentInput {
-  originType: 'A' | 'H' | 'G';
+  originType: 'A' | 'H' | 'G' | TransferLocationType;
   originCode: string;
-  destinationType: 'A' | 'H' | 'G';
+  destinationType: 'A' | 'H' | 'G' | TransferLocationType;
   destinationCode: string;
   outboundDate: string;
   outboundTime?: string;
@@ -17,6 +19,7 @@ export interface TransferSearchAgentOffer {
   vehicleType: string;
   price: string;
   currency: string;
+  supplierId?: string;
 }
 
 export interface TransferSearchAgentOutput {

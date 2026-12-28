@@ -13,14 +13,19 @@ import type {
   ActivityBookingStatus,
   ActivityCancellationPenalty,
   ActivityCancellationPolicy,
+  ActivityDetailModality,
+  ActivityDetailQuestion,
+  ActivityDetailResult,
   ActivityModality,
   ActivityOffer,
   HotelbedsActivitiesAvailabilityResponse,
   HotelbedsActivitiesBookingResponse,
   HotelbedsActivitiesCancellationResponse,
+  HotelbedsActivitiesDetailResponse,
   HotelbedsActivity,
   HotelbedsActivityCancellationPolicy,
   HotelbedsActivityModality,
+  HotelbedsActivityQuestion,
 } from './activities-types.js';
 import type { Money } from './shared-types.js';
 
@@ -118,13 +123,41 @@ function extractRateClassAndPolicies(raw: HotelbedsActivity): {
   };
 }
 
+function extractModalityRateKeys(raw: HotelbedsActivityModality): string[] {
+  const keys: string[] = [];
+  if (raw.rateKey) keys.push(raw.rateKey);
+  for (const rate of raw.rates ?? []) {
+    for (const detail of rate.rateDetails ?? []) {
+      if (detail.rateKey) keys.push(detail.rateKey);
+    }
+  }
+  return keys;
+}
+
+function mapQuestions(raw: HotelbedsActivityQuestion[] | undefined): ActivityDetailQuestion[] {
+  if (!raw || raw.length === 0) return [];
+  const out: ActivityDetailQuestion[] = [];
+  for (const q of raw) {
+    if (!q.code) continue;
+    const item: ActivityDetailQuestion = { code: q.code };
+    if (q.text !== undefined) item.text = q.text;
+    if (q.required !== undefined) item.required = q.required;
+    out.push(item);
+  }
+  return out;
+}
+
 function mapModality(raw: HotelbedsActivityModality, currency: string): ActivityModality {
+  const firstRateKey = extractModalityRateKeys(raw)[0];
   const modality: ActivityModality = {
     code: raw.code,
     name: raw.name ?? raw.code,
     price: toMoney(raw.amount, raw.currency ?? currency),
     maxPax: typeof raw.maxPax === 'number' ? raw.maxPax : 0,
   };
+  if (firstRateKey) {
+    modality.rateKey = firstRateKey;
+  }
   if (raw.childAmount !== undefined) {
     modality.childPrice = toMoney(raw.childAmount, raw.currency ?? currency);
   }
@@ -150,14 +183,14 @@ function mapImages(images: HotelbedsActivity['images']): string[] {
 export function mapActivity(raw: HotelbedsActivity): ActivityOffer {
   const lat = toNumeric(raw.location?.latitude, 0);
   const lng = toNumeric(raw.location?.longitude, 0);
-  const currency = raw.modalities?.find((m) => m.currency)?.currency ?? 'EUR';
+  const currency = raw.currency ?? raw.modalities?.find((m) => m.currency)?.currency ?? 'EUR';
   const { rateClass, policies } = extractRateClassAndPolicies(raw);
   const cancellationPolicies = mapPenalties(policies, currency);
 
   const offer: ActivityOffer = {
     activityCode: raw.code,
     name: raw.name ?? raw.code,
-    description: raw.description ?? '',
+    description: raw.description ?? raw.content?.description ?? raw.content?.summary ?? '',
     duration: raw.duration ?? '',
     location: { latitude: lat, longitude: lng },
     images: mapImages(raw.images),
@@ -172,6 +205,51 @@ export function mapActivityAvailability(
   response: HotelbedsActivitiesAvailabilityResponse,
 ): ActivityOffer[] {
   return (response.activities ?? []).map(mapActivity);
+}
+
+export function mapActivityDetailResponse(
+  response: HotelbedsActivitiesDetailResponse,
+): ActivityDetailResult {
+  const activity = response.activity;
+  if (!activity) {
+    throw new Error('Hotelbeds Activities detail returned no activity object');
+  }
+  const currency = activity.currency ?? activity.modalities?.find((m) => m.currency)?.currency ?? 'EUR';
+  const allRateKeys: string[] = [];
+  const allQuestions: ActivityDetailQuestion[] = [];
+
+  const modalities: ActivityDetailModality[] = (activity.modalities ?? []).map((m) => {
+    const rateKeys = extractModalityRateKeys(m);
+    const questions = mapQuestions(m.questions);
+    allRateKeys.push(...rateKeys);
+    allQuestions.push(...questions);
+
+    const firstDetail = m.rates?.[0]?.rateDetails?.[0];
+    const totalAmt = firstDetail?.totalAmount?.amount ?? m.amount;
+    const boxOfficeAmt = firstDetail?.totalAmount?.boxOfficeAmount ?? m.boxOfficeAmount;
+
+    const item: ActivityDetailModality = {
+      code: m.code,
+      name: m.name ?? m.code,
+      rateKeys,
+      questions,
+    };
+    if (rateKeys[0]) item.rateKey = rateKeys[0];
+    if (totalAmt !== undefined) item.price = toMoney(totalAmt, m.currency ?? currency);
+    if (boxOfficeAmt !== undefined) {
+      item.boxOfficePrice = toMoney(boxOfficeAmt, m.currency ?? currency);
+    }
+    return item;
+  });
+
+  return {
+    activityCode: activity.code,
+    name: activity.name ?? activity.code,
+    description: activity.description ?? activity.content?.description ?? activity.content?.summary ?? '',
+    modalities,
+    rateKeys: allRateKeys,
+    questions: allQuestions,
+  };
 }
 
 function normalizeActivityBookingStatus(raw: string | undefined): ActivityBookingStatus {

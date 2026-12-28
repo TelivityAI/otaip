@@ -1,0 +1,262 @@
+{
+  "version": "1",
+  "supplierId": "hotelbeds-activities",
+  "sanitized": true,
+  "description": "Sanitized Hotelbeds APItude Activities 3.0 VCR fixture for OTAIP TCK conformance.",
+  "interactions": [
+    {
+      "name": "activities_availability",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/activity-api/3.0/activities/availability",
+        "headers": {
+          "Api-key": "[REDACTED]",
+          "X-Signature": "[REDACTED]",
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "activities": [
+            {
+              "code": "E-E10-TCK-ACT-1",
+              "name": "TCK Example Guided Tour",
+              "description": "Synthetic activity offer for TCK conformance testing.",
+              "duration": "PT2H",
+              "location": { "latitude": 41.3874, "longitude": 2.1686 },
+              "images": [{ "url": "https://example.invalid/activities/tck-1.jpg" }],
+              "modalities": [
+                {
+                  "code": "STD|EN|1",
+                  "name": "Standard English Tour",
+                  "amount": "45.00",
+                  "boxOfficeAmount": "55.00",
+                  "currency": "EUR",
+                  "maxPax": 20,
+                  "rates": [
+                    {
+                      "rateCode": "GENERIC",
+                      "rateClass": "NOR",
+                      "freeCancellation": false,
+                      "rateDetails": [
+                        {
+                          "rateKey": "rk-tck-act-1",
+                          "operationDates": [
+                            {
+                              "from": "2026-09-15",
+                              "to": "2026-09-15",
+                              "cancellationPolicies": [
+                                {
+                                  "dateFrom": "2026-09-13T00:00:00.000Z",
+                                  "amount": 45
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "activities_details_full",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/activity-api/3.0/activities/details/full",
+        "headers": {
+          "Api-key": "[REDACTED]",
+          "X-Signature": "[REDACTED]",
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "operationId": "op-tck-detail-1",
+          "activity": {
+            "code": "E-E10-TCK-ACT-1",
+            "name": "TCK Example Guided Tour",
+            "content": { "description": "Full synthetic factsheet for TCK." },
+            "currency": "EUR",
+            "modalities": [
+              {
+                "code": "STD|EN|1",
+                "name": "Standard English Tour",
+                "questions": [
+                  { "code": "Q_MEETING", "text": "Preferred meeting point?", "required": false }
+                ],
+                "rates": [
+                  {
+                    "rateCode": "GENERIC",
+                    "rateClass": "NOR",
+                    "rateDetails": [
+                      {
+                        "rateKey": "rk-tck-act-1",
+                        "totalAmount": { "amount": 45, "boxOfficeAmount": 55 }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "activities_preconfirm",
+      "request": {
+        "method": "PUT",
+        "urlIncludes": "/activity-api/3.0/bookings/preconfirm",
+        "headers": {
+          "Api-key": "[REDACTED]",
+          "X-Signature": "[REDACTED]",
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "booking": {
+            "reference": "102-TCK-ACT-PRE",
+            "clientReference": "TCK-ACT-1",
+            "status": "PRECONFIRMED"
+          }
+        }
+      }
+    },
+    {
+      "name": "activities_reconfirm",
+      "request": {
+        "method": "PUT",
+        "urlIncludes": "/activity-api/3.0/bookings/reconfirm",
+        "headers": {
+          "Api-key": "[REDACTED]",
+          "X-Signature": "[REDACTED]",
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "booking": {
+            "reference": "102-TCK-ACT-PRE",
+            "clientReference": "TCK-ACT-1",
+            "status": "CONFIRMED",
+            "activities": [
+              {
+                "vouchers": [
+                  { "url": "https://example.invalid/vouchers/102-TCK-ACT-PRE.pdf" }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "activities_book_confirm",
+      "request": {
+        "method": "PUT",
+        "urlPattern": "/activity-api/3\\.0/bookings$",
+        "headers": {
+          "Api-key": "[REDACTED]",
+          "X-Signature": "[REDACTED]",
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "booking": {
+            "reference": "102-TCK-ACT-1",
+            "clientReference": "TCK-ACT-1",
+            "status": "CONFIRMED",
+            "voucherUrl": "https://example.invalid/vouchers/102-TCK-ACT-1.pdf"
+          }
+        }
+      }
+    },
+    {
+      "name": "activities_get_booking",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/activity-api/3.0/bookings/",
+        "headers": {
+          "Api-key": "[REDACTED]",
+          "X-Signature": "[REDACTED]",
+          "Accept": "application/json"
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "booking": {
+            "reference": "102-TCK-ACT-1",
+            "clientReference": "TCK-ACT-1",
+            "status": "CONFIRMED",
+            "voucherUrl": "https://example.invalid/vouchers/102-TCK-ACT-1.pdf"
+          }
+        }
+      }
+    },
+    {
+      "name": "activities_cancel",
+      "request": {
+        "method": "DELETE",
+        "urlIncludes": "/activity-api/3.0/bookings/",
+        "headers": {
+          "Api-key": "[REDACTED]",
+          "X-Signature": "[REDACTED]",
+          "Accept": "application/json"
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "booking": {
+            "reference": "102-TCK-ACT-1",
+            "cancellationReference": "CXL-102-TCK-ACT-1",
+            "status": "CANCELLED"
+          }
+        }
+      }
+    },
+    {
+      "name": "hotelbeds_health",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/hotel-api/1.0/status",
+        "headers": {
+          "Api-key": "[REDACTED]",
+          "X-Signature": "[REDACTED]",
+          "Accept": "application/json"
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": { "status": "OK" }
+      }
+    }
+  ]
+}

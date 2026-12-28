@@ -25,6 +25,9 @@
   "dependencies": {
     "@otaip/adapter-duffel": "workspace:*",
     "@otaip/adapter-hotelbeds": "workspace:*",
+    "@otaip/adapter-ticket-evolution": "workspace:*",
+    "@otaip/agents-lodging": "workspace:*",
+    "@otaip/connect": "workspace:*",
     "@otaip/core": "workspace:*",
     "commander": "^13.1.0",
     "zod": "^4.6.6"

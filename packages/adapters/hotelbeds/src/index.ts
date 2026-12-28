@@ -1,4 +1,6 @@
 export { HotelbedsAdapter } from './hotelbeds-adapter.js';
+export { HotelbedsActivityAdapter } from './activity-adapter.js';
+export { HotelbedsTransferAdapter } from './transfer-adapter.js';
 export { MockHotelbedsAdapter } from './mock-hotelbeds-adapter.js';
 export {
   hotelbedsCapabilities,
@@ -38,6 +40,7 @@ export { HOTELBEDS_BASE_URLS } from './types.js';
 export {
   mapActivity,
   mapActivityAvailability,
+  mapActivityDetailResponse,
   mapActivityBookingResponse,
   mapActivityCancellation,
 } from './activities-mapper.js';
@@ -55,15 +58,28 @@ export type {
   ActivityModality,
   ActivityCancellationPolicy,
   ActivityCancellationPenalty,
+  ActivityDetailQuestion,
+  ActivityDetailRequest,
+  ActivityDetailModality,
+  ActivityDetailResult,
+  ActivityAnswer,
+  ActivityBookHolder,
   ActivityBookRequest,
   ActivityBookResponse,
   ActivityBookingStatus,
   ActivityCancelResponse,
+  ActivityReconfirmOptions,
+  ActivityGetBookingOptions,
   HotelbedsActivity,
   HotelbedsActivityModality,
+  HotelbedsActivityQuestion,
+  HotelbedsActivityPaxAmount,
   HotelbedsActivitiesAvailabilityRequest,
   HotelbedsActivitiesAvailabilityResponse,
+  HotelbedsActivitiesDetailRequest,
+  HotelbedsActivitiesDetailResponse,
   HotelbedsActivitiesBookingRequest,
+  HotelbedsActivitiesReconfirmRequest,
   HotelbedsActivitiesBookingResponse,
   HotelbedsActivitiesCancellationResponse,
 } from './activities-types.js';
@@ -76,14 +92,18 @@ export type {
   TransferOffer,
   TransferType,
   TransferCancellationPenalty,
+  TransferDetailItem,
+  TransferBookHolder,
   TransferBookRequest,
   TransferBookResponse,
   TransferBookingStatus,
   TransferCancelResponse,
+  TransferGetBookingOptions,
   HotelbedsTransfer,
   HotelbedsTransfersAvailabilityRequest,
   HotelbedsTransfersAvailabilityResponse,
   HotelbedsTransfersBookingRequest,
+  HotelbedsTransferBookingRecord,
   HotelbedsTransfersBookingResponse,
   HotelbedsTransfersCancellationResponse,
 } from './transfers-types.js';

@@ -31,6 +31,8 @@ import type {
   ActivityBookRequest,
   ActivityBookResponse,
   ActivityCancelResponse,
+  ActivityDetailRequest,
+  ActivityDetailResult,
   ActivityOffer,
   ActivitySearchRequest,
 } from './activities-types.js';
@@ -143,6 +145,7 @@ const ACTIVITIES_BY_DESTINATION: Record<string, ActivityOffer[]> = {
         {
           code: 'TOUR_GUIDE|EN|1',
           name: 'English Group Tour',
+          rateKey: 'mock-act-ratekey-group-1',
           price: { amount: '45.00', currency: 'EUR' },
           childPrice: { amount: '20.00', currency: 'EUR' },
           maxPax: 25,
@@ -151,6 +154,7 @@ const ACTIVITIES_BY_DESTINATION: Record<string, ActivityOffer[]> = {
         {
           code: 'TOUR_PRIVATE|EN|1',
           name: 'English Private Tour',
+          rateKey: 'mock-act-ratekey-private-1',
           price: { amount: '180.00', currency: 'EUR' },
           maxPax: 6,
         },
@@ -339,6 +343,78 @@ export class MockHotelbedsAdapter implements HotelSourceAdapter {
     return ACTIVITIES_BY_DESTINATION[request.destination.toUpperCase()] ?? [];
   }
 
+  async getActivityDetails(request: ActivityDetailRequest): Promise<ActivityDetailResult> {
+    this.assertAvailable();
+    if (request.signal?.aborted) {
+      throw new Error('Hotelbeds (mock) getActivityDetails aborted before dispatch');
+    }
+    const all = Object.values(ACTIVITIES_BY_DESTINATION).flat();
+    const activity = all.find((a) => a.activityCode === request.activityCode);
+    if (!activity) {
+      throw new Error(`Hotelbeds (mock) getActivityDetails: unknown code ${request.activityCode}`);
+    }
+    const modalities = activity.modalities
+      .filter((m) => !request.modalityCode || m.code === request.modalityCode)
+      .map((m) => {
+        const rateKey = m.rateKey ?? `mock-rk-${m.code}`;
+        return {
+          code: m.code,
+          name: m.name,
+          rateKey,
+          rateKeys: [rateKey],
+          questions: [],
+          price: m.price,
+        };
+      });
+    return {
+      activityCode: activity.activityCode,
+      name: activity.name,
+      description: activity.description,
+      modalities,
+      rateKeys: modalities.flatMap((m) => m.rateKeys),
+      questions: [],
+    };
+  }
+
+  async preconfirmActivity(request: ActivityBookRequest): Promise<ActivityBookResponse> {
+    this.assertAvailable();
+    if (request.signal?.aborted) {
+      throw new Error('Hotelbeds (mock) preconfirmActivity aborted before dispatch');
+    }
+    const reference = `MOCK-ACT-${String(this.nextActivityRef++).padStart(6, '0')}`;
+    const result: ActivityBookResponse = {
+      bookingReference: reference,
+      status: 'PRECONFIRMED',
+      clientReference: request.clientReference,
+    };
+    this.activityBookings.set(reference, result);
+    return result;
+  }
+
+  async reconfirmActivity(bookingReference: string): Promise<ActivityBookResponse> {
+    this.assertAvailable();
+    const booking = this.activityBookings.get(bookingReference);
+    if (!booking) {
+      throw new Error(`Hotelbeds (mock) reconfirmActivity: unknown reference ${bookingReference}`);
+    }
+    const confirmed: ActivityBookResponse = {
+      ...booking,
+      status: 'CONFIRMED',
+      voucherUrl: `https://example.invalid/voucher/${bookingReference}.pdf`,
+    };
+    this.activityBookings.set(bookingReference, confirmed);
+    return confirmed;
+  }
+
+  async getActivityBooking(bookingReference: string): Promise<ActivityBookResponse> {
+    this.assertAvailable();
+    const booking = this.activityBookings.get(bookingReference);
+    if (!booking) {
+      throw new Error(`Hotelbeds (mock) getActivityBooking: unknown reference ${bookingReference}`);
+    }
+    return booking;
+  }
+
   async bookActivity(request: ActivityBookRequest): Promise<ActivityBookResponse> {
     this.assertAvailable();
     if (request.signal?.aborted) {
@@ -399,6 +475,15 @@ export class MockHotelbedsAdapter implements HotelSourceAdapter {
     };
     this.transferBookings.set(reference, result);
     return result;
+  }
+
+  async getTransferBooking(bookingReference: string): Promise<TransferBookResponse> {
+    this.assertAvailable();
+    const booking = this.transferBookings.get(bookingReference);
+    if (!booking) {
+      throw new Error(`Hotelbeds (mock) getTransferBooking: unknown reference ${bookingReference}`);
+    }
+    return booking;
   }
 
   async cancelTransfer(bookingReference: string): Promise<TransferCancelResponse> {
