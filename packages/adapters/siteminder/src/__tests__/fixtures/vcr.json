@@ -1,0 +1,115 @@
+{
+  "version": "1",
+  "supplierId": "siteminder",
+  "sanitized": true,
+  "description": "Sanitized SiteMinder Channels Plus Channel API OAS 3.0.0 fixture for TCK verification",
+  "interactions": [
+    {
+      "name": "list_properties",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/properties?"
+      },
+      "response": {
+        "status": 200,
+        "body": [
+          {
+            "uuid": "prop-sm-uuid-1",
+            "name": "Harbour View Sydney",
+            "latitude": -33.8688,
+            "longitude": 151.2093,
+            "currency": "AUD",
+            "rooms": [
+              {
+                "roomRateUuid": "rr-sm-uuid-1",
+                "roomTypeName": { "text": "Deluxe Harbour King", "language": "en" },
+                "breakfastIncluded": true,
+                "adults": 2,
+                "children": 0,
+                "rateType": "sell",
+                "prices": [
+                  {
+                    "totalPrice": 450.25,
+                    "totalCommissionPercentage": 15,
+                    "siteminderCommissionPercentage": 3,
+                    "channelCommissionPercentage": 12
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "create_pending_reservation",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/properties/prop-sm-uuid-1/reservations"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "propertyUuid": "prop-sm-uuid-1",
+          "bookingReferenceId": "SM-BK-1",
+          "expiresInMinutes": 15,
+          "currencyCode": "AUD",
+          "paymentTotal": 450.25
+        }
+      }
+    },
+    {
+      "name": "get_reservation",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/reservations/SM-BK-1"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "bookingReferenceId": "SM-BK-1",
+          "propertyUuid": "prop-sm-uuid-1",
+          "propertyName": "Harbour View Sydney",
+          "checkInDate": "2026-09-15",
+          "checkOutDate": "2026-09-17",
+          "currencyCode": "AUD",
+          "paymentTotal": 450.25,
+          "status": "confirmed"
+        }
+      }
+    },
+    {
+      "name": "modify_reservation",
+      "request": {
+        "method": "PATCH",
+        "urlIncludes": "/reservations/SM-BK-1"
+      },
+      "response": {
+        "status": 200,
+        "body": {}
+      }
+    },
+    {
+      "name": "cancel_reservation",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/reservations/SM-BK-1/cancellation"
+      },
+      "response": {
+        "status": 200,
+        "body": {}
+      }
+    },
+    {
+      "name": "health_list_reservations",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/reservations?"
+      },
+      "response": {
+        "status": 200,
+        "body": []
+      }
+    }
+  ]
+}

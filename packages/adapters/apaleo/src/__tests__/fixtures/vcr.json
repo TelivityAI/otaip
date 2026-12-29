@@ -1,0 +1,153 @@
+{
+  "version": "1",
+  "supplierId": "apaleo",
+  "sanitized": true,
+  "description": "Sanitized Apaleo PMS API v1 Swagger 2.0 fixture for TCK verification",
+  "interactions": [
+    {
+      "name": "oauth_token",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/connect/token"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "access_token": "sanitized-apaleo-access-token",
+          "token_type": "Bearer",
+          "expires_in": 3600
+        }
+      }
+    },
+    {
+      "name": "search_offers",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/booking/v1/offers"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "property": {
+            "id": "MUC",
+            "code": "MUC",
+            "name": "Apaleo Munich Test"
+          },
+          "offers": [
+            {
+              "arrival": "2026-09-15T15:00:00+02:00",
+              "departure": "2026-09-17T12:00:00+02:00",
+              "unitGroup": {
+                "id": "MUC-DBL",
+                "code": "DBL",
+                "name": "Double Room",
+                "description": "Standard double room",
+                "maxPersons": 2,
+                "type": "BedRoom"
+              },
+              "minGuaranteeType": "CreditCard",
+              "availableUnits": 4,
+              "ratePlan": {
+                "id": "MUC-BAR",
+                "code": "BAR",
+                "name": "Best Available Rate",
+                "isSubjectToCityTax": false
+              },
+              "totalGrossAmount": { "amount": 320.5, "currency": "EUR" },
+              "cancellationFee": {
+                "code": "FREE",
+                "name": "Free cancellation",
+                "dueDateTime": "2026-09-14T18:00:00+02:00",
+                "fee": { "amount": 0, "currency": "EUR" }
+              },
+              "timeSlices": [
+                {
+                  "from": "2026-09-15T15:00:00+02:00",
+                  "to": "2026-09-16T12:00:00+02:00",
+                  "availableUnits": 4,
+                  "totalGrossAmount": { "amount": 160.25, "currency": "EUR" }
+                },
+                {
+                  "from": "2026-09-16T15:00:00+02:00",
+                  "to": "2026-09-17T12:00:00+02:00",
+                  "availableUnits": 4,
+                  "totalGrossAmount": { "amount": 160.25, "currency": "EUR" }
+                }
+              ],
+              "isCorporate": false,
+              "prePaymentAmount": { "amount": 0, "currency": "EUR" }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "create_booking",
+      "request": {
+        "method": "POST",
+        "urlIncludes": "/booking/v1/bookings"
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "id": "APLBK-1",
+          "reservationIds": [{ "id": "APLBK-1-1" }]
+        }
+      }
+    },
+    {
+      "name": "get_reservation",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/booking/v1/reservations/"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "APLBK-1-1",
+          "bookingId": "APLBK-1",
+          "status": "Confirmed",
+          "property": { "id": "MUC", "code": "MUC", "name": "Apaleo Munich Test" },
+          "ratePlan": { "id": "MUC-BAR", "code": "BAR", "name": "Best Available Rate", "isSubjectToCityTax": false },
+          "unitGroup": {
+            "id": "MUC-DBL",
+            "code": "DBL",
+            "name": "Double Room",
+            "description": "Standard double room",
+            "maxPersons": 2,
+            "type": "BedRoom"
+          },
+          "totalGrossAmount": { "amount": 320.5, "currency": "EUR" },
+          "arrival": "2026-09-15T15:00:00+02:00",
+          "departure": "2026-09-17T12:00:00+02:00",
+          "adults": 2,
+          "externalCode": "TCK-REF-1"
+        }
+      }
+    },
+    {
+      "name": "cancel_reservation",
+      "request": {
+        "method": "PUT",
+        "urlIncludes": "/booking/v1/reservation-actions/"
+      },
+      "response": {
+        "status": 204
+      }
+    },
+    {
+      "name": "health_properties",
+      "request": {
+        "method": "GET",
+        "urlIncludes": "/inventory/v1/properties"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "properties": [{ "id": "MUC", "code": "MUC", "name": "Apaleo Munich Test" }],
+          "count": 1
+        }
+      }
+    }
+  ]
+}

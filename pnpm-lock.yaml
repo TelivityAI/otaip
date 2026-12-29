@@ -212,6 +212,30 @@ importers:
         specifier: ^8.1.7
         version: 8.4.6(@types/node@25.5.0)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.21.0)
 
+  packages/adapters/apaleo:
+    dependencies:
+      '@otaip/connect':
+        specifier: workspace:*
+        version: link:../../connect
+      '@otaip/core':
+        specifier: workspace:*
+        version: link:../../core
+      decimal.js:
+        specifier: ^10.6.0
+        version: 10.6.0
+
+  packages/adapters/beds24:
+    dependencies:
+      '@otaip/connect':
+        specifier: workspace:*
+        version: link:../../connect
+      '@otaip/core':
+        specifier: workspace:*
+        version: link:../../core
+      decimal.js:
+        specifier: ^10.6.0
+        version: 10.6.0
+
   packages/adapters/bokun:
     dependencies:
       '@otaip/connect':
@@ -305,6 +329,18 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
 
+  packages/adapters/hostaway:
+    dependencies:
+      '@otaip/connect':
+        specifier: workspace:*
+        version: link:../../connect
+      '@otaip/core':
+        specifier: workspace:*
+        version: link:../../core
+      decimal.js:
+        specifier: ^10.6.0
+        version: 10.6.0
+
   packages/adapters/hotelbeds:
     dependencies:
       '@otaip/agents-lodging':
@@ -377,6 +413,18 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
 
+  packages/adapters/priceline:
+    dependencies:
+      '@otaip/connect':
+        specifier: workspace:*
+        version: link:../../connect
+      '@otaip/core':
+        specifier: workspace:*
+        version: link:../../core
+      decimal.js:
+        specifier: ^10.6.0
+        version: 10.6.0
+
   packages/adapters/ratehawk:
     dependencies:
       '@otaip/connect':
@@ -390,6 +438,18 @@ importers:
         version: 10.6.0
 
   packages/adapters/rezdy:
+    dependencies:
+      '@otaip/connect':
+        specifier: workspace:*
+        version: link:../../connect
+      '@otaip/core':
+        specifier: workspace:*
+        version: link:../../core
+      decimal.js:
+        specifier: ^10.6.0
+        version: 10.6.0
+
+  packages/adapters/siteminder:
     dependencies:
       '@otaip/connect':
         specifier: workspace:*

@@ -14,6 +14,11 @@
 | Cloudbeds | `@otaip/adapter-cloudbeds` (`packages/adapters/cloudbeds/`) | Yes (Hotels) | `checkRate` (`getRate`) | Yes (`POST /postReservation`) | N/A | Yes (`PUT /putReservation` `canceled`) | library (`x-api-key` or OAuth2; TCK verified) |
 | Nuitee / LiteAPI | `@otaip/adapter-nuitee-liteapi` (`packages/adapters/nuitee-liteapi/`) | Yes (Hotels) | `checkRate` (`prebook`) | Yes (`rates/book`) | N/A | Yes (`PUT /bookings/{id}`) | library (`X-API-Key`; TCK verified) |
 | Channex.io | `@otaip/adapter-channex` (`packages/adapters/channex/`) | Yes (Hotels) | N/A | Yes (`POST /bookings`) | N/A | Yes (`GET` + `PUT /bookings/{id}` `cancelled`) | library (`user-api-key`; TCK verified) |
+| Apaleo PMS | `@otaip/adapter-apaleo` (`packages/adapters/apaleo/`) | Yes (Hotels / PMS) | N/A | Yes (`POST /booking/v1/bookings`) | N/A | Yes (`PUT /booking/v1/reservation-actions/{id}/cancel`) | library (OAuth2; TCK verified) |
+| Beds24 | `@otaip/adapter-beds24` (`packages/adapters/beds24/`) | Yes (Hotels / VR) | N/A | Yes (`POST /bookings`) | N/A | Yes (`POST /bookings` `status=cancelled`) | library (`token` header / refresh token; TCK verified) |
+| Hostaway | `@otaip/adapter-hostaway` (`packages/adapters/hostaway/`) | Yes (Vacation Rentals) | `checkRate` (`priceDetails` v2) | Yes (`POST /reservations`) | N/A | Yes (`PUT /reservations/{id}/statuses/cancelled`) | library (OAuth2 `client_credentials`; TCK verified) |
+| SiteMinder Channels Plus | `@otaip/adapter-siteminder` (`packages/adapters/siteminder/`) | Yes (Hotels / Channel Mgr) | N/A | Pending (`POST /properties/{uuid}/reservations`) | N/A | Yes (`POST /reservations/{id}/cancellation`) | library (`x-sm-api-id` + `x-sm-api-key`; TCK verified) |
+| Priceline Partner Network | `@otaip/adapter-priceline` (`packages/adapters/priceline/`) | Yes (Hotels + Air/Car/Ins/Content) | `checkRate` (`getExpress.Contract`) | Yes (`getExpress.Book` Direct Billing) | N/A | Yes (`getExpress.Cancel`) | library (`api_key` + `refid` query; TCK verified) |
 | OCTO Standard | `@otaip/adapter-octo` (`packages/adapters/octo/`) | Yes (Activities) | N/A | Yes (`POST /bookings` + `confirm`) | N/A | Yes (`POST /bookings/{uuid}/cancel`) | library (`Bearer` + `Octo-Capabilities`; TCK verified) |
 | Viator | `@otaip/adapter-viator` (`packages/adapters/viator/`) | Yes (Activities) | N/A | Yes (`POST /bookings/book`) | N/A | Yes (`POST /bookings/{ref}/cancel`) | library (`exp-api-key`; TCK verified) |
 | GetYourGuide | `@otaip/adapter-getyourguide` (`packages/adapters/getyourguide/`) | Yes (Activities) | N/A | Yes (`POST /bookings` + `/carts`) | N/A | Yes (`DELETE /bookings/{hash}`) | library (`X-ACCESS-TOKEN`; TCK verified) |
@@ -69,9 +74,10 @@ The **OTAIP TCK** (`runAdapterTck` + sanitized VCR fixture helpers in `packages/
 
 ## Notes
 
-- All Connect and standalone adapters are tested against mock/sandbox or sanitized VCR fixtures (730 passing tests, 17 skipped across 31 adapters). Production validation requires your own credentials.
+- All Connect and standalone adapters are tested against mock/sandbox or sanitized VCR fixtures (745 passing tests, 17 skipped across 36 adapters). Production validation requires your own credentials.
 - Travelport+, Verteil NDC, Accelya (FLX) NDC, AirGateway NDC v1.2, Mystifly OnePoint REST v1, PKFARE Buyer API, and Kyte API v3 pass the shared OTAIP TCK conformance suite against sanitized VCR fixtures (`packages/connect/src/suppliers/{travelport,verteil,accelya,airgateway,mystifly,pkfare,kyte}/__tests__/fixtures/vcr.json`). Verteil, Accelya, and AirGateway intentionally leave `ndcVersion` and `supportsNdcLevel` unset unless explicitly configured per carrier.
 - The 7 Wave A3 standalone lodging adapters (`@otaip/adapter-{expedia-rapid,booking-demand,ratehawk,opera-cloud,cloudbeds,nuitee-liteapi,channex}`) implement `LodgingAdapter` with `BaseVerticalGuard` and pass `runLodgingAdapterTck` against sanitized VCR fixtures (`packages/adapters/*/src/__tests__/fixtures/vcr.json`).
+- The 5 Wave A4 standalone adapters (`@otaip/adapter-{apaleo,beds24,hostaway,siteminder,priceline}`) implement `LodgingAdapter` with `BaseVerticalGuard` and pass `runLodgingAdapterTck` against sanitized VCR fixtures (`packages/adapters/*/src/__tests__/fixtures/vcr.json`). `@otaip/adapter-priceline` additionally exposes typed multi-vertical operations for Air, Car, Insurance, and Content (`vp` / `/api/shared`).
 - The 9 Wave A5 standalone activities & OCTO adapters (`@otaip/adapter-{octo,viator,getyourguide,tiqets,bokun,musement,rezdy,fareharbor,ventrata}`) implement `ActivityAdapter` with `BaseVerticalGuard` and pass `runActivityAdapterTck` against sanitized VCR fixtures (`packages/adapters/*/src/__tests__/fixtures/vcr.json`). `@otaip/adapter-ventrata` composes `@otaip/adapter-octo` directly.
 - Verified public specification sources for the Wave A2 air aggregator adapters:
   - **AirGateway v1.2**: Swagger 2.0 `https://api.airgateway.net/v1.2/swagger.json` (34 paths; v2 OAS 3.0.1 also published at `https://docs.airgateway.net/`).
@@ -92,6 +98,12 @@ The **OTAIP TCK** (`runAdapterTck` + sanitized VCR fixture helpers in `packages/
   - **Cloudbeds PMS v1.3**: OpenAPI 3.0.1 `cloudbeds/openapi-specs` `src/pms-v1.3-openapi.yaml` (`x-api-key` or OAuth2 `Bearer`; form-encoded reservation mutations).
   - **Nuitee Connect / LiteAPI v3.0**: OpenAPI 3.0.0 `https://docs.liteapi.travel/openapi/api-{search,booking,hotel-data}.json` (`X-API-Key`; dual `api.liteapi.travel` and `book.liteapi.travel` hosts; non-PAN payment methods only).
   - **Channex.io v1**: OpenAPI 3.1.0 `https://openapi.channex.io/public/openapi.json` (`user-api-key`; `GET` before `PUT /bookings/{id}` cancellation update).
+- Verified public specification sources for the Wave A4 lodging & multi-vertical adapters:
+  - **Apaleo PMS v1**: Modular Swagger 2.0 `https://api.apaleo.com/swagger/{booking-v1,inventory-v1}/swagger.json` (OAuth 2.0 `https://identity.apaleo.com/connect/token`; native `Idempotency-Key` header on bookings; `204` on cancel).
+  - **Beds24 API v2**: OpenAPI 3.0.0 `https://beds24.com/api/v2/apiV2.yaml` (`token` header exchanged via `GET /authentication/token` with `refreshToken` header).
+  - **Hostaway REST v1**: Public REST/JSON docs `https://api.hostaway.com/documentation` (OAuth 2.0 `client_credentials` at `/v1/accessTokens`; `0`/`1` boolean encoding; `channelId` 2000/2002/2020 only).
+  - **SiteMinder Channels Plus**: Embedded OpenAPI 3.0.0 specs in `https://developer.siteminder.com/llms-full.txt` (`x-sm-api-id` + `x-sm-api-key`; stops at `createPendingReservation` pending partner tokenization; pmsXchange/SiteConnect WSDLs partner-gated).
+  - **Priceline Partner Network (PPS)**: 5× OpenAPI 3.1.0 `https://api.rezserver.com/api/{hotel|air|car|insurance|vp}/downloads/openapi.json` (`api_key` + `refid` query auth; Direct Billing `direct_billing=1` branch on hotel book; never leaks query string on errors).
 - Verified public specification sources for the Wave A5 activities & OCTO adapters:
   - **OCTO Open Standard v1.0**: OpenAPI 3.1.0 `https://raw.githubusercontent.com/octotravel/openapi/main/OCTO-API.yaml` (`Bearer` + `Octo-Capabilities`).
   - **Viator Partner API v2.0**: OpenAPI 3.0.2 `https://docs.viator.com/partner-api/technical/` (`exp-api-key`; `POST /bookings/{ref}/cancel` returns `ACCEPTED`/`DECLINED`).
