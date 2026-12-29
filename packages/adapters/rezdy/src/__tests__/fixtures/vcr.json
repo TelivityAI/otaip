@@ -1,0 +1,87 @@
+{
+  "version": "1",
+  "supplierId": "rezdy",
+  "sanitized": true,
+  "description": "Sanitized Rezdy Agent API v1 (OpenAPI 3.0.1) fixture for TCK verification",
+  "interactions": [
+    {
+      "name": "search_products_marketplace",
+      "request": { "method": "GET", "urlIncludes": "/products/marketplace" },
+      "response": {
+        "status": 200,
+        "body": {
+          "requestStatus": { "success": true, "version": "v1" },
+          "products": [
+            {
+              "productCode": "PRZ001",
+              "name": "Harbour Cruise",
+              "shortDescription": "Two-hour scenic harbour cruise.",
+              "advertisedPrice": 89.5,
+              "currency": "AUD",
+              "quantityRequiredMax": 12,
+              "priceOptions": [{ "id": 1, "label": "Adult", "price": 89.5, "seatsUsed": 1 }],
+              "images": [{ "largeSizeUrl": "https://cdn.example.com/rezdy-cruise.jpg" }],
+              "locationAddress": { "latitude": -33.8688, "longitude": 151.2093 }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "create_booking",
+      "request": { "method": "POST", "urlIncludes": "/bookings" },
+      "response": {
+        "status": 200,
+        "body": {
+          "requestStatus": { "success": true, "version": "v1" },
+          "booking": {
+            "orderNumber": "RYK4EM1",
+            "status": "CONFIRMED",
+            "resellerReference": "TCK-ACT-1"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_booking",
+      "request": { "method": "GET", "urlIncludes": "/bookings/" },
+      "response": {
+        "status": 200,
+        "body": {
+          "requestStatus": { "success": true, "version": "v1" },
+          "booking": {
+            "orderNumber": "RYK4EM1",
+            "status": "CONFIRMED",
+            "resellerReference": "TCK-ACT-1"
+          }
+        }
+      }
+    },
+    {
+      "name": "cancel_booking",
+      "request": { "method": "DELETE", "urlIncludes": "/bookings/" },
+      "response": {
+        "status": 200,
+        "body": {
+          "requestStatus": { "success": true, "version": "v1" },
+          "booking": {
+            "orderNumber": "RYK4EM1",
+            "status": "CANCELLED",
+            "resellerReference": "TCK-ACT-1"
+          }
+        }
+      }
+    },
+    {
+      "name": "categories_health",
+      "request": { "method": "GET", "urlIncludes": "/categories" },
+      "response": {
+        "status": 200,
+        "body": {
+          "requestStatus": { "success": true, "version": "v1" },
+          "categories": []
+        }
+      }
+    }
+  ]
+}

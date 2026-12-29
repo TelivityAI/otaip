@@ -1,0 +1,121 @@
+{
+  "version": "1",
+  "supplierId": "getyourguide",
+  "sanitized": true,
+  "description": "Sanitized GetYourGuide Partner API v1.0.0 (OpenAPI 3.0.0) fixture for TCK verification",
+  "interactions": [
+    {
+      "name": "search_tours",
+      "request": { "method": "GET", "urlIncludes": "/1/tours" },
+      "response": {
+        "status": 200,
+        "body": {
+          "_metadata": { "descriptor": "GetYourGuide AG", "apiVersion": "1", "status": "OK", "currency": "EUR", "totalCount": 1 },
+          "data": {
+            "tours": [
+              {
+                "tour_id": 42001,
+                "title": "Louvre Timed Entry Ticket",
+                "abstract": "Skip-the-ticket-line entry to the Louvre Museum.",
+                "coordinates": { "lat": 48.8606, "long": 2.3376 },
+                "price": { "values": { "amount": 22.5 } },
+                "pictures": [{ "url": "https://cdn.example.com/gyg-louvre.jpg" }],
+                "durations": [{ "duration": 2, "unit": "hour" }],
+                "cancellation_policy": "free_cancellation"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "create_booking",
+      "request": { "method": "POST", "urlIncludes": "/1/bookings" },
+      "response": {
+        "status": 200,
+        "body": {
+          "_metadata": { "status": "OK" },
+          "data": {
+            "bookings": {
+              "shopping_cart_id": 9001,
+              "shopping_cart_hash": "CART-HASH-1",
+              "booking_id": 7001,
+              "booking_hash": "GYG-BK-HASH-1",
+              "status": "temp"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "confirm_cart",
+      "request": { "method": "POST", "urlIncludes": "/1/carts" },
+      "response": {
+        "status": 200,
+        "body": {
+          "_metadata": { "status": "OK" },
+          "data": {
+            "shopping_cart_id": 9001,
+            "shopping_cart_hash": "CART-HASH-1",
+            "status": "confirmed",
+            "bookings": [
+              {
+                "booking_id": 7001,
+                "booking_hash": "GYG-BK-HASH-1",
+                "booking_status": "confirmed",
+                "bookable": { "external_reference_id": "TCK-ACT-1" },
+                "ticket": {
+                  "booking_reference": "GYG-REF-1",
+                  "ticket_url": "https://cdn.example.com/gyg-ticket-1.pdf"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "get_booking",
+      "request": { "method": "GET", "urlIncludes": "/1/bookings/" },
+      "response": {
+        "status": 200,
+        "body": {
+          "booking": {
+            "booking_id": 7001,
+            "booking_hash": "GYG-BK-HASH-1",
+            "booking_status": "confirmed",
+            "bookable": { "external_reference_id": "TCK-ACT-1" },
+            "ticket": {
+              "booking_reference": "GYG-REF-1",
+              "ticket_url": "https://cdn.example.com/gyg-ticket-1.pdf"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "cancel_booking",
+      "request": { "method": "DELETE", "urlIncludes": "/1/bookings/" },
+      "response": {
+        "status": 200,
+        "body": {
+          "_metadata": { "status": "OK" },
+          "data": {
+            "bookings": {
+              "booking_hash": "GYG-BK-HASH-1",
+              "booking_status": "cancelled"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "configuration_health",
+      "request": { "method": "GET", "urlIncludes": "/configuration/1" },
+      "response": {
+        "status": 200,
+        "body": { "_metadata": { "status": "OK" }, "data": {} }
+      }
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "version": "1",
+  "supplierId": "viator",
+  "sanitized": true,
+  "description": "Sanitized Viator Partner API v2.0 (OpenAPI 3.0.2) fixture for TCK verification",
+  "interactions": [
+    {
+      "name": "search_products",
+      "request": { "method": "POST", "urlIncludes": "/products/search" },
+      "response": {
+        "status": 200,
+        "body": {
+          "products": [
+            {
+              "productCode": "5010SYDNEY",
+              "title": "Paris Eiffel Tower Summit Tour",
+              "description": "Guided tour with summit access.",
+              "duration": { "fixedDurationInMinutes": 150 },
+              "pricing": {
+                "summary": { "fromPrice": 89.5, "fromPriceBeforeDiscount": 99.5 },
+                "currency": "USD"
+              },
+              "images": [
+                {
+                  "isCover": true,
+                  "variants": [{ "url": "https://cdn.example.com/viator-eiffel.jpg", "width": 720, "height": 480 }]
+                }
+              ],
+              "flags": ["FREE_CANCELLATION"],
+              "confirmationType": "INSTANT"
+            }
+          ],
+          "totalCount": 1
+        }
+      }
+    },
+    {
+      "name": "book_activity",
+      "request": { "method": "POST", "urlIncludes": "/bookings/book" },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "CONFIRMED",
+          "bookingRef": "BR-987654321",
+          "partnerBookingRef": "TCK-ACT-1",
+          "currency": "USD",
+          "voucherInfo": {
+            "url": "https://cdn.example.com/viator-voucher-987654321.pdf",
+            "format": "PDF"
+          }
+        }
+      }
+    },
+    {
+      "name": "booking_status",
+      "request": { "method": "POST", "urlIncludes": "/bookings/status" },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "CONFIRMED",
+          "bookingRef": "BR-987654321",
+          "partnerBookingRef": "TCK-ACT-1",
+          "currency": "USD",
+          "voucherInfo": {
+            "url": "https://cdn.example.com/viator-voucher-987654321.pdf",
+            "format": "PDF"
+          }
+        }
+      }
+    },
+    {
+      "name": "cancel_booking",
+      "request": { "method": "POST", "urlIncludes": "/cancel" },
+      "response": {
+        "status": 200,
+        "body": {
+          "bookingId": "BR-987654321",
+          "status": "ACCEPTED",
+          "reason": "CUSTOMER_REQUESTED"
+        }
+      }
+    },
+    {
+      "name": "cancel_reasons_health",
+      "request": { "method": "GET", "urlIncludes": "/bookings/cancel-reasons" },
+      "response": {
+        "status": 200,
+        "body": {
+          "reasons": [
+            { "cancellationReasonText": "Other", "cancellationReasonCode": "CUSTOMER_SERVICE.OTHER" }
+          ]
+        }
+      }
+    }
+  ]
+}

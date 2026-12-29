@@ -236,6 +236,18 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
 
+  packages/adapters/bokun:
+    dependencies:
+      '@otaip/connect':
+        specifier: workspace:*
+        version: link:../../connect
+      '@otaip/core':
+        specifier: workspace:*
+        version: link:../../core
+      decimal.js:
+        specifier: ^10.6.0
+        version: 10.6.0
+
   packages/adapters/booking-demand:
     dependencies:
       '@otaip/connect':
@@ -293,6 +305,30 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
 
+  packages/adapters/fareharbor:
+    dependencies:
+      '@otaip/connect':
+        specifier: workspace:*
+        version: link:../../connect
+      '@otaip/core':
+        specifier: workspace:*
+        version: link:../../core
+      decimal.js:
+        specifier: ^10.6.0
+        version: 10.6.0
+
+  packages/adapters/getyourguide:
+    dependencies:
+      '@otaip/connect':
+        specifier: workspace:*
+        version: link:../../connect
+      '@otaip/core':
+        specifier: workspace:*
+        version: link:../../core
+      decimal.js:
+        specifier: ^10.6.0
+        version: 10.6.0
+
   packages/adapters/hostaway:
     dependencies:
       '@otaip/connect':
@@ -329,7 +365,31 @@ importers:
         specifier: ^4.6.6
         version: 4.6.7
 
+  packages/adapters/musement:
+    dependencies:
+      '@otaip/connect':
+        specifier: workspace:*
+        version: link:../../connect
+      '@otaip/core':
+        specifier: workspace:*
+        version: link:../../core
+      decimal.js:
+        specifier: ^10.6.0
+        version: 10.6.0
+
   packages/adapters/nuitee-liteapi:
+    dependencies:
+      '@otaip/connect':
+        specifier: workspace:*
+        version: link:../../connect
+      '@otaip/core':
+        specifier: workspace:*
+        version: link:../../core
+      decimal.js:
+        specifier: ^10.6.0
+        version: 10.6.0
+
+  packages/adapters/octo:
     dependencies:
       '@otaip/connect':
         specifier: workspace:*
@@ -377,7 +437,52 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
 
+  packages/adapters/rezdy:
+    dependencies:
+      '@otaip/connect':
+        specifier: workspace:*
+        version: link:../../connect
+      '@otaip/core':
+        specifier: workspace:*
+        version: link:../../core
+      decimal.js:
+        specifier: ^10.6.0
+        version: 10.6.0
+
   packages/adapters/siteminder:
+    dependencies:
+      '@otaip/connect':
+        specifier: workspace:*
+        version: link:../../connect
+      '@otaip/core':
+        specifier: workspace:*
+        version: link:../../core
+      decimal.js:
+        specifier: ^10.6.0
+        version: 10.6.0
+
+  packages/adapters/tiqets:
+    dependencies:
+      '@otaip/connect':
+        specifier: workspace:*
+        version: link:../../connect
+      '@otaip/core':
+        specifier: workspace:*
+        version: link:../../core
+      decimal.js:
+        specifier: ^10.6.0
+        version: 10.6.0
+
+  packages/adapters/ventrata:
+    dependencies:
+      '@otaip/adapter-octo':
+        specifier: workspace:*
+        version: link:../octo
+      '@otaip/core':
+        specifier: workspace:*
+        version: link:../../core
+
+  packages/adapters/viator:
     dependencies:
       '@otaip/connect':
         specifier: workspace:*

@@ -1,0 +1,94 @@
+{
+  "version": "1",
+  "supplierId": "fareharbor",
+  "sanitized": true,
+  "description": "Sanitized FareHarbor External API v1 (OpenAPI 3.1.0) fixture for TCK verification",
+  "interactions": [
+    {
+      "name": "list_company_items",
+      "request": { "method": "GET", "urlIncludes": "/items/" },
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "pk": 101,
+              "name": "Sunset Kayak Tour",
+              "headline": "Guided coastal kayak tour.",
+              "description_text": "Two-hour sunset paddling tour.",
+              "image_cdn_url": "https://cdn.example.com/fh-kayak.jpg",
+              "primary_location": { "latitude": 21.3069, "longitude": -157.8583 },
+              "customer_prototypes": [
+                {
+                  "pk": 501,
+                  "display_name": "Adult",
+                  "total": 20000,
+                  "total_including_tax": 21550
+                }
+              ],
+              "effective_cancellation_policy": { "type": "flexible", "cutoff": 86400 }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "create_booking",
+      "request": { "method": "POST", "urlIncludes": "/bookings/" },
+      "response": {
+        "status": 200,
+        "body": {
+          "booking": {
+            "uuid": "fh-uuid-1",
+            "display_id": "#12345",
+            "status": "booked",
+            "external_id": "TCK-ACT-1",
+            "company": { "shortname": "aloha-tours" }
+          }
+        }
+      }
+    },
+    {
+      "name": "get_booking",
+      "request": { "method": "GET", "urlIncludes": "/bookings/" },
+      "response": {
+        "status": 200,
+        "body": {
+          "booking": {
+            "uuid": "fh-uuid-1",
+            "display_id": "#12345",
+            "status": "booked",
+            "external_id": "TCK-ACT-1",
+            "company": { "shortname": "aloha-tours" }
+          }
+        }
+      }
+    },
+    {
+      "name": "cancel_booking",
+      "request": { "method": "DELETE", "urlIncludes": "/bookings/" },
+      "response": {
+        "status": 200,
+        "body": {
+          "booking": {
+            "uuid": "fh-uuid-1",
+            "display_id": "#12345",
+            "status": "cancelled",
+            "external_id": "TCK-ACT-1",
+            "company": { "shortname": "aloha-tours" }
+          }
+        }
+      }
+    },
+    {
+      "name": "companies_health",
+      "request": { "method": "GET", "urlIncludes": "/companies/" },
+      "response": {
+        "status": 200,
+        "body": {
+          "companies": [{ "shortname": "aloha-tours", "name": "Aloha Tours", "currency": "USD" }]
+        }
+      }
+    }
+  ]
+}

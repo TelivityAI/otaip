@@ -80,9 +80,16 @@ function isSafeReadMethod(method: string): boolean {
   return upper === 'GET' || upper === 'HEAD';
 }
 
-function countMutationCalls(vcr: ReturnType<typeof createVcrFetch>, pattern: RegExp): number {
-  return vcr.getCalls().filter((call) => !isSafeReadMethod(call.method) && pattern.test(call.url))
-    .length;
+function countMutationCalls(
+  vcr: ReturnType<typeof createVcrFetch>,
+  pattern: RegExp,
+  expectedMethod?: string,
+): number {
+  const upperExpected = expectedMethod?.toUpperCase();
+  return vcr.getCalls().filter((call) => {
+    if (isSafeReadMethod(call.method) || !pattern.test(call.url)) return false;
+    return !upperExpected || call.method.toUpperCase() === upperExpected;
+  }).length;
 }
 
 async function runVerticalLifecycleTck<
@@ -144,7 +151,7 @@ async function runVerticalLifecycleTck<
       );
       assert(first.length > 0, `${plan.bookOperation} must return non-empty booking/policy ID`);
       assert(first === second, 'idempotent replay must return the same reference');
-      const mutationCalls = countMutationCalls(vcr, base.mutationUrlPattern);
+      const mutationCalls = countMutationCalls(vcr, base.mutationUrlPattern, base.mutationMethod);
       assert(
         mutationCalls === 1,
         `expected 1 mutation wire call across replay, observed ${mutationCalls}`,
@@ -206,7 +213,7 @@ async function runVerticalLifecycleTck<
         secondErr instanceof OutcomeUnknownError,
         `${plan.bookOperation} replay after 503 must throw OutcomeUnknownError`,
       );
-      const calls = countMutationCalls(vcr, base.mutationUrlPattern);
+      const calls = countMutationCalls(vcr, base.mutationUrlPattern, base.mutationMethod);
       assert(calls === 1, `${plan.bookOperation} 503 + replay must make 1 wire call, got ${calls}`);
       return `verified ${plan.bookOperation} 503 -> OutcomeUnknownError`;
     }),
@@ -237,7 +244,7 @@ async function runVerticalLifecycleTck<
             fn: () => cancelFn(adapter, bookingId, key),
           }),
         );
-        const cancelCalls = countMutationCalls(vcr, base.mutationUrlPattern);
+        const cancelCalls = countMutationCalls(vcr, base.mutationUrlPattern, base.cancelMethod);
         assert(
           cancelCalls === 1,
           `expected 1 cancel wire call across replay, observed ${cancelCalls}`,

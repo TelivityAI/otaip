@@ -13,13 +13,13 @@ pnpm gen:domain-questions
 
 | Category | Open Questions | Scope |
 |---|---:|---|
-| [ATPCO](#atpco) | 9 | Fare rules (Categories 1–33), fare construction (NUC/IROE/TPM/MPM), taxes, and penalties. |
+| [ATPCO](#atpco) | 10 | Fare rules (Categories 1–33), fare construction (NUC/IROE/TPM/MPM), taxes, and penalties. |
 | [BSP](#bsp) | 7 | BSP HOT / ARC IAR reconciliation, settlement, commission recall, ADM/ACM, and remittance rules. |
 | [NDC](#ndc) | 23 | IATA NDC / ONE Order / AIDM XML & JSON flows, Offer/Order servicing, and carrier schema profiles. |
 | [GDS](#gds) | 19 | GDS commands, PNR structure, queue workflows, TTL policies, married segments, and passive status codes. |
-| [Lodging](#lodging) | 37 | Hotel, activity, and transfer mapping, cancellation rules, rates, and bedbank integrations. |
-| [Other](#other) | 36 | Cross-cutting domain questions (e.g. MCT, IRROPS/EU261, US DOT, or payment finality). |
-| **Total** | **131** | All `TODO: DOMAIN_QUESTION` markers under `packages/` |
+| [Lodging](#lodging) | 38 | Hotel, activity, and transfer mapping, cancellation rules, rates, and bedbank integrations. |
+| [Other](#other) | 57 | Cross-cutting domain questions (e.g. MCT, IRROPS/EU261, US DOT, or payment finality). |
+| **Total** | **154** | All `TODO: DOMAIN_QUESTION` markers under `packages/` |
 
 ## ATPCO
 
@@ -27,6 +27,7 @@ Fare rules (Categories 1–33), fare construction (NUC/IROE/TPM/MPM), taxes, and
 
 | Location | Question |
 |---|---|
+| [`packages/adapters/octo/src/mapper.ts:198`](../packages/adapters/octo/src/mapper.ts#L198) | [Activities] Confirm how OCTO option.cancellationCutoff (amount + unit before local start time) maps to ActivityCancellationPolicy NOR/NRF and timezone-aware penalty dateFrom values. |
 | [`packages/agents/exchange/src/change-management/types.ts:297`](../packages/agents/exchange/src/change-management/types.ts#L297) | DQ-W1 — per-carrier map from free-text codes → effect |
 | [`packages/agents/exchange/src/change-management/types.ts:313`](../packages/agents/exchange/src/change-management/types.ts#L313) | DQ-W4 — carrier class-substitution tables |
 | [`packages/agents/pricing/src/fare-construction/fare-engine.ts:285`](../packages/agents/pricing/src/fare-construction/fare-engine.ts#L285) | confirm EMS percentage bands against current IATA |
@@ -117,6 +118,7 @@ Hotel, activity, and transfer mapping, cancellation rules, rates, and bedbank in
 | [`packages/adapters/apaleo/src/mapper.ts:88`](../packages/adapters/apaleo/src/mapper.ts#L88) | Confirm whether Apaleo totalGrossAmount vs cityTaxes/fees should be exposed separately for corporate billing and cancellation penalty bases. |
 | [`packages/adapters/beds24/src/index.ts:182`](../packages/adapters/beds24/src/index.ts#L182) | Confirm Beds24 cancellation workflow (status="cancelled" update vs DELETE /bookings) and cancellation penalty evaluation via allowCancellation. |
 | [`packages/adapters/beds24/src/mapper.ts:77`](../packages/adapters/beds24/src/mapper.ts#L77) | Confirm Beds24 property currency resolution and tax-inclusivity for /inventory/rooms/offers prices (offerResponse omits currency code). |
+| [`packages/adapters/bokun/src/mapper.ts:86`](../packages/adapters/bokun/src/mapper.ts#L86) | [Activities] Confirm Bókun cancellation policy tier mapping (cancellationPolicies on activity detail) and pricing category ID selection rules. |
 | [`packages/adapters/booking-demand/src/index.ts:198`](../packages/adapters/booking-demand/src/index.ts#L198) | Confirm cancellation penalty calculation base and free_cancellation_until timezone rules for Booking.com Demand v3.3 orders. |
 | [`packages/adapters/booking-demand/src/mapper.ts:69`](../packages/adapters/booking-demand/src/mapper.ts#L69) | Confirm destination resolution for Booking.com Demand /accommodations/search (city ID vs coordinates vs accommodation ID list). |
 | [`packages/adapters/booking-demand/src/mapper.ts:93`](../packages/adapters/booking-demand/src/mapper.ts#L93) | Confirm whether Booking.com Demand should surface price.total vs price.display (tax/charge breakdown treatment). |
@@ -157,6 +159,27 @@ Cross-cutting domain questions (e.g. MCT, IRROPS/EU261, US DOT, or payment final
 
 | Location | Question |
 |---|---|
+| [`packages/adapters/bokun/src/index.ts:132`](../packages/adapters/bokun/src/index.ts#L132) | [Activities] Confirm Bókun paymentOption (ENTER_MANUALLY vs chargeRequest/tokenChargeRequest) and seller invoice settlement flow for reserve-and-confirm bookings. |
+| [`packages/adapters/bokun/src/index.ts:172`](../packages/adapters/bokun/src/index.ts#L172) | [Activities] Confirm Bókun cancel-booking refund policy flags and product-level vs booking-level cancellation rules. |
+| [`packages/adapters/fareharbor/src/index.ts:105`](../packages/adapters/fareharbor/src/index.ts#L105) | [Activities] Confirm FareHarbor live availability `customer_type_rate` resolution, `custom_field_values` collection, and `amount_paid` / invoicing permissions. |
+| [`packages/adapters/fareharbor/src/mapper.ts:85`](../packages/adapters/fareharbor/src/mapper.ts#L85) | [Activities] Confirm FareHarbor currency minor-unit exponent (0-decimal vs 2-decimal currencies) and tax-inclusive vs tax-exclusive price selection (`total` vs `total_including_tax`). |
+| [`packages/adapters/fareharbor/src/mapper.ts:88`](../packages/adapters/fareharbor/src/mapper.ts#L88) | [Activities] Confirm FareHarbor `effective_cancellation_policy` cutoff mapping to NOR/NRF. |
+| [`packages/adapters/getyourguide/src/index.ts:117`](../packages/adapters/getyourguide/src/index.ts#L117) | [Activities] Confirm GetYourGuide Masterbill contract eligibility and required billing/salutation/address fields for POST /{version}/carts confirmation. |
+| [`packages/adapters/getyourguide/src/index.ts:194`](../packages/adapters/getyourguide/src/index.ts#L194) | [Activities] Confirm GetYourGuide cancellation cutoff enforcement and non-refundable fee handling on DELETE /{version}/bookings/{booking_hash}. |
+| [`packages/adapters/getyourguide/src/mapper.ts:72`](../packages/adapters/getyourguide/src/mapper.ts#L72) | [Activities] Confirm GetYourGuide cancellation_policy mapping to NOR/NRF and category_id resolution across tour options. |
+| [`packages/adapters/musement/src/index.ts:118`](../packages/adapters/musement/src/index.ts#L118) | [Activities] Confirm Musement no-payment vs payment flow authorization scope (`no-payment`) and extra_customer_data/participants-info dynamic schema fulfillment. |
+| [`packages/adapters/musement/src/index.ts:191`](../packages/adapters/musement/src/index.ts#L191) | [Activities] Confirm Musement `cancellation_reason` taxonomy and partial multi-item order cancellation semantics. |
+| [`packages/adapters/musement/src/mapper.ts:54`](../packages/adapters/musement/src/mapper.ts#L54) | [Activities] Confirm Musement refund-policies endpoint evaluation and mapping of free_cancellation + refund cutoffs to NOR/NRF. |
+| [`packages/adapters/octo/src/index.ts:154`](../packages/adapters/octo/src/index.ts#L154) | [Activities] Confirm OCTO two-step hold-then-confirm expiry handling and whether ON_HOLD reservations should be auto-confirmed when requiredContactFields or waivers are incomplete. |
+| [`packages/adapters/octo/src/index.ts:219`](../packages/adapters/octo/src/index.ts#L219) | [Activities] Confirm OCTO cancellation force flag policy and refund eligibility rules after option.cancellationCutoff has elapsed. |
+| [`packages/adapters/rezdy/src/index.ts:128`](../packages/adapters/rezdy/src/index.ts#L128) | [Activities] Confirm Rezdy `paymentOption` (MANUAL_PAYMENT vs AUTOMATED_PAYMENT), `sendNotifications`, and required participant custom field mappings. |
+| [`packages/adapters/rezdy/src/mapper.ts:50`](../packages/adapters/rezdy/src/mapper.ts#L50) | [Activities] Confirm Rezdy free-text `terms` / `generalTerms` cancellation policy normalization and automated payment refund rules. |
+| [`packages/adapters/tiqets/src/index.ts:116`](../packages/adapters/tiqets/src/index.ts#L116) | [Activities] Confirm Tiqets two-step order create + payment_confirmation_token confirm flow, async ticket fulfilment polling (`pending` -> `done`), and visitor detail requirements. |
+| [`packages/adapters/tiqets/src/index.ts:175`](../packages/adapters/tiqets/src/index.ts#L175) | [Activities] Confirm Tiqets cancellation_deadline timezone rules and whether is_currently_cancellable must be checked before DELETE /orders/{orderReferenceId}. |
+| [`packages/adapters/tiqets/src/mapper.ts:65`](../packages/adapters/tiqets/src/mapper.ts#L65) | [Activities] Confirm Tiqets cancellation window/policy mapping to NOR/NRF and product variant pricing resolution (per-variant vs headline price). |
+| [`packages/adapters/viator/src/index.ts:116`](../packages/adapters/viator/src/index.ts#L116) | [Activities] Confirm Viator booking question answers, hold-before-book vs direct book flow, and required traveler communication fields (email/phone) per product. |
+| [`packages/adapters/viator/src/index.ts:158`](../packages/adapters/viator/src/index.ts#L158) | [Activities] Confirm Viator cancel-quote inspection and cancellation reasonCode mapping prior to invoking POST /bookings/{ref}/cancel. |
+| [`packages/adapters/viator/src/mapper.ts:82`](../packages/adapters/viator/src/mapper.ts#L82) | [Activities] Confirm Viator merchant vs affiliate retail pricing (RRP vs partnerNetFromPrice) and cancellationPolicy refund schedule mapping beyond FREE_CANCELLATION flag. |
 | [`packages/agents/exchange/src/change-management/us-dot-24h.ts:77`](../packages/agents/exchange/src/change-management/us-dot-24h.ts#L77) | timezone when departure is date-only vs local scheduled time. |
 | [`packages/agents/exchange/src/involuntary-rebook/rebook-engine.ts:17`](../packages/agents/exchange/src/involuntary-rebook/rebook-engine.ts#L17) | DQ-IRROP-1 per-carrier IRROP threshold catalogue |
 | [`packages/agents/exchange/src/involuntary-rebook/rebook-engine.ts:95`](../packages/agents/exchange/src/involuntary-rebook/rebook-engine.ts#L95) | DQ-IRROP-2 per-carrier MCT / misconnect definition |

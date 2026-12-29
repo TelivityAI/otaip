@@ -1,0 +1,96 @@
+{
+  "version": "1",
+  "supplierId": "tiqets",
+  "sanitized": true,
+  "description": "Sanitized Tiqets Distributor API v2.10.0 (OpenAPI 3.1.0) fixture for TCK verification",
+  "interactions": [
+    {
+      "name": "list_products",
+      "request": { "method": "GET", "urlIncludes": "/products" },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "products": [
+            {
+              "id": 974157,
+              "title": "Musee d'Orsay Admission",
+              "summary": "Fast-track entry to the Musee d'Orsay in Paris.",
+              "price": 18.0,
+              "currency": "EUR",
+              "geolocation": { "lat": 48.86, "lng": 2.3266 },
+              "images": [{ "large": "https://cdn.example.com/tiqets-orsay.jpg" }],
+              "cancellation": "free_cancellation"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "create_order",
+      "request": { "method": "POST", "urlIncludes": "/orders" },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "order_reference_id": "TQ-ORD-1001",
+          "payment_confirmation_token": "tok_redacted_placeholder"
+        }
+      }
+    },
+    {
+      "name": "confirm_order",
+      "request": { "method": "PUT", "urlIncludes": "/orders/" },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "order_reference_id": "TQ-ORD-1001"
+        }
+      }
+    },
+    {
+      "name": "get_order_tickets",
+      "request": { "method": "GET", "urlIncludes": "/tickets" },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "order_reference_id": "TQ-ORD-1001",
+          "order_status": "done",
+          "tickets_pdf_url": "https://cdn.example.com/tiqets-tickets-1001.pdf"
+        }
+      }
+    },
+    {
+      "name": "get_order",
+      "request": { "method": "GET", "urlIncludes": "/orders/" },
+      "response": {
+        "status": 200,
+        "body": {
+          "product_id": 974157,
+          "order_reference_id": "TQ-ORD-1001",
+          "external_reference": "TCK-ACT-1",
+          "order_status": "done",
+          "is_currently_cancellable": true
+        }
+      }
+    },
+    {
+      "name": "cancel_order",
+      "request": { "method": "DELETE", "urlIncludes": "/orders/" },
+      "response": {
+        "status": 200,
+        "body": { "success": true }
+      }
+    },
+    {
+      "name": "cities_health",
+      "request": { "method": "GET", "urlIncludes": "/cities" },
+      "response": {
+        "status": 200,
+        "body": { "success": true, "cities": [] }
+      }
+    }
+  ]
+}
